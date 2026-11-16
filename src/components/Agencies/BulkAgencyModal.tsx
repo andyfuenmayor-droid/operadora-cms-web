@@ -928,72 +928,74 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
         }
       }
 
-      // 3. Persistencia Dual en PostgreSQL Propio vía Backend API
-      try {
-        const pgPayloadList = toSave.map((row) => {
-          const condicionesObj: Record<string, any> = {};
-          const safeSystems = row.sistemas.length > 0 ? row.sistemas : ['GENERAL'];
-          const safeCurrencies = row.monedas.length > 0 ? row.monedas : ['USD'];
-          const isTargetSys = defaultSystemMode !== 'ALL';
+      // 3. Fallback en lote vía Backend API (/api/v1/agencies/bulk) solo si alguna fila falló por PostgREST
+      if (insertedCount < toSave.length) {
+        try {
+          const pgPayloadList = toSave.map((row) => {
+            const condicionesObj: Record<string, any> = {};
+            const safeSystems = row.sistemas.length > 0 ? row.sistemas : ['GENERAL'];
+            const safeCurrencies = row.monedas.length > 0 ? row.monedas : ['USD'];
+            const isTargetSys = defaultSystemMode !== 'ALL';
 
-          safeSystems.forEach((sys) => {
-            const sysMatches = !isTargetSys || sys.toUpperCase() === defaultSystemMode.toUpperCase();
-            safeCurrencies.forEach((mon) => {
-              const comboKey = `${sys}_${mon}`;
-              const specificCode = sysMatches ? (row.codigosPorMoneda?.[mon] || row.codigoReporte) : '';
-              const entry: any = {
-                sistema: sys,
-                moneda: mon,
-                comision: Number(row.comision),
-                participacion: Number(row.participacion),
-              };
-              if (specificCode && specificCode.trim()) {
-                entry.codigo = specificCode.trim();
-              }
-              condicionesObj[comboKey] = entry;
-              if (!condicionesObj[sys] && specificCode) {
-                condicionesObj[sys] = entry;
-              }
+            safeSystems.forEach((sys) => {
+              const sysMatches = !isTargetSys || sys.toUpperCase() === defaultSystemMode.toUpperCase();
+              safeCurrencies.forEach((mon) => {
+                const comboKey = `${sys}_${mon}`;
+                const specificCode = sysMatches ? (row.codigosPorMoneda?.[mon] || row.codigoReporte) : '';
+                const entry: any = {
+                  sistema: sys,
+                  moneda: mon,
+                  comision: Number(row.comision),
+                  participacion: Number(row.participacion),
+                };
+                if (specificCode && specificCode.trim()) {
+                  entry.codigo = specificCode.trim();
+                }
+                condicionesObj[comboKey] = entry;
+                if (!condicionesObj[sys] && specificCode) {
+                  condicionesObj[sys] = entry;
+                }
+              });
             });
+
+            return {
+              user_id: effectiveUserId,
+              nombre_agencia: row.nombre.trim().toUpperCase(),
+              sistemas: safeSystems.join(', '),
+              monedas: safeCurrencies.join(', '),
+              comision: Number(row.comision),
+              participacion_ag: Number(row.participacion),
+              condiciones_sistemas: JSON.stringify(condicionesObj),
+              usuario_taquilla: (row.usuarioTaquilla || row.nombre || 'agencia').trim().replace(/\s+/g, '_'),
+              clave_taquilla: (row.claveTaquilla || defaultClaveTaquilla || '1234').trim(),
+              grupo_id: row.grupoId,
+              grupo_nombre: row.grupoNombre || null,
+            };
           });
 
-          return {
-            user_id: effectiveUserId,
-            nombre_agencia: row.nombre.trim().toUpperCase(),
-            sistemas: safeSystems.join(', '),
-            monedas: safeCurrencies.join(', '),
-            comision: Number(row.comision),
-            participacion_ag: Number(row.participacion),
-            condiciones_sistemas: JSON.stringify(condicionesObj),
-            usuario_taquilla: (row.usuarioTaquilla || row.nombre || 'agencia').trim().replace(/\s+/g, '_'),
-            clave_taquilla: (row.claveTaquilla || defaultClaveTaquilla || '1234').trim(),
-            grupo_id: row.grupoId,
-            grupo_nombre: row.grupoNombre || null,
-          };
-        });
+          const apiHost =
+            import.meta.env.VITE_API_URL ||
+            (typeof window !== 'undefined' &&
+            (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+              ? 'http://localhost:3001'
+              : '');
 
-        const apiHost =
-          import.meta.env.VITE_API_URL ||
-          (typeof window !== 'undefined' &&
-          (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-            ? 'http://localhost:3001'
-            : '');
-
-        await fetch(`${apiHost}/api/v1/agencies/bulk`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'X-API-Key': 'mbe_live_7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c',
-          },
-          body: JSON.stringify({
-            user_id: effectiveUserId,
-            agencies: pgPayloadList,
-          }),
-        }).catch((e) => {
-          console.warn('Nota: Servidor PostgreSQL no respondió al dual-write:', e);
-        });
-      } catch (dualErr) {
-        console.warn('Error en dual-write PostgreSQL:', dualErr);
+          await fetch(`${apiHost}/api/v1/agencies/bulk`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-API-Key': 'mbe_live_7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c',
+            },
+            body: JSON.stringify({
+              user_id: effectiveUserId,
+              agencies: pgPayloadList,
+            }),
+          }).catch((e) => {
+            console.warn('Nota: Fallback /api/v1/agencies/bulk no respondió:', e);
+          });
+        } catch (dualErr) {
+          console.warn('Error en fallback /api/v1/agencies/bulk:', dualErr);
+        }
       }
 
       // Log audit event

@@ -133,6 +133,13 @@ ln -sf /etc/nginx/sites-available/$SITE_NAME /etc/nginx/sites-enabled/$SITE_NAME
 nginx -t
 systemctl reload nginx
 
+echo "💾 Configurando respaldo automático diario de PostgreSQL (3:00 AM, retención 7 días)..."
+mkdir -p /root/backups_postgres
+cat << 'EOF' > /etc/cron.d/operadora-pg-backup
+0 3 * * * root docker exec operadora-postgres pg_dump -U admin_db operadora_production | gzip > /root/backups_postgres/backup_operadora_$(date +\%F).sql.gz && find /root/backups_postgres -name "backup_operadora_*.sql.gz" -mtime +7 -delete
+EOF
+chmod 644 /etc/cron.d/operadora-pg-backup
+
 echo "🔍 Verificando salud de los servicios..."
 sleep 2
 curl -fsS http://127.0.0.1:$API_PORT/api/v1/health || echo "⚠️ Advertencia: API healthcheck no respondió en loopback"

@@ -332,9 +332,13 @@ async function handlePostgrestProxy(req, res, pathname, parsedUrl) {
     }
   }
 
-  // Para /api/leads asegurar return=representation
-  if ((pathname === '/api/leads' || pathname === '/api/leads/') && !forwardHeaders['prefer']) {
-    forwardHeaders['prefer'] = 'return=representation';
+  // Para /api/leads y escrituras en /rest/v1 asegurar return=representation para nutrir Realtime postgres_changes
+  if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+    if (!forwardHeaders['prefer']) {
+      forwardHeaders['prefer'] = 'return=representation';
+    } else if (String(forwardHeaders['prefer']).includes('return=minimal')) {
+      forwardHeaders['prefer'] = String(forwardHeaders['prefer']).replace('return=minimal', 'return=representation');
+    }
   }
 
   let bodyBuf = undefined;
@@ -376,9 +380,14 @@ async function handlePostgrestProxy(req, res, pathname, parsedUrl) {
       if (tableName) {
         let parsedRecord = {};
         try {
-          const text = respBuf.toString('utf8');
+          const text = respBuf.toString('utf8').trim();
           if (text.startsWith('{')) parsedRecord = JSON.parse(text);
           else if (text.startsWith('[')) parsedRecord = JSON.parse(text)[0] || {};
+          else if (bodyBuf && bodyBuf.length > 0) {
+            const reqText = bodyBuf.toString('utf8').trim();
+            if (reqText.startsWith('{')) parsedRecord = JSON.parse(reqText);
+            else if (reqText.startsWith('[')) parsedRecord = JSON.parse(reqText)[0] || {};
+          }
         } catch (_) {}
         notifyPostgresChange(tableName, method, parsedRecord);
       }
@@ -872,7 +881,7 @@ async function handleReceivePayment(req, res, auth, body) {
   let inserted = null;
   try {
     inserted = await insertPaymentRecord(cdaPayload);
-    notifyPostgresChange('cda_pagos_bancarios', 'POST');
+    notifyPostgresChange('cda_pagos_bancarios', 'POST', { ...cdaPayload, ...(inserted || {}) });
     broadcastRealtimeEvent('NEW_BANK_PAYMENT', {
       id: inserted?.id,
       tabla: 'cda_pagos_bancarios',

@@ -11,9 +11,8 @@ Todos los pagos registrados a través de esta API ingresan inmediatamente al flu
 
 | Entorno | URL Base | Protocolo |
 | :--- | :--- | :--- |
-| **Producción Oficial** | `https://crm.multibancaexpress.com/api/v1` | HTTPS (Puerto 443) |
+| **Producción Oficial (DigitalOcean)** | `https://crm.multibancaexpress.com/api/v1` | HTTPS (Puerto 443) |
 | **Servidor Local / Pruebas** | `http://localhost:3001/api/v1` | HTTP (Puerto 3001) |
-| **Supabase Edge Function** | `https://envojryuxdmcamlolkgp.supabase.co/functions/v1/receive-payment` | HTTPS Serverless |
 
 ---
 

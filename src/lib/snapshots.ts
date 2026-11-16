@@ -155,23 +155,25 @@ export async function saveWeeklySnapshot(
       console.warn('Error al escribir en weekly_closure_snapshots de Supabase:', e);
     }
 
-    // 2. Persistencia dual en PostgreSQL Propio vía REST Server API si está activo
-    try {
-      const apiHost =
-        import.meta.env.VITE_API_URL ||
-        (typeof window !== 'undefined' &&
-        (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
-          ? 'http://localhost:3001'
-          : 'https://crm.multibancaexpress.com');
-      await fetch(`${apiHost}/api/v1/snapshots`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'X-API-Key': 'mbe_live_7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c',
-        },
-        body: JSON.stringify(fullSnapshot),
-      }).catch(() => null);
-    } catch (_) {}
+    // 2. Fallback directo vía REST Server API (/api/v1/snapshots) si PostgREST no pudo guardar el registro
+    if (!savedInSb) {
+      try {
+        const apiHost =
+          import.meta.env.VITE_API_URL ||
+          (typeof window !== 'undefined' &&
+          (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
+            ? 'http://localhost:3001'
+            : 'https://crm.multibancaexpress.com');
+        await fetch(`${apiHost}/api/v1/snapshots`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-API-Key': 'mbe_live_7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c',
+          },
+          body: JSON.stringify(fullSnapshot),
+        }).catch(() => null);
+      } catch (_) {}
+    }
 
     // 3. Persistencia de Respaldo Inmutable en config_sistema (100% compatible y persistente)
     try {
