@@ -325,25 +325,25 @@ export const AuditClosureActaModal: React.FC<AuditClosureActaModalProps> = ({
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/80 backdrop-blur-md animate-fade-in">
-      <div className="bg-[#0D1B22] border border-slate-800 rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/50 backdrop-blur-xs animate-fade-in">
+      <div className="bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-xl overflow-hidden text-slate-900 dark:text-zinc-50">
         {/* Header */}
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
+        <div className="p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-slate-50/70 dark:bg-zinc-900/60">
           <div className="flex items-center gap-3">
-            <span className="p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <ShieldCheck className="w-6 h-6" />
+            <span className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              <ShieldCheck className="w-6 h-6" strokeWidth={1.75} />
             </span>
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-lg font-black text-white">
+                <h3 className="text-lg font-bold text-slate-900 dark:text-zinc-50">
                   Acta Oficial de Auditoría de Cierre
                 </h3>
-                <span className="text-[10px] font-black px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 uppercase tracking-wider font-mono">
+                <span className="text-[10px] font-semibold px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 uppercase tracking-wider font-mono tabular-nums">
                   Semana {systemCycle.semana}
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Período: <strong className="text-white">{systemCycle.desde}</strong> al <strong className="text-white">{systemCycle.hasta}</strong> • {companyName}
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                Período: <strong className="text-slate-900 dark:text-zinc-50">{systemCycle.desde}</strong> al <strong className="text-slate-900 dark:text-zinc-50">{systemCycle.hasta}</strong> • {companyName}
               </p>
             </div>
           </div>
@@ -351,16 +351,16 @@ export const AuditClosureActaModal: React.FC<AuditClosureActaModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-emerald-500/20"
+              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer shadow-xs"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-4 h-4" strokeWidth={1.75} />
               <span>Imprimir Acta (PDF)</span>
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -368,54 +368,54 @@ export const AuditClosureActaModal: React.FC<AuditClosureActaModalProps> = ({
         {/* Content */}
         <div className="p-6 overflow-y-auto space-y-6 flex-1 text-xs">
           {/* KPIs */}
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
-            <div className="bg-[#071217] p-3 rounded-2xl border border-slate-800 text-center">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Total Eventos</span>
-              <span className="text-base font-black text-white font-mono">{auditLogs.length}</span>
+          <div className="grid grid-cols-2 sm:grid-cols-5 bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-white/10 shadow-xs">
+            <div className="p-3.5 text-center">
+              <span className="text-[10px] uppercase font-semibold text-slate-500 dark:text-zinc-400 block mb-1">Total Eventos</span>
+              <span className="text-base font-bold text-slate-900 dark:text-zinc-50 font-mono tabular-nums">{auditLogs.length}</span>
             </div>
-            <div className="bg-[#071217] p-3 rounded-2xl border border-slate-800 text-center">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Impacto Alto</span>
-              <span className="text-base font-black text-rose-400 font-mono">{highImpactCount}</span>
+            <div className="p-3.5 text-center">
+              <span className="text-[10px] uppercase font-semibold text-slate-500 dark:text-zinc-400 block mb-1">Impacto Alto</span>
+              <span className="text-base font-bold text-slate-900 dark:text-zinc-50 font-mono tabular-nums">{highImpactCount}</span>
             </div>
-            <div className="bg-[#071217] p-3 rounded-2xl border border-slate-800 text-center">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Pagos Eliminados</span>
-              <span className="text-base font-black text-amber-400 font-mono">{deletedPaymentsCount}</span>
+            <div className="p-3.5 text-center">
+              <span className="text-[10px] uppercase font-semibold text-slate-500 dark:text-zinc-400 block mb-1">Pagos Eliminados</span>
+              <span className="text-base font-bold text-slate-900 dark:text-zinc-50 font-mono tabular-nums">{deletedPaymentsCount}</span>
             </div>
-            <div className="bg-[#071217] p-3 rounded-2xl border border-slate-800 text-center">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Gastos Eliminados</span>
-              <span className="text-base font-black text-amber-400 font-mono">{deletedExpensesCount}</span>
+            <div className="p-3.5 text-center">
+              <span className="text-[10px] uppercase font-semibold text-slate-500 dark:text-zinc-400 block mb-1">Gastos Eliminados</span>
+              <span className="text-base font-bold text-slate-900 dark:text-zinc-50 font-mono tabular-nums">{deletedExpensesCount}</span>
             </div>
-            <div className="bg-[#071217] p-3 rounded-2xl border border-slate-800 text-center col-span-2 sm:col-span-1">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block mb-1">Agencias Auditadas</span>
-              <span className="text-base font-black text-emerald-400 font-mono">{affectedAgenciesCount}</span>
+            <div className="p-3.5 text-center col-span-2 sm:col-span-1">
+              <span className="text-[10px] uppercase font-semibold text-slate-500 dark:text-zinc-400 block mb-1">Agencias Auditadas</span>
+              <span className="text-base font-bold text-slate-900 dark:text-zinc-50 font-mono tabular-nums">{affectedAgenciesCount}</span>
             </div>
           </div>
 
           {/* Table */}
-          <div className="border border-slate-800 rounded-2xl overflow-hidden bg-[#071217]">
+          <div className="border border-slate-200/80 dark:border-white/10 rounded-xl overflow-hidden bg-white dark:bg-zinc-950">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-slate-900/80 text-slate-400 text-[10px] uppercase tracking-wider border-b border-slate-800">
-                  <th className="py-2.5 px-3 font-bold">Fecha / Hora</th>
-                  <th className="py-2.5 px-2 font-bold text-center">Semana</th>
-                  <th className="py-2.5 px-3 font-bold">Módulo</th>
-                  <th className="py-2.5 px-3 font-bold">Entidad Afectada</th>
-                  <th className="py-2.5 px-3 font-bold">Descripción</th>
-                  <th className="py-2.5 px-3 font-bold">Usuario</th>
-                  <th className="py-2.5 px-3 font-bold text-center">Impacto</th>
+                <tr className="bg-slate-50/80 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 text-[10px] uppercase tracking-wider border-b border-slate-200/80 dark:border-white/10">
+                  <th className="py-2.5 px-3 font-semibold">Fecha / Hora</th>
+                  <th className="py-2.5 px-2 font-semibold text-center">Semana</th>
+                  <th className="py-2.5 px-3 font-semibold">Módulo</th>
+                  <th className="py-2.5 px-3 font-semibold">Entidad Afectada</th>
+                  <th className="py-2.5 px-3 font-semibold">Descripción</th>
+                  <th className="py-2.5 px-3 font-semibold">Usuario</th>
+                  <th className="py-2.5 px-3 font-semibold text-center">Impacto</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 font-mono text-xs">
+              <tbody className="divide-y divide-slate-200/80 dark:divide-white/10 font-mono tabular-nums text-xs">
                 {auditLogs.length === 0 ? (
                   <tr>
-                    <td colSpan={7} className="py-8 text-center text-slate-500 font-sans italic">
+                    <td colSpan={7} className="py-8 text-center text-slate-500 dark:text-zinc-400 font-sans italic">
                       No se registraron incidentes o modificaciones manuales en esta semana cerrada.
                     </td>
                   </tr>
                 ) : (
                   auditLogs.map((l) => (
-                    <tr key={l.id || l.timestamp} className="hover:bg-slate-800/30 transition-colors">
-                      <td className="py-2.5 px-3 text-slate-300 text-[11px] whitespace-nowrap">
+                    <tr key={l.id || l.timestamp} className="hover:bg-slate-50/80 dark:hover:bg-white/5 transition-colors">
+                      <td className="py-2.5 px-3 text-slate-600 dark:text-zinc-300 text-[11px] whitespace-nowrap">
                         {new Date(l.timestamp).toLocaleString('es-VE', {
                           day: '2-digit',
                           month: '2-digit',
@@ -425,31 +425,31 @@ export const AuditClosureActaModal: React.FC<AuditClosureActaModalProps> = ({
                         })}
                       </td>
                       <td className="py-2.5 px-2 text-center">
-                        <span className="text-[10px] font-black px-1.5 py-0.5 rounded bg-slate-800 text-sky-400 border border-slate-700">
+                        <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
                           {l.semana_ciclo || systemCycle.semana}
                         </span>
                       </td>
                       <td className="py-2.5 px-3">
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-800 text-slate-300">
+                        <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10">
                           {l.modulo}
                         </span>
                       </td>
-                      <td className="py-2.5 px-3 font-bold text-white font-sans">
+                      <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-zinc-50 font-sans">
                         {l.entidad_afectada}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-300 font-sans text-xs">
+                      <td className="py-2.5 px-3 text-slate-600 dark:text-zinc-300 font-sans text-xs">
                         {l.descripcion}
                       </td>
-                      <td className="py-2.5 px-3 text-slate-400 text-[11px]">
+                      <td className="py-2.5 px-3 text-slate-500 dark:text-zinc-400 text-[11px]">
                         {l.usuario}
                       </td>
                       <td className="py-2.5 px-3 text-center">
-                        <span className={`text-[9px] font-black px-2 py-0.5 rounded-full font-sans uppercase ${
+                        <span className={`text-[9px] font-semibold px-2 py-0.5 rounded-full font-sans uppercase border ${
                           l.impacto_financiero === 'ALTO'
-                            ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                            ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
                             : l.impacto_financiero === 'MEDIO'
-                            ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                            : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                            ? 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200/80 dark:border-white/10'
+                            : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                         }`}>
                           {l.impacto_financiero}
                         </span>
@@ -463,14 +463,14 @@ export const AuditClosureActaModal: React.FC<AuditClosureActaModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-800 bg-slate-900/60 flex items-center justify-between text-xs text-slate-400">
+        <div className="p-4 border-t border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-zinc-900/60 flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400">
           <div className="flex items-center gap-2">
-            <ShieldCheck className="w-4 h-4 text-emerald-400" />
+            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
             <span>Documento Oficial Certificado con Trazabilidad Inmutable</span>
           </div>
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold transition-all cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-200 font-semibold transition-colors cursor-pointer"
           >
             Cerrar Vista
           </button>

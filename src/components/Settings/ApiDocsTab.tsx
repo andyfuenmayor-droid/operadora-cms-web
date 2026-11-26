@@ -22,6 +22,7 @@ import {
   Layers,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { UI_LOCK } from '../../styles/uiDesignLock';
 
 interface ApiDocsTabProps {
   onClose?: () => void;
@@ -366,135 +367,133 @@ class Program {
   }, [apiKey, testAgencia, testMonto, testMoneda, testReferencia, testMetodo, testPagador, testConcepto, testAutoConfirm]);
 
   return (
-    <div className="space-y-6 animate-fadeIn pb-12">
-      {/* Top Banner / Hero */}
-      <div className="rounded-3xl bg-gradient-to-r from-[#0F242C] via-[#0D1B22] to-[#122831] border border-emerald-500/30 p-6 sm:p-8 shadow-2xl relative overflow-hidden">
-        <div className="absolute -top-12 -right-12 w-64 h-64 bg-emerald-500/10 rounded-full blur-3xl pointer-events-none" />
-        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div className="space-y-6 pb-8">
+      {/* Top Hero (Midnight Indigo Architectural Card) */}
+      <div className="rounded-xl bg-slate-950 text-white border border-slate-900 p-5 sm:p-6 shadow-sm relative overflow-hidden">
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background: 'radial-gradient(circle at 85% 15%, rgba(79, 70, 229, 0.25), transparent 55%)',
+          }}
+        />
+        <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-5">
           <div className="space-y-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-xs font-black tracking-wide uppercase">
-              <Zap className="w-3.5 h-3.5 animate-pulse" />
-              API REST Pública v1.0 • En Línea
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-semibold uppercase tracking-wider">
+              <Zap className="w-3 h-3" strokeWidth={1.75} />
+              <span>API REST Pública v1.0 · En Línea</span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight flex items-center gap-3">
-              <Code2 className="w-8 h-8 text-emerald-400" />
-              API de Pagos para Aplicaciones Externas
+            <h1 className="text-xl sm:text-2xl font-semibold text-white tracking-tight flex items-center gap-2.5">
+              <Code2 className="w-6 h-6 text-indigo-400" strokeWidth={1.75} />
+              <span>API de Pagos para Aplicaciones Externas</span>
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 max-w-2xl leading-relaxed">
-              Integra tu aplicación móvil, taquilla web, bots de mensajería, puntos de venta o sistemas de terceros para registrar
-              pagos entrantes en tiempo real directamente en la <strong>Pizarra de Confirmaciones</strong> de Operadora CMS.
+            <p className="text-xs sm:text-sm text-slate-400 max-w-2xl leading-relaxed">
+              Integra apps móviles, taquillas web, bots o POS para registrar pagos entrantes en tiempo real en la Pizarra de Confirmaciones.
             </p>
           </div>
 
-          {/* Quick Endpoint Badge */}
-          <div className="bg-[#071217]/90 border border-slate-700/80 rounded-2xl p-4 shrink-0 space-y-2 font-mono text-xs">
-            <div className="flex items-center gap-2 text-slate-400 text-[11px] font-sans font-bold">
-              <Globe className="w-3.5 h-3.5 text-sky-400" />
-              Endpoint Oficial HTTPS:
+          <div className="bg-white/[0.04] border border-white/10 rounded-xl p-3.5 shrink-0 space-y-1.5 font-mono text-xs">
+            <div className="flex items-center gap-2 text-slate-400 text-[11px] font-sans font-medium">
+              <Globe className="w-3.5 h-3.5 text-indigo-400" strokeWidth={1.75} />
+              <span>Endpoint Oficial HTTPS</span>
             </div>
-            <div className="text-emerald-400 font-extrabold select-all bg-[#0D1B22] px-3 py-1.5 rounded-xl border border-slate-700/60">
+            <div className="text-white font-semibold select-all bg-black/30 px-3 py-1.5 rounded-lg border border-white/10">
               POST /api/v1/payments
             </div>
           </div>
         </div>
       </div>
 
-      {/* Grid: API Credentials & Quick Guide */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* Left Column: API Key Management (1 col) */}
-        <div className="bg-[#0D1B22] border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-            <h2 className="text-sm font-black text-white flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-amber-400" />
-              Credenciales de Autenticación
+      {/* Credentials & Sandbox */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div className={UI_LOCK.cardCompact + ' space-y-4'}>
+          <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-3">
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+              <KeyRound className="w-4 h-4 text-slate-400 dark:text-zinc-400" strokeWidth={1.75} />
+              <span>Credenciales</span>
             </h2>
-            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
+            <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20">
               Activa
             </span>
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-bold text-slate-300 flex items-center justify-between">
-              <span>Tu Clave API Secreta (X-API-Key):</span>
-            </label>
+            <label className={UI_LOCK.label}>Tu Clave API Secreta (X-API-Key)</label>
             <div className="relative">
               <input
                 type="text"
                 readOnly
                 value={apiKey}
-                className="w-full bg-[#071217] border border-slate-700/80 rounded-xl px-3.5 py-2.5 pr-20 text-xs font-mono text-emerald-400 select-all focus:outline-none"
+                className={`${UI_LOCK.input} pr-20 font-mono text-xs select-all`}
               />
               <button
                 type="button"
                 onClick={handleCopyKey}
-                className="absolute right-1.5 top-1.5 px-2.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-[11px] transition-all flex items-center gap-1 cursor-pointer"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-[11px] transition-colors flex items-center gap-1 cursor-pointer"
               >
-                {copiedKey ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                {copiedKey ? 'Copiado' : 'Copiar'}
+                {copiedKey ? <Check className="w-3 h-3" strokeWidth={2} /> : <Copy className="w-3 h-3" strokeWidth={1.75} />}
+                <span>{copiedKey ? 'Copiado' : 'Copiar'}</span>
               </button>
             </div>
-            <p className="text-[11px] text-slate-400 leading-normal">
-              Envía esta clave en el encabezado HTTP: <code className="text-emerald-400 font-mono">X-API-Key</code> o como{' '}
-              <code className="text-emerald-400 font-mono">Authorization: Bearer &lt;clave&gt;</code>.
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400 leading-normal">
+              Envía esta clave en el header <code className="font-mono text-indigo-600 dark:text-indigo-400">X-API-Key</code> o{' '}
+              <code className="font-mono text-indigo-600 dark:text-indigo-400">Authorization: Bearer &lt;clave&gt;</code>.
             </p>
           </div>
 
           <button
             type="button"
             onClick={handleRegenerateKey}
-            className="w-full py-2 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white text-xs font-bold transition-all border border-slate-700/60 flex items-center justify-center gap-2 cursor-pointer"
+            className={`${UI_LOCK.buttonSecondary} w-full text-xs`}
           >
-            <RefreshCw className="w-3.5 h-3.5" />
-            Regenerar Clave API
+            <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span>Regenerar Clave API</span>
           </button>
 
-          {/* Security & Features Checklist */}
-          <div className="pt-2 border-t border-slate-800/80 space-y-2.5 text-xs text-slate-300">
+          <div className="pt-3 border-t border-slate-200/80 dark:border-white/10 space-y-2 text-xs text-slate-600 dark:text-zinc-300">
             <div className="flex items-center gap-2">
-              <ShieldCheck className="w-4 h-4 text-emerald-400 shrink-0" />
+              <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" strokeWidth={1.75} />
               <span>Deduplicación automática antifraude (7 días).</span>
             </div>
             <div className="flex items-center gap-2">
-              <Zap className="w-4 h-4 text-amber-400 shrink-0" />
-              <span>Alerta acústica y visual en Pizarra en tiempo real.</span>
+              <Zap className="w-4 h-4 text-slate-400 dark:text-zinc-400 shrink-0" strokeWidth={1.75} />
+              <span>Alerta acústica y visual en Pizarra en vivo.</span>
             </div>
             <div className="flex items-center gap-2">
-              <Server className="w-4 h-4 text-sky-400 shrink-0" />
+              <Server className="w-4 h-4 text-slate-400 dark:text-zinc-400 shrink-0" strokeWidth={1.75} />
               <span>Límite de tasa: 100 peticiones / minuto.</span>
             </div>
           </div>
         </div>
 
-        {/* Right Column: Interactive Sandbox & Tester (2 cols) */}
-        <div className="lg:col-span-2 bg-[#0D1B22] border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
-          <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
+        {/* Sandbox Tester */}
+        <div className={`lg:col-span-2 ${UI_LOCK.cardCompact} space-y-4`}>
+          <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-3 gap-2">
             <div>
-              <h2 className="text-sm font-black text-white flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-purple-400" />
-                Probador en Vivo (API Sandbox)
+              <h2 className="text-sm font-semibold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
+                <span>Probador en Vivo (API Sandbox)</span>
               </h2>
-              <p className="text-xs text-slate-400 mt-0.5">
-                Envía una transacción de prueba ahora mismo y observa cómo ingresa en la plataforma.
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                Envía una transacción de prueba y observa su ingreso inmediato en la plataforma.
               </p>
             </div>
             <button
               type="button"
               onClick={generateRandomRef}
-              className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-[11px] font-bold text-purple-300 border border-slate-700 flex items-center gap-1 cursor-pointer"
+              className={`${UI_LOCK.buttonSecondary} text-xs shrink-0`}
             >
-              🎲 Nueva Referencia
+              <RefreshCw className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>Nueva Referencia</span>
             </button>
           </div>
 
-          {/* Test Form Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3.5">
-            {/* Agencia */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-300">Agencia:</label>
+              <label className={UI_LOCK.label}>Agencia</label>
               <select
                 value={testAgencia}
                 onChange={(e) => setTestAgencia(e.target.value)}
-                className="w-full bg-[#071217] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500"
+                className={UI_LOCK.select}
               >
                 {agenciesList.map((a) => (
                   <option key={a} value={a}>
@@ -504,25 +503,23 @@ class Program {
               </select>
             </div>
 
-            {/* Monto */}
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-300">Monto:</label>
+              <label className={UI_LOCK.label}>Monto</label>
               <input
                 type="number"
                 step="0.01"
                 value={testMonto}
                 onChange={(e) => setTestMonto(e.target.value)}
-                className="w-full bg-[#071217] border border-slate-700 rounded-xl px-3 py-2 text-xs text-emerald-400 font-mono focus:outline-none focus:border-purple-500"
+                className={`${UI_LOCK.input} font-mono tabular-nums`}
               />
             </div>
 
-            {/* Moneda */}
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-300">Moneda:</label>
+              <label className={UI_LOCK.label}>Moneda</label>
               <select
                 value={testMoneda}
                 onChange={(e) => setTestMoneda(e.target.value)}
-                className="w-full bg-[#071217] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-purple-500"
+                className={`${UI_LOCK.select} font-mono`}
               >
                 <option value="COP">COP ($)</option>
                 <option value="USD">USD ($)</option>
@@ -532,24 +529,22 @@ class Program {
               </select>
             </div>
 
-            {/* Referencia */}
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-300">Referencia Bancaria:</label>
+              <label className={UI_LOCK.label}>Referencia Bancaria</label>
               <input
                 type="text"
                 value={testReferencia}
                 onChange={(e) => setTestReferencia(e.target.value)}
-                className="w-full bg-[#071217] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white font-mono focus:outline-none focus:border-purple-500"
+                className={`${UI_LOCK.input} font-mono`}
               />
             </div>
 
-            {/* Metodo */}
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-300">Método de Pago:</label>
+              <label className={UI_LOCK.label}>Método de Pago</label>
               <select
                 value={testMetodo}
                 onChange={(e) => setTestMetodo(e.target.value)}
-                className="w-full bg-[#071217] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500"
+                className={UI_LOCK.select}
               >
                 <option value="TRANSFERENCIA">TRANSFERENCIA</option>
                 <option value="PAGO MOVIL">PAGO MOVIL</option>
@@ -560,56 +555,53 @@ class Program {
               </select>
             </div>
 
-            {/* Pagador */}
             <div className="space-y-1">
-              <label className="text-[11px] font-bold text-slate-300">Datos del Pagador:</label>
+              <label className={UI_LOCK.label}>Datos del Pagador</label>
               <input
                 type="text"
                 value={testPagador}
                 onChange={(e) => setTestPagador(e.target.value)}
-                className="w-full bg-[#071217] border border-slate-700 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:border-purple-500"
+                className={UI_LOCK.input}
               />
             </div>
           </div>
 
-          {/* Action Row */}
-          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-800">
-            <div className="flex items-center gap-2 text-xs text-amber-300 bg-amber-500/10 border border-amber-500/20 px-3 py-1.5 rounded-xl">
-              <Clock className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-              <span>Flujo protegido: Ingresará como <strong>PENDIENTE</strong> a la <strong>Pizarra de Confirmaciones</strong>.</span>
+          <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-200/80 dark:border-white/10">
+            <div className="flex items-center gap-2 text-xs text-slate-600 dark:text-zinc-300 bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 px-3 py-1.5 rounded-lg">
+              <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" strokeWidth={1.75} />
+              <span>Ingresará como <strong>PENDIENTE</strong> a la <strong>Pizarra de Confirmaciones</strong>.</span>
             </div>
 
             <button
               type="button"
               disabled={isSending}
               onClick={handleExecuteTest}
-              className="px-5 py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-purple-600/20 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+              className={UI_LOCK.buttonPrimary}
             >
-              <Send className="w-3.5 h-3.5" />
-              {isSending ? 'Enviando a API...' : '⚡ Probar Enviar Pago a la API'}
+              <Send className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>{isSending ? 'Enviando a API...' : 'Probar Enviar Pago'}</span>
             </button>
           </div>
 
-          {/* Test Execution Output */}
           {testError && (
-            <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-              <span>{testError}</span>
+            <div className={UI_LOCK.errorBanner}>
+              <AlertCircle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0" strokeWidth={1.75} />
+              <span className="text-xs">{testError}</span>
             </div>
           )}
 
           {testResponse && (
-            <div className="p-4 rounded-2xl bg-[#071217] border border-emerald-500/40 space-y-2">
+            <div className="p-4 rounded-xl bg-slate-950 text-white border border-slate-800 space-y-2">
               <div className="flex items-center justify-between text-xs">
-                <span className="font-extrabold text-emerald-400 flex items-center gap-1.5">
-                  <CheckCircle2 className="w-4 h-4" />
-                  Respuesta HTTP 201 Created (Éxito)
+                <span className="font-semibold text-emerald-400 flex items-center gap-1.5">
+                  <CheckCircle2 className="w-4 h-4" strokeWidth={1.75} />
+                  <span>Respuesta HTTP 201 Created</span>
                 </span>
-                <span className="text-[10px] font-mono text-slate-400">
+                <span className="text-[11px] font-mono text-slate-400">
                   ID: {testResponse.transaccion?.id || testResponse.transaccion?.tracking_id}
                 </span>
               </div>
-              <pre className="text-[11px] font-mono text-slate-200 overflow-x-auto p-3 bg-black/40 rounded-xl max-h-40 custom-scrollbar">
+              <pre className="text-[11px] font-mono text-slate-200 overflow-x-auto p-3 bg-black/40 rounded-lg max-h-40">
                 {JSON.stringify(testResponse, null, 2)}
               </pre>
             </div>
@@ -617,16 +609,15 @@ class Program {
         </div>
       </div>
 
-      {/* Code Generation Section (Multi-language Tabs) */}
-      <div className="bg-[#0D1B22] border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800/80 pb-3">
+      {/* Code Generation Section */}
+      <div className={UI_LOCK.cardCompact + ' space-y-4'}>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200/80 dark:border-white/10 pb-3">
           <div className="flex items-center gap-2">
-            <FileCode className="w-5 h-5 text-sky-400" />
-            <h2 className="text-sm font-black text-white">Ejemplos de Código de Integración</h2>
+            <FileCode className="w-4 h-4 text-slate-400 dark:text-zinc-400" strokeWidth={1.75} />
+            <h2 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">Ejemplos de Código de Integración</h2>
           </div>
 
-          {/* Language Switcher Tabs */}
-          <div className="flex flex-wrap items-center gap-1 bg-[#071217] p-1 rounded-xl border border-slate-800">
+          <div className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-zinc-950 p-1 rounded-lg border border-slate-200/80 dark:border-white/10">
             {[
               { id: 'curl', label: 'cURL' },
               { id: 'js', label: 'Node / JS' },
@@ -639,10 +630,10 @@ class Program {
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveLang(tab.id as any)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                   activeLang === tab.id
-                    ? 'bg-purple-600 text-white shadow-sm'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                    ? 'bg-indigo-600 text-white font-semibold shadow-xs'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                 }`}
               >
                 {tab.label}
@@ -651,70 +642,69 @@ class Program {
           </div>
         </div>
 
-        {/* Code Box */}
         <div className="relative">
-          <pre className="text-xs font-mono text-emerald-300 bg-[#071217] border border-slate-800 rounded-2xl p-4 overflow-x-auto leading-relaxed custom-scrollbar max-h-96">
+          <pre className="text-xs font-mono text-slate-200 bg-slate-950 border border-slate-900 rounded-xl p-4 overflow-x-auto leading-relaxed max-h-96">
             {codeSnippets[activeLang]}
           </pre>
 
           <button
             type="button"
             onClick={() => handleCopySnippet(codeSnippets[activeLang], activeLang)}
-            className="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold border border-slate-700/80 flex items-center gap-1.5 transition-all cursor-pointer shadow-md"
+            className="absolute top-3 right-3 px-3 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 text-white text-xs font-medium border border-white/10 flex items-center gap-1.5 transition-colors cursor-pointer"
           >
             {copiedSnippet === activeLang ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
-            {copiedSnippet === activeLang ? '¡Copiado!' : 'Copiar Código'}
+            <span>{copiedSnippet === activeLang ? 'Copiado' : 'Copiar Código'}</span>
           </button>
         </div>
       </div>
 
       {/* Endpoints Quick Reference Table */}
-      <div className="bg-[#0D1B22] border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
-        <h2 className="text-sm font-black text-white flex items-center gap-2 border-b border-slate-800/80 pb-3">
-          <Terminal className="w-4 h-4 text-emerald-400" />
-          Tabla de Endpoints Disponibles
-        </h2>
+      <div className={UI_LOCK.tableContainer}>
+        <div className="px-5 py-3.5 border-b border-slate-200/80 dark:border-white/10 flex items-center gap-2">
+          <Terminal className="w-4 h-4 text-slate-400 dark:text-zinc-400" strokeWidth={1.75} />
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">Tabla de Endpoints Disponibles</h2>
+        </div>
 
-        <div className="overflow-x-auto custom-scrollbar">
-          <table className="w-full text-left text-xs">
-            <thead>
-              <tr className="border-b border-slate-800 text-slate-400 font-bold uppercase text-[10px] tracking-wider">
-                <th className="py-2.5 px-3">Método</th>
-                <th className="py-2.5 px-3">Ruta</th>
-                <th className="py-2.5 px-3">Descripción</th>
-                <th className="py-2.5 px-3">Autenticación</th>
+        <div className="overflow-x-auto">
+          <table className={UI_LOCK.table}>
+            <thead className={UI_LOCK.tableThead}>
+              <tr>
+                <th className="py-3 px-4">Método</th>
+                <th className="py-3 px-4">Ruta</th>
+                <th className="py-3 px-4">Descripción</th>
+                <th className="py-3 px-4">Autenticación</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60 text-slate-200">
-              <tr className="hover:bg-slate-800/30">
-                <td className="py-3 px-3 font-mono font-black text-emerald-400">POST</td>
-                <td className="py-3 px-3 font-mono text-white">/api/v1/payments</td>
-                <td className="py-3 px-3">Registra un pago entrante individual. Dispara alerta inmediata en Pizarra.</td>
-                <td className="py-3 px-3 text-amber-300 font-mono">X-API-Key</td>
+            <tbody className="divide-y divide-slate-200/60 dark:divide-white/5 text-xs">
+              <tr className={UI_LOCK.tableRow}>
+                <td className="py-3 px-4 font-mono font-semibold text-indigo-600 dark:text-indigo-400">POST</td>
+                <td className="py-3 px-4 font-mono text-slate-900 dark:text-zinc-100">/api/v1/payments</td>
+                <td className="py-3 px-4 text-slate-600 dark:text-zinc-300">Registra un pago entrante individual. Dispara alerta inmediata en Pizarra.</td>
+                <td className="py-3 px-4 font-mono text-slate-700 dark:text-zinc-300">X-API-Key</td>
               </tr>
-              <tr className="hover:bg-slate-800/30">
-                <td className="py-3 px-3 font-mono font-black text-purple-400">POST</td>
-                <td className="py-3 px-3 font-mono text-white">/api/v1/payments/batch</td>
-                <td className="py-3 px-3">Carga masiva de pagos en un solo request (hasta 50 por llamada).</td>
-                <td className="py-3 px-3 text-amber-300 font-mono">X-API-Key</td>
+              <tr className={UI_LOCK.tableRow}>
+                <td className="py-3 px-4 font-mono font-semibold text-indigo-600 dark:text-indigo-400">POST</td>
+                <td className="py-3 px-4 font-mono text-slate-900 dark:text-zinc-100">/api/v1/payments/batch</td>
+                <td className="py-3 px-4 text-slate-600 dark:text-zinc-300">Carga masiva de pagos en un solo request (hasta 50 por llamada).</td>
+                <td className="py-3 px-4 font-mono text-slate-700 dark:text-zinc-300">X-API-Key</td>
               </tr>
-              <tr className="hover:bg-slate-800/30">
-                <td className="py-3 px-3 font-mono font-black text-sky-400">GET</td>
-                <td className="py-3 px-3 font-mono text-white">/api/v1/payments/verify</td>
-                <td className="py-3 px-3">Consulta el estado actual de un pago (PENDIENTE, CONFIRMADO, RECHAZADO) por referencia o ID.</td>
-                <td className="py-3 px-3 text-amber-300 font-mono">X-API-Key</td>
+              <tr className={UI_LOCK.tableRow}>
+                <td className="py-3 px-4 font-mono font-semibold text-slate-700 dark:text-zinc-300">GET</td>
+                <td className="py-3 px-4 font-mono text-slate-900 dark:text-zinc-100">/api/v1/payments/verify</td>
+                <td className="py-3 px-4 text-slate-600 dark:text-zinc-300">Consulta estado de un pago (PENDIENTE, CONFIRMADO, RECHAZADO) por referencia o ID.</td>
+                <td className="py-3 px-4 font-mono text-slate-700 dark:text-zinc-300">X-API-Key</td>
               </tr>
-              <tr className="hover:bg-slate-800/30">
-                <td className="py-3 px-3 font-mono font-black text-amber-400">POST</td>
-                <td className="py-3 px-3 font-mono text-white">/api/v1/payments/simulate</td>
-                <td className="py-3 px-3">Simulador / Sandbox para verificar validaciones de esquema sin escribir en la base de datos.</td>
-                <td className="py-3 px-3 text-amber-300 font-mono">X-API-Key</td>
+              <tr className={UI_LOCK.tableRow}>
+                <td className="py-3 px-4 font-mono font-semibold text-indigo-600 dark:text-indigo-400">POST</td>
+                <td className="py-3 px-4 font-mono text-slate-900 dark:text-zinc-100">/api/v1/payments/simulate</td>
+                <td className="py-3 px-4 text-slate-600 dark:text-zinc-300">Simulador / Sandbox para validar esquema sin escribir en base de datos.</td>
+                <td className="py-3 px-4 font-mono text-slate-700 dark:text-zinc-300">X-API-Key</td>
               </tr>
-              <tr className="hover:bg-slate-800/30">
-                <td className="py-3 px-3 font-mono font-black text-slate-400">GET</td>
-                <td className="py-3 px-3 font-mono text-white">/api/v1/health</td>
-                <td className="py-3 px-3">Health check / Ping para monitoreo de uptime y balanceador de carga.</td>
-                <td className="py-3 px-3 text-slate-400">Pública</td>
+              <tr className={UI_LOCK.tableRow}>
+                <td className="py-3 px-4 font-mono font-semibold text-slate-500 dark:text-zinc-400">GET</td>
+                <td className="py-3 px-4 font-mono text-slate-900 dark:text-zinc-100">/api/v1/health</td>
+                <td className="py-3 px-4 text-slate-600 dark:text-zinc-300">Health check / Ping para monitoreo de uptime y balanceador.</td>
+                <td className="py-3 px-4 text-slate-500 dark:text-zinc-400">Pública</td>
               </tr>
             </tbody>
           </table>
@@ -722,62 +712,64 @@ class Program {
       </div>
 
       {/* Live Received Payments Feed */}
-      <div className="bg-[#0D1B22] border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
-        <div className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-          <h2 className="text-sm font-black text-white flex items-center gap-2">
-            <Clock className="w-4 h-4 text-emerald-400" />
-            Últimos Pagos Registrados en el Sistema
+      <div className={UI_LOCK.tableContainer}>
+        <div className="px-5 py-3.5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+            <Clock className="w-4 h-4 text-slate-400 dark:text-zinc-400" strokeWidth={1.75} />
+            <span>Últimos Pagos Registrados en el Sistema</span>
           </h2>
           <button
             type="button"
             onClick={loadRecentPayments}
-            className="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 flex items-center gap-1.5 cursor-pointer"
+            className={UI_LOCK.buttonSecondary}
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoadingPayments ? 'animate-spin' : ''}`} />
-            Actualizar Lista
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoadingPayments ? 'animate-spin' : ''}`} strokeWidth={1.75} />
+            <span>Actualizar Lista</span>
           </button>
         </div>
 
         {recentPayments.length === 0 ? (
-          <div className="text-center py-8 text-xs text-slate-400 bg-[#071217] rounded-2xl border border-slate-800">
+          <div className="text-center py-8 px-4 text-xs text-slate-500 dark:text-zinc-400">
             Aún no se han recibido pagos a través de la API en esta sesión. Usa el probador arriba para generar uno.
           </div>
         ) : (
-          <div className="overflow-x-auto custom-scrollbar">
-            <table className="w-full text-left text-xs">
-              <thead>
-                <tr className="border-b border-slate-800 text-slate-400 font-bold uppercase text-[10px]">
-                  <th className="py-2.5 px-3">ID</th>
-                  <th className="py-2.5 px-3">Fecha</th>
-                  <th className="py-2.5 px-3">Agencia</th>
-                  <th className="py-2.5 px-3">Monto</th>
-                  <th className="py-2.5 px-3">Referencia</th>
-                  <th className="py-2.5 px-3">Método</th>
-                  <th className="py-2.5 px-3">Estado</th>
+          <div className="overflow-x-auto">
+            <table className={UI_LOCK.table}>
+              <thead className={UI_LOCK.tableThead}>
+                <tr>
+                  <th className="py-3 px-3.5">ID</th>
+                  <th className="py-3 px-3.5">Fecha</th>
+                  <th className="py-3 px-3.5">Agencia</th>
+                  <th className="py-3 px-3.5 text-right">Monto</th>
+                  <th className="py-3 px-3.5">Referencia</th>
+                  <th className="py-3 px-3.5">Método</th>
+                  <th className="py-3 px-3.5 text-center">Estado</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800/60 text-slate-200">
+              <tbody className="divide-y divide-slate-200/60 dark:divide-white/5 text-xs">
                 {recentPayments.map((p) => {
                   const isConf = p.confirmado || p.confirmado_supervisor;
                   const isRech = p.rechazado || p.estado === 'RECHAZADO';
                   return (
-                    <tr key={p.id} className="hover:bg-slate-800/30">
-                      <td className="py-2.5 px-3 font-mono text-slate-400">#{p.id}</td>
-                      <td className="py-2.5 px-3 font-mono text-slate-300">{p.fecha ? p.fecha.slice(0, 16).replace('T', ' ') : '-'}</td>
-                      <td className="py-2.5 px-3 font-bold text-white">{p.agencia}</td>
-                      <td className="py-2.5 px-3 font-mono font-bold text-emerald-400">
+                    <tr key={p.id} className={UI_LOCK.tableRow}>
+                      <td className="py-2.5 px-3.5 font-mono tabular-nums text-slate-500 dark:text-zinc-400">#{p.id}</td>
+                      <td className="py-2.5 px-3.5 font-mono tabular-nums text-slate-600 dark:text-zinc-300">
+                        {p.fecha ? p.fecha.slice(0, 16).replace('T', ' ') : '-'}
+                      </td>
+                      <td className="py-2.5 px-3.5 font-semibold text-slate-900 dark:text-zinc-50">{p.agencia}</td>
+                      <td className="py-2.5 px-3.5 text-right font-mono tabular-nums font-semibold text-slate-900 dark:text-zinc-50">
                         {p.moneda} {Number(p.monto).toLocaleString('es-VE', { minimumFractionDigits: 2 })}
                       </td>
-                      <td className="py-2.5 px-3 font-mono text-purple-300 font-bold">{p.referencia}</td>
-                      <td className="py-2.5 px-3 text-slate-300">{p.metodo_pago || p.metodo}</td>
-                      <td className="py-2.5 px-3">
+                      <td className="py-2.5 px-3.5 font-mono tabular-nums text-slate-900 dark:text-zinc-100 font-medium">{p.referencia}</td>
+                      <td className="py-2.5 px-3.5 text-slate-600 dark:text-zinc-300">{p.metodo_pago || p.metodo}</td>
+                      <td className="py-2.5 px-3.5 text-center">
                         <span
-                          className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${
                             isRech
-                              ? 'bg-rose-500/20 text-rose-300 border border-rose-500/40'
+                              ? 'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20'
                               : isConf
-                              ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                              : 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20'
+                              : 'bg-slate-100 text-slate-700 border-slate-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-white/10'
                           }`}
                         >
                           {isRech ? 'Rechazado' : isConf ? 'Confirmado' : 'Pendiente'}

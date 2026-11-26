@@ -28,7 +28,6 @@ import {
   Download,
   Undo2,
   FileSpreadsheet,
-  X,
   FileText,
   Globe,
   Scale,
@@ -39,6 +38,8 @@ import {
   Eye,
   Store,
   Handshake,
+  Coins,
+  ArrowDown,
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import {
@@ -77,7 +78,8 @@ import {
   type GroupClosureRow,
   type RawGroupPaymentEntry,
 } from '../../lib/closureEngineLock';
-import { getCurrencyFlag, getCurrencyBadgeClasses } from '../../utils/currencies';
+import { UI_LOCK } from '../../styles/uiDesignLock';
+import { ModalDrawer } from '../Common/ModalDrawer';
 
 interface CierreAgencyData {
   ag_id: number;
@@ -1429,17 +1431,17 @@ export const WeeklyClosureTab: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-6 max-w-6xl mx-auto">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-amber-500/10 text-amber-400 border border-amber-500/20">
+          <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2.5 tracking-tight">
+            <span className={UI_LOCK.headerIconWrap}>
               <Lock className="w-5 h-5" />
             </span>
             Centro de Cierre y Registro Maestro
           </h2>
-          <p className="text-xs sm:text-sm text-slate-400 mt-1">
+          <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1">
             Auditoría de balances finales de agencias y liquidación de casas operadoras, traspaso de saldos y avance de ciclo.
           </p>
         </div>
@@ -1450,7 +1452,7 @@ export const WeeklyClosureTab: React.FC = () => {
               onClick={handleRollbackLastClosure}
               disabled={isProcessing}
               title="Deshacer el último cierre y restaurar saldos y tablas activas previas"
-              className="px-3.5 py-2.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition-all border border-rose-500/30 cursor-pointer disabled:opacity-50"
+              className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition-all border border-rose-200/80 dark:border-rose-500/30 cursor-pointer disabled:opacity-50"
             >
               <Undo2 className="w-3.5 h-3.5" />
               Deshacer Último Cierre
@@ -1461,9 +1463,9 @@ export const WeeklyClosureTab: React.FC = () => {
             onClick={handleDownloadAgencyCSV}
             disabled={closureData.length === 0}
             title="Descargar copia de respaldo de agencias en formato CSV"
-            className="px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all border cursor-pointer disabled:opacity-50 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border-emerald-500/30"
+            className={UI_LOCK.buttonSecondary + ' text-xs'}
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
             CSV Agencias
           </button>
 
@@ -1471,16 +1473,16 @@ export const WeeklyClosureTab: React.FC = () => {
             onClick={handleDownloadOperatorCSV}
             disabled={operatorClosureRows.length === 0}
             title="Descargar liquidación de operadoras en formato CSV"
-            className="px-3.5 py-2.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition-all border cursor-pointer disabled:opacity-50 bg-amber-500/10 hover:bg-amber-500/20 text-amber-400 border-amber-500/30"
+            className={UI_LOCK.buttonSecondary + ' text-xs'}
           >
-            <Download className="w-3.5 h-3.5" />
+            <Download className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
             CSV Operadoras
           </button>
 
           <button
             onClick={() => loadData()}
             disabled={isLoading || isProcessing}
-            className="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-all border border-slate-700 cursor-pointer disabled:opacity-50"
+            className={UI_LOCK.buttonSecondary + ' text-xs'}
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
             Recalcular
@@ -1490,45 +1492,37 @@ export const WeeklyClosureTab: React.FC = () => {
 
       {message && (
         <div
-          className={`p-4 rounded-2xl border flex items-center gap-3 text-sm animate-fade-in ${
+          className={`p-3.5 rounded-xl border flex items-center gap-3 text-xs sm:text-sm animate-fade-in ${
             message.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-              : 'bg-rose-500/10 border-rose-500/20 text-rose-400'
+              ? 'bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200 dark:border-emerald-500/20 text-emerald-800 dark:text-emerald-400'
+              : 'bg-rose-50 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/20 text-rose-800 dark:text-rose-400'
           }`}
         >
           {message.type === 'success' ? (
-            <CheckCircle2 className="w-5 h-5 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 shrink-0" />
           ) : (
-            <AlertTriangle className="w-5 h-5 shrink-0" />
+            <AlertTriangle className="w-4 h-4 shrink-0" />
           )}
-          <span>{message.text}</span>
+          <span>{message.text.replace(/[✅⚠️⏳⚡🛡️]/g, '').trim()}</span>
         </div>
       )}
 
       {/* Sub-tabs Navigation */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200/80 dark:border-white/10 pb-3">
         <button
           onClick={() => setActiveSubTab('precierre')}
-          className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            activeSubTab === 'precierre'
-              ? 'bg-emerald-500/15 dark:bg-emerald-500/10 text-emerald-800 dark:text-emerald-400 border border-emerald-500/30'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60'
-          }`}
+          className={activeSubTab === 'precierre' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
           <Layers className="w-4 h-4" />
-          <span>📊 Arqueo y Pre-Cierre del Ciclo</span>
+          <span>Arqueo y Pre-Cierre del Ciclo</span>
         </button>
 
         <button
           onClick={() => setActiveSubTab('cierre')}
-          className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            activeSubTab === 'cierre'
-              ? 'bg-amber-500/15 dark:bg-amber-500/10 text-amber-800 dark:text-amber-400 border border-amber-500/30'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60'
-          }`}
+          className={activeSubTab === 'cierre' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
           <Lock className="w-4 h-4" />
-          <span>🔒 Finalizar Ciclo y Registro Maestro</span>
+          <span>Finalizar Ciclo y Registro Maestro</span>
         </button>
 
         <button
@@ -1536,26 +1530,18 @@ export const WeeklyClosureTab: React.FC = () => {
             setActiveSubTab('historico_actas');
             loadHistoricalClosures();
           }}
-          className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            activeSubTab === 'historico_actas'
-              ? 'bg-sky-500/15 dark:bg-sky-500/10 text-sky-800 dark:text-sky-400 border border-sky-500/30'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60'
-          }`}
+          className={activeSubTab === 'historico_actas' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
           <FileText className="w-4 h-4" />
-          <span>📜 Histórico de Actas de Cierre</span>
+          <span>Histórico de Actas de Cierre</span>
         </button>
 
         <button
           onClick={() => setActiveSubTab('auditoria')}
-          className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            activeSubTab === 'auditoria'
-              ? 'bg-purple-500/15 dark:bg-purple-500/10 text-purple-800 dark:text-purple-400 border border-purple-500/30'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60'
-          }`}
+          className={activeSubTab === 'auditoria' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
           <ShieldCheck className="w-4 h-4" />
-          <span>🛡️ Log de Auditoría</span>
+          <span>Log de Auditoría</span>
         </button>
       </div>
 
@@ -1566,20 +1552,20 @@ export const WeeklyClosureTab: React.FC = () => {
       ) : activeSubTab === 'historico_actas' ? (
         <div className="space-y-6">
           {/* Header Banner */}
-          <div className="bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm relative overflow-hidden transition-colors">
+          <div className={UI_LOCK.card + ' p-5 sm:p-6 relative overflow-hidden'}>
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
               <div className="space-y-1">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/30 text-sky-700 dark:text-sky-400 text-xs font-bold">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200/80 dark:border-indigo-500/30 text-indigo-700 dark:text-indigo-300 text-xs font-semibold">
                   <FileText className="w-3.5 h-3.5" />
                   <span>Archivo Maestro de Documentos Oficiales</span>
                 </div>
-                <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
+                <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-zinc-50 tracking-tight flex items-center gap-2.5 flex-wrap pt-1">
                   <span>Repositorio Histórico de Actas de Cierre</span>
-                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono font-normal">
+                  <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-mono tabular-nums font-medium border border-slate-200/80 dark:border-white/10">
                     {historicalClosures.length} cierres archivados
                   </span>
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
+                <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 max-w-2xl">
                   Consulte, vuelva a abrir e imprima en PDF el Acta General de Entrega, el Acta de Casas Operadoras o el Finiquito Individual por Agencia para cualquier semana cerrada.
                 </p>
               </div>
@@ -1587,9 +1573,9 @@ export const WeeklyClosureTab: React.FC = () => {
               <button
                 onClick={() => loadHistoricalClosures()}
                 disabled={isLoading}
-                className="px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white font-bold text-xs flex items-center gap-2 transition-all border border-slate-200 dark:border-slate-700 cursor-pointer self-start lg:self-auto"
+                className={UI_LOCK.buttonSecondary + ' text-xs self-start lg:self-auto'}
               >
-                <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-sky-500 dark:text-sky-400' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-indigo-600 dark:text-indigo-400' : ''}`} />
                 <span>Actualizar Histórico</span>
               </button>
             </div>
@@ -1597,7 +1583,7 @@ export const WeeklyClosureTab: React.FC = () => {
 
           {/* List of Closures */}
           {historicalClosures.length === 0 ? (
-            <div className="bg-[#0D1B22] border border-slate-800 rounded-3xl p-12 text-center text-slate-400 text-xs">
+            <div className={UI_LOCK.card + ' p-12 text-center text-slate-500 dark:text-zinc-400 text-xs'}>
               No hay cierres registrados en el archivo histórico todavía.
             </div>
           ) : (
@@ -1609,19 +1595,19 @@ export const WeeklyClosureTab: React.FC = () => {
                 return (
                   <div
                     key={closure.periodo || idx}
-                    className="bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700/80 rounded-3xl p-6 shadow-sm transition-all space-y-4"
+                    className={UI_LOCK.card + ' p-5 sm:p-6 hover:border-slate-300 dark:hover:border-white/20 transition-all space-y-4'}
                   >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800/80 pb-4">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200/80 dark:border-white/10 pb-4">
                       <div>
                         <div className="flex items-center gap-2">
-                          <span className="text-xs font-black uppercase tracking-wider text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 px-2.5 py-0.5 rounded-full border border-sky-200 dark:border-sky-500/20">
+                          <span className="text-[11px] font-semibold uppercase tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 px-2.5 py-0.5 rounded-full border border-indigo-200/80 dark:border-indigo-500/30">
                             Cierre Auditado
                           </span>
-                          <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+                          <span className="text-xs text-slate-500 dark:text-zinc-400 font-mono">
                             {closure.fecha_cierre ? formatDate(closure.fecha_cierre) : ''}
                           </span>
                         </div>
-                        <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white mt-1">
+                        <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-50 mt-1">
                           {closure.periodo}
                         </h3>
                       </div>
@@ -1672,9 +1658,9 @@ export const WeeklyClosureTab: React.FC = () => {
                               totalsByCurrency,
                             });
                           }}
-                          className="px-3.5 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                          className={UI_LOCK.buttonSecondary + ' text-xs px-3 py-1.5'}
                         >
-                          <FileText className="w-3.5 h-3.5 text-emerald-400" />
+                          <FileText className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                           <span>Acta General (PDF)</span>
                         </button>
 
@@ -1745,28 +1731,28 @@ export const WeeklyClosureTab: React.FC = () => {
                               totalsByCurrency,
                             });
                           }}
-                          className="px-3.5 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                          className={UI_LOCK.buttonSecondary + ' text-xs px-3 py-1.5'}
                         >
-                          <Building2 className="w-3.5 h-3.5 text-amber-400" />
+                          <Building2 className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
                           <span>Acta Operadoras (PDF)</span>
                         </button>
 
                         {/* Button 3: Actas por Agencia */}
                         <button
                           onClick={() => setAgencySelectorClosure(closure)}
-                          className="px-3.5 py-2 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                          className={UI_LOCK.buttonSecondary + ' text-xs px-3 py-1.5'}
                         >
-                          <Store className="w-3.5 h-3.5 text-sky-400" />
+                          <Store className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
                           <span>Actas por Agencia ({totalAgencias})</span>
                         </button>
 
                         {/* Button 4: Acta de Auditoría */}
                         <button
                           onClick={() => handleOpenAuditActa(closure)}
-                          className="px-3.5 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 border border-purple-500/30 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                          className={UI_LOCK.buttonSecondary + ' text-xs px-3 py-1.5'}
                           title="Ver e imprimir Acta Oficial de Auditoría y Eventos del Ciclo"
                         >
-                          <ShieldCheck className="w-3.5 h-3.5 text-purple-400" />
+                          <ShieldCheck className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
                           <span>Acta de Auditoría (PDF)</span>
                         </button>
 
@@ -1774,33 +1760,33 @@ export const WeeklyClosureTab: React.FC = () => {
                         <button
                           onClick={() => handleRestoreCycleFromS41Acta(closure)}
                           disabled={isProcessing}
-                          className="px-3.5 py-2 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-lg shadow-amber-500/10"
+                          className={UI_LOCK.buttonPrimary + ' text-xs px-3 py-1.5'}
                           title="Aplicar los saldos finales de este cierre como arrastre para Semana 42 y activar el ciclo Semana 42"
                         >
-                          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
-                          <span>⚡ Activar Semana 42 con estos Arrastres</span>
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>Activar Semana 42 con estos Arrastres</span>
                         </button>
                       </div>
                     </div>
 
                     {/* Snapshot Summary Chips */}
                     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
-                      <div className="bg-slate-50 dark:bg-[#071217] p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold block">Agencias Cerradas</span>
-                        <span className="text-sm font-black text-slate-900 dark:text-white font-mono">{totalAgencias}</span>
+                      <div className="bg-slate-50 dark:bg-zinc-950/70 p-3 rounded-xl border border-slate-200/80 dark:border-white/10">
+                        <span className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase font-semibold block">Agencias Cerradas</span>
+                        <span className="text-sm font-bold text-slate-900 dark:text-zinc-50 font-mono tabular-nums">{totalAgencias}</span>
                       </div>
-                      <div className="bg-slate-50 dark:bg-[#071217] p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold block">Casas Operadoras</span>
-                        <span className="text-sm font-black text-slate-900 dark:text-white font-mono">{totalOperadoras}</span>
+                      <div className="bg-slate-50 dark:bg-zinc-950/70 p-3 rounded-xl border border-slate-200/80 dark:border-white/10">
+                        <span className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase font-semibold block">Casas Operadoras</span>
+                        <span className="text-sm font-bold text-slate-900 dark:text-zinc-50 font-mono tabular-nums">{totalOperadoras}</span>
                       </div>
-                      <div className="bg-slate-50 dark:bg-[#071217] p-3 rounded-2xl border border-slate-200 dark:border-slate-800">
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold block">Monedas Auditadas</span>
-                        <span className="text-sm font-bold text-slate-800 dark:text-slate-200">{activeCurrencyCodes.join(' • ')}</span>
+                      <div className="bg-slate-50 dark:bg-zinc-950/70 p-3 rounded-xl border border-slate-200/80 dark:border-white/10">
+                        <span className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase font-semibold block">Monedas Auditadas</span>
+                        <span className="text-sm font-semibold text-slate-800 dark:text-zinc-200 font-mono">{activeCurrencyCodes.join(' • ')}</span>
                       </div>
-                      <div className="bg-slate-50 dark:bg-[#071217] p-3 rounded-2xl border border-slate-200 dark:border-slate-800 flex items-center justify-between">
+                      <div className="bg-slate-50 dark:bg-zinc-950/70 p-3 rounded-xl border border-slate-200/80 dark:border-white/10 flex items-center justify-between">
                         <div>
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold block">Estado</span>
-                          <span className="text-xs font-black text-emerald-600 dark:text-emerald-400">INMUTABLE</span>
+                          <span className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase font-semibold block">Estado</span>
+                          <span className="text-xs font-bold text-emerald-600 dark:text-emerald-400">INMUTABLE</span>
                         </div>
                         <ShieldCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                       </div>
@@ -1814,118 +1800,102 @@ export const WeeklyClosureTab: React.FC = () => {
       ) : (
         <div className="space-y-8">
           {/* Unified Cycle Banner */}
-          <div className="bg-white dark:bg-[#0D1B22] border border-amber-300 dark:border-amber-500/30 rounded-3xl p-6 relative overflow-hidden shadow-sm transition-colors">
+          <div className={UI_LOCK.card + ' p-5 sm:p-6 relative overflow-hidden'}>
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
               <div>
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[11px] font-bold uppercase tracking-wider">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold uppercase tracking-wider">
+                  <Sparkles className="w-3.5 h-3.5" />
                   <span>Auditoría de Balances y Cierre Maestro Integral</span>
                 </div>
-                <h3 className="text-lg sm:text-xl font-black text-slate-900 dark:text-white mt-2 flex items-center gap-2">
+                <h3 className="text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-50 mt-2 flex items-center gap-2">
                   <span>{systemCycle.tipo === 'SEMANAL' ? `Semana ${systemCycle.semana}` : `Operación Diaria ${systemCycle.semana}`}</span>
-                  <span className="text-xs font-mono font-normal text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-2.5 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">
+                  <span className="text-xs font-mono font-medium text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-200/80 dark:border-emerald-500/20">
                     Ciclo Activo
                   </span>
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-mono mt-1">
-                  Rango del ciclo: <strong className="text-amber-600 dark:text-amber-300">{systemCycle.desde}</strong> al{' '}
-                  <strong className="text-amber-600 dark:text-amber-300">{systemCycle.hasta}</strong>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 font-mono mt-1">
+                  Rango del ciclo: <strong className="text-slate-900 dark:text-zinc-50">{systemCycle.desde}</strong> al{' '}
+                  <strong className="text-slate-900 dark:text-zinc-50">{systemCycle.hasta}</strong>
                 </p>
               </div>
 
               {/* Unified Stats Chips */}
-              <div className="flex flex-wrap items-center gap-3">
-                <div className="bg-slate-50 dark:bg-[#071217]/90 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5">
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold uppercase">🏢 Agencias</span>
-                  <span className="text-base font-black text-emerald-600 dark:text-emerald-400 font-mono">{agencies.length} activas</span>
+              <div className="bg-slate-50 dark:bg-zinc-950/70 border border-slate-200/80 dark:border-white/10 rounded-xl grid grid-cols-3 divide-x divide-slate-200/80 dark:divide-white/10">
+                <div className="px-4 py-2.5">
+                  <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-semibold uppercase">Agencias</span>
+                  <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-50 font-mono tabular-nums">{agencies.length} activas</span>
                 </div>
-                <div className="bg-slate-50 dark:bg-[#071217]/90 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5">
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold uppercase">🌐 Operadoras</span>
-                  <span className="text-base font-black text-amber-600 dark:text-amber-400 font-mono">{operatorClosureGroups.length} casas ({operatorClosureRows.length} liq.)</span>
+                <div className="px-4 py-2.5">
+                  <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-semibold uppercase">Operadoras</span>
+                  <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-50 font-mono tabular-nums">{operatorClosureGroups.length} casas ({operatorClosureRows.length} liq.)</span>
                 </div>
-                <div className="bg-slate-50 dark:bg-[#071217]/90 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 py-2.5">
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-bold uppercase">💰 Monedas</span>
-                  <span className="text-base font-black text-slate-900 dark:text-white font-mono">{activeCurrencyCodes.join(' • ')}</span>
+                <div className="px-4 py-2.5">
+                  <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-semibold uppercase">Monedas</span>
+                  <span className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-50 font-mono">{activeCurrencyCodes.join(' • ')}</span>
                 </div>
               </div>
             </div>
           </div>
 
           {/* Selector de Vista: Unificada vs Filtrada */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
-            <div className="flex flex-wrap items-center gap-2">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 dark:border-white/10 pb-3">
+            <div className="flex flex-wrap items-center gap-1.5">
               <button
                 onClick={() => setClosureViewMode('todos')}
-                className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-                  closureViewMode === 'todos'
-                    ? 'bg-gradient-to-r from-emerald-500/20 to-amber-500/20 text-white border border-emerald-500/40 shadow-lg shadow-emerald-500/10'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-                }`}
+                className={closureViewMode === 'todos' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
               >
-                <Layers className="w-4 h-4 text-amber-400" />
+                <Layers className="w-4 h-4" />
                 <span>Vista Unificada (Ambos Balances)</span>
               </button>
 
               <button
                 onClick={() => setClosureViewMode('agencias')}
-                className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-                  closureViewMode === 'agencias'
-                    ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 shadow-lg shadow-emerald-500/10'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-                }`}
+                className={closureViewMode === 'agencias' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
               >
                 <Building2 className="w-4 h-4" />
-                <span>🏢 Solo Agencias ({closureData.length})</span>
+                <span>Solo Agencias ({closureData.length})</span>
               </button>
 
               <button
                 onClick={() => setClosureViewMode('operadoras')}
-                className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-                  closureViewMode === 'operadoras'
-                    ? 'bg-amber-500/20 text-amber-400 border border-amber-500/40 shadow-lg shadow-amber-500/10'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-                }`}
+                className={closureViewMode === 'operadoras' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
               >
                 <Globe className="w-4 h-4" />
-                <span>🌐 Solo Operadoras ({operatorClosureRows.length})</span>
+                <span>Solo Operadoras ({operatorClosureRows.length})</span>
               </button>
 
               <button
                 onClick={() => setClosureViewMode('grupos')}
-                className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-                  closureViewMode === 'grupos'
-                    ? 'bg-purple-500/20 text-purple-400 border border-purple-500/40 shadow-lg shadow-purple-500/10'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
-                }`}
+                className={closureViewMode === 'grupos' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
               >
                 <Handshake className="w-4 h-4" />
-                <span>🤝 Solo Grupos ({groupClosureRows.length})</span>
+                <span>Solo Grupos ({groupClosureRows.length})</span>
               </button>
             </div>
 
             {closureViewMode === 'todos' && (
               <div className="flex items-center gap-2 text-xs">
-                <span className="text-slate-500 font-sans">Saltar a:</span>
+                <span className="text-slate-500 dark:text-zinc-400 font-sans">Saltar a:</span>
                 <button
                   type="button"
                   onClick={() => document.getElementById('seccion-agencias')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800/80 dark:hover:bg-slate-700 dark:text-slate-300 font-mono transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
+                  className={UI_LOCK.buttonSecondary + ' px-2.5 py-1 text-xs font-mono'}
                 >
-                  ↓ Agencias
+                  <ArrowDown className="w-3 h-3" /> Agencias
                 </button>
                 <button
                   type="button"
                   onClick={() => document.getElementById('seccion-operadoras')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800/80 dark:hover:bg-slate-700 dark:text-slate-300 font-mono transition-colors border border-slate-200 dark:border-slate-700 cursor-pointer"
+                  className={UI_LOCK.buttonSecondary + ' px-2.5 py-1 text-xs font-mono'}
                 >
-                  ↓ Operadoras
+                  <ArrowDown className="w-3 h-3" /> Operadoras
                 </button>
                 <button
                   type="button"
                   onClick={() => document.getElementById('seccion-cierre-maestro')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 font-mono font-bold transition-colors cursor-pointer"
+                  className="px-2.5 py-1 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/30 font-mono font-semibold transition-colors cursor-pointer inline-flex items-center gap-1"
                 >
-                  ↓ Cierre Maestro
+                  <ArrowDown className="w-3 h-3" /> Cierre Maestro
                 </button>
               </div>
             )}
@@ -1934,26 +1904,26 @@ export const WeeklyClosureTab: React.FC = () => {
           {/* 1. SECCIÓN: BALANCES DE AGENCIAS */}
           {(closureViewMode === 'todos' || closureViewMode === 'agencias') && (
             <section id="seccion-agencias" className="space-y-4">
-              <div className="bg-white dark:bg-[#0D1B22] border border-emerald-500/30 dark:border-emerald-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm dark:shadow-md">
+              <div className={UI_LOCK.card + ' p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3'}>
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
+                  <div className={UI_LOCK.headerIconWrap}>
                     <Building2 className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-50 uppercase tracking-wider flex items-center gap-2">
                       <span>1. Balances Verificados de Agencias (Puntos de Venta)</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 font-bold">
+                      <span className="text-[10px] font-mono tabular-nums px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/20 font-semibold">
                         {closureData.length} registros
                       </span>
                     </h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                    <p className="text-xs text-slate-500 dark:text-zinc-400">
                       Arrastre anterior, venta neta, gastos, premios y cobros auditados por agencia
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-700 dark:text-slate-300 font-mono bg-slate-50 dark:bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
-                    🏢 {agencies.length} agencias registradas
+                  <span className="text-xs text-slate-700 dark:text-zinc-300 font-mono tabular-nums bg-slate-50 dark:bg-zinc-950 px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-white/10">
+                    {agencies.length} agencias registradas
                   </span>
                 </div>
               </div>
@@ -1964,17 +1934,18 @@ export const WeeklyClosureTab: React.FC = () => {
                   if (monRows.length === 0) return null;
 
                   return (
-                    <div key={mon} className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm dark:shadow-xl">
-                      <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
-                        <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-                          <span>💰 Balance Verificado Agencias {mon}</span>
+                    <div key={mon} className={UI_LOCK.tableContainer}>
+                      <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 bg-slate-50 dark:bg-zinc-950/60 flex items-center justify-between">
+                        <h4 className="text-xs font-bold text-slate-900 dark:text-zinc-50 uppercase tracking-wider flex items-center gap-2">
+                          <Coins className="w-4 h-4 text-slate-400 dark:text-zinc-400" />
+                          <span>Balance Verificado Agencias {mon}</span>
                         </h4>
-                        <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{monRows.length} agencias</span>
+                        <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">{monRows.length} agencias</span>
                       </div>
 
                       <div className="overflow-x-auto">
-                        <table className="w-full text-left text-xs">
-                          <thead className="bg-slate-50 dark:bg-[#071217] text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-bold uppercase tracking-wider">
+                        <table className={UI_LOCK.table}>
+                          <thead className={UI_LOCK.tableThead}>
                             <tr>
                               <th className="py-3 px-4">Agencia</th>
                               <th className="py-3 px-4 text-right">Arrastre</th>
@@ -1985,20 +1956,20 @@ export const WeeklyClosureTab: React.FC = () => {
                               <th className="py-3 px-4 text-right">Saldo Final</th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-mono">
+                          <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 font-mono tabular-nums">
                             {monRows.map((row) => (
-                              <tr key={`${row.entidad}_${mon}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-                                <td className="py-3 px-4 font-sans font-bold text-slate-900 dark:text-white">{row.entidad}</td>
-                                <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">{formatCurrency(row.saldo_anterior, mon as any)}</td>
-                                <td className={`py-3 px-4 text-right font-semibold ${row.venta_bruta >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                              <tr key={`${row.entidad}_${mon}`} className={UI_LOCK.tableTr}>
+                                <td className="py-3 px-4 font-sans font-bold text-slate-900 dark:text-zinc-50">{row.entidad}</td>
+                                <td className="py-3 px-4 text-right text-slate-600 dark:text-zinc-400">{formatCurrency(row.saldo_anterior, mon as any)}</td>
+                                <td className={`py-3 px-4 text-right font-semibold ${row.venta_bruta < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                                   {formatCurrency(row.venta_bruta, mon as any)}
                                 </td>
-                                <td className="py-3 px-4 text-right text-rose-600 dark:text-rose-400">{formatCurrency(row.gastos, mon as any)}</td>
-                                <td className="py-3 px-4 text-right text-amber-600 dark:text-amber-400">{formatCurrency(row.premios, mon as any)}</td>
-                                <td className="py-3 px-4 text-right text-cyan-600 dark:text-cyan-400">{formatCurrency(row.cobros, mon as any)}</td>
+                                <td className="py-3 px-4 text-right text-slate-700 dark:text-zinc-300">{formatCurrency(row.gastos, mon as any)}</td>
+                                <td className="py-3 px-4 text-right text-slate-700 dark:text-zinc-300">{formatCurrency(row.premios, mon as any)}</td>
+                                <td className="py-3 px-4 text-right text-slate-700 dark:text-zinc-300">{formatCurrency(row.cobros, mon as any)}</td>
                                 <td
-                                  className={`py-3 px-4 text-right font-black ${
-                                    row.saldo_final > 0 ? 'text-rose-600 dark:text-rose-400' : row.saldo_final < 0 ? 'text-cyan-600 dark:text-cyan-400' : 'text-emerald-600 dark:text-emerald-400'
+                                  className={`py-3 px-4 text-right font-bold ${
+                                    row.saldo_final > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
                                   }`}
                                 >
                                   {formatCurrency(row.saldo_final, mon as any)}
@@ -2017,63 +1988,63 @@ export const WeeklyClosureTab: React.FC = () => {
 
           {/* 2. SECCIÓN: BALANCES DE CASAS OPERADORAS */}
           {(closureViewMode === 'todos' || closureViewMode === 'operadoras') && (
-            <section id="seccion-operadoras" className="space-y-4 pt-6 border-t border-slate-200 dark:border-slate-800/80">
-              <div className="bg-white dark:bg-[#0D1B22] border border-amber-500/30 dark:border-amber-500/30 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm dark:shadow-md">
+            <section id="seccion-operadoras" className="space-y-4 pt-6 border-t border-slate-200/80 dark:border-white/10">
+              <div className={UI_LOCK.card + ' p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3'}>
                 <div className="flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20">
+                  <div className={UI_LOCK.headerIconWrap}>
                     <Globe className="w-5 h-5" />
                   </div>
                   <div>
-                    <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-50 uppercase tracking-wider flex items-center gap-2">
                       <span>2. Balances Verificados de Casas Operadoras (Proveedores)</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20 font-bold">
+                      <span className="text-[10px] font-mono tabular-nums px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/20 font-semibold">
                         {operatorClosureRows.length} liquidaciones
                       </span>
                     </h3>
-                    <p className="text-xs text-slate-600 dark:text-slate-400">
+                    <p className="text-xs text-slate-500 dark:text-zinc-400">
                       Liquidación de GGR, comisión del comercializador, utilidad de casas, pagos netos y nuevos saldos de arrastre
                     </p>
                   </div>
                 </div>
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-slate-700 dark:text-slate-300 font-mono bg-slate-50 dark:bg-slate-900/90 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800">
-                    🌐 {operatorClosureGroups.length} casas matrices
+                  <span className="text-xs text-slate-700 dark:text-zinc-300 font-mono tabular-nums bg-slate-50 dark:bg-zinc-950 px-3 py-1.5 rounded-xl border border-slate-200/80 dark:border-white/10">
+                    {operatorClosureGroups.length} casas matrices
                   </span>
                 </div>
               </div>
 
               <div className="space-y-6">
                 {/* Resumen Global de Tesorería por Moneda */}
-                <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm dark:shadow-xl">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 mb-3.5">
-                    <h4 className="text-xs font-black uppercase text-amber-600 dark:text-amber-400 font-mono tracking-wider flex items-center gap-2">
-                      <Scale className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+                <div className={UI_LOCK.card + ' p-5'}>
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/10 mb-3.5">
+                    <h4 className="text-xs font-bold uppercase text-slate-700 dark:text-zinc-300 font-mono tracking-wider flex items-center gap-2">
+                      <Scale className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                       <span>Posición Global Consolidada a Liquidar con Proveedores</span>
                     </h4>
-                    <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">Semana {systemCycle.semana}</span>
+                    <span className="text-xs text-slate-500 dark:text-zinc-400 font-mono">Semana {systemCycle.semana}</span>
                   </div>
 
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                     {(operatorActiveCurrencies.length > 0 ? operatorActiveCurrencies : ['BS', 'USD', 'COP']).map((mon) => {
                       const tot = operatorTotalsByCurrency[mon];
                       if (!tot) return null;
-                      const flag = getCurrencyFlag(mon);
                       const isDeuda = tot.balanceFinal > 0.01;
                       const isFavor = tot.balanceFinal < -0.01;
 
                       return (
-                        <div key={`tot_summary_${mon}`} className="bg-slate-50/90 dark:bg-[#071318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-3.5">
+                        <div key={`tot_summary_${mon}`} className="bg-slate-50 dark:bg-zinc-950/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-3.5">
                           <div className="flex justify-between items-center mb-1.5">
-                            <span className="text-xs font-bold text-slate-800 dark:text-slate-300 font-mono">
-                              <span className="font-sans">{flag}</span> Total {mon}
+                            <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 font-mono inline-flex items-center gap-1.5">
+                              <Coins className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
+                              Total {mon}
                             </span>
-                            <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{tot.count} operadoras</span>
+                            <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">{tot.count} operadoras</span>
                           </div>
-                          <div className={`text-lg font-black font-mono ${isDeuda ? 'text-rose-600 dark:text-rose-400' : isFavor ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-300'}`}>
+                          <div className={`text-lg font-bold font-mono tabular-nums ${isDeuda ? 'text-rose-600 dark:text-rose-400' : isFavor ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                             {formatCurrency(tot.balanceFinal, mon as any)}
                           </div>
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-sans mt-0.5">
-                            {isDeuda ? '🔴 Deuda neta a pagar' : isFavor ? '🟢 Saldo a favor' : '⚪ Solvente'}
+                          <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-sans mt-0.5">
+                            {isDeuda ? 'Deuda neta a pagar' : isFavor ? 'Saldo a favor' : 'Solvente'}
                           </span>
                         </div>
                       );
@@ -2083,104 +2054,101 @@ export const WeeklyClosureTab: React.FC = () => {
 
                 {/* Tablas por Casa Operadora con sus monedas una debajo de la otra */}
                 {operatorClosureGroups.length === 0 ? (
-                  <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center text-slate-500 font-sans">
-                    <Globe className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-400" />
+                  <div className={UI_LOCK.card + ' p-8 text-center text-slate-500 dark:text-zinc-400 font-sans text-xs'}>
+                    <Globe className="w-8 h-8 mx-auto mb-2 text-slate-400 dark:text-zinc-500" strokeWidth={1.5} />
                     No hay casas operadoras con actividad en este ciclo.
                   </div>
                 ) : (
                   operatorClosureGroups.map((group) => {
                     return (
-                      <div key={`op_group_${group.sistema}`} className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm dark:shadow-xl">
-                        <div className="p-4 sm:p-5 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between">
+                      <div key={`op_group_${group.sistema}`} className={UI_LOCK.tableContainer}>
+                        <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-slate-50 dark:bg-zinc-950/60">
                           <div className="flex items-center gap-2.5">
-                            <div className="p-1.5 rounded-xl bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20">
+                            <div className="p-1.5 rounded-lg bg-white dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 border border-slate-200/80 dark:border-white/10">
                               <Globe className="w-4 h-4" />
                             </div>
                             <div>
-                              <h4 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider font-mono">
+                              <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-50 uppercase tracking-wider font-mono">
                                 {group.sistema}
                               </h4>
-                              <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                              <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono">
                                 {group.rows.length} {group.rows.length === 1 ? 'moneda activa' : 'monedas activas'}
                               </span>
                             </div>
                           </div>
                           <span
-                            className={`text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full border ${
+                            className={`text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full border ${
                               group.hasDeuda
-                                ? 'bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30'
+                                ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-200/80 dark:border-rose-500/30'
                                 : group.hasFavor
-                                ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
-                                : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                                ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-500/30'
+                                : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border-slate-200/80 dark:border-white/10'
                             }`}
                           >
-                            {group.hasDeuda ? '🔴 Con Deuda Pendiente' : group.hasFavor ? '🟢 Saldo a Favor' : '⚪ Solvente'}
+                            {group.hasDeuda ? 'Con Deuda Pendiente' : group.hasFavor ? 'Saldo a Favor' : 'Solvente'}
                           </span>
                         </div>
 
                         <div className="overflow-x-auto">
-                          <table className="w-full text-left text-xs">
-                            <thead className="bg-slate-50 dark:bg-[#071217] text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-bold uppercase tracking-wider text-[11px]">
+                          <table className={UI_LOCK.table}>
+                            <thead className={UI_LOCK.tableThead}>
                               <tr>
                                 <th className="py-3 px-4">Moneda</th>
                                 <th className="py-3 px-4 text-right">Venta</th>
                                 <th className="py-3 px-4 text-right">Premios</th>
                                 <th className="py-3 px-4 text-right">GGR</th>
-                                <th className="py-3 px-4 text-right text-cyan-700 dark:text-cyan-400">Dif. Com</th>
-                                <th className="py-3 px-4 text-right text-emerald-700 dark:text-emerald-400">Ganancia Comercializador</th>
-                                <th className="py-3 px-4 text-right text-amber-700 dark:text-amber-400">Utilidad Casa (60%)</th>
+                                <th className="py-3 px-4 text-right">Dif. Com</th>
+                                <th className="py-3 px-4 text-right">Ganancia Comercializador</th>
+                                <th className="py-3 px-4 text-right">Utilidad Casa (60%)</th>
                                 <th className="py-3 px-4 text-right">Arrastre</th>
                                 <th className="py-3 px-4 text-right">Pagos Netos</th>
-                                <th className="py-3 px-4 text-right font-black">Nuevo Arrastre</th>
+                                <th className="py-3 px-4 text-right">Nuevo Arrastre</th>
                                 <th className="py-3 px-4 text-center">Estado</th>
                               </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-mono text-slate-700 dark:text-slate-300">
+                            <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 font-mono tabular-nums text-slate-700 dark:text-zinc-300">
                               {group.rows.map((row) => {
-                                const flag = getCurrencyFlag(row.moneda);
-                                const badgeClasses = getCurrencyBadgeClasses(row.moneda);
                                 const isDeuda = row.balanceFinal > 0.01;
                                 const isFavor = row.balanceFinal < -0.01;
 
                                 return (
-                                  <tr key={`${group.sistema}_${row.moneda}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-                                    <td className="py-3 px-4 font-sans font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                                      <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold ${badgeClasses}`}>
-                                        <span className="font-sans">{flag}</span>
-                                        <span>{row.moneda}</span>
+                                  <tr key={`${group.sistema}_${row.moneda}`} className={UI_LOCK.tableTr}>
+                                    <td className="py-3 px-4 font-sans font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10 text-[10px] font-mono font-semibold">
+                                        {row.moneda}
                                       </span>
                                     </td>
-                                    <td className="py-3 px-4 text-right font-semibold text-slate-900 dark:text-slate-200">{formatCurrency(row.venta, row.moneda as any)}</td>
-                                    <td className="py-3 px-4 text-right text-amber-700 dark:text-amber-400">
+                                    <td className="py-3 px-4 text-right font-semibold text-slate-900 dark:text-zinc-50">{formatCurrency(row.venta, row.moneda as any)}</td>
+                                    <td className="py-3 px-4 text-right text-slate-700 dark:text-zinc-300">
                                       {row.premio > 0 ? `-${formatCurrency(row.premio, row.moneda as any)}` : formatCurrency(0, row.moneda as any)}
                                     </td>
-                                    <td className={`py-3 px-4 text-right font-bold ${row.utilidadBruta >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                                    <td className={`py-3 px-4 text-right font-bold ${row.utilidadBruta < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                                       {formatCurrency(row.utilidadBruta, row.moneda as any)}
                                     </td>
-                                    <td className="py-3 px-4 text-right text-cyan-700 dark:text-cyan-400 font-semibold">{formatCurrency(row.difCom, row.moneda as any)}</td>
-                                    <td className="py-3 px-4 text-right font-black text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/5">{formatCurrency(row.totalCom, row.moneda as any)}</td>
-                                    <td className={`py-3 px-4 text-right font-bold ${row.netoOperadora >= 0 ? 'text-amber-700 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                                    <td className="py-3 px-4 text-right text-slate-700 dark:text-zinc-300 font-semibold">{formatCurrency(row.difCom, row.moneda as any)}</td>
+                                    <td className="py-3 px-4 text-right font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/50 dark:bg-emerald-500/5">{formatCurrency(row.totalCom, row.moneda as any)}</td>
+                                    <td className={`py-3 px-4 text-right font-semibold ${row.netoOperadora < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                                       {formatCurrency(row.netoOperadora, row.moneda as any)}
                                     </td>
-                                    <td className="py-3 px-4 text-right text-slate-600 dark:text-slate-400">{formatCurrency(row.saldoInit, row.moneda as any)}</td>
-                                    <td className="py-3 px-4 text-right text-cyan-700 dark:text-cyan-400 font-semibold">
+                                    <td className="py-3 px-4 text-right text-slate-600 dark:text-zinc-400">{formatCurrency(row.saldoInit, row.moneda as any)}</td>
+                                    <td className="py-3 px-4 text-right text-slate-700 dark:text-zinc-300 font-semibold">
                                       {row.pagosNetos !== 0 ? `-${formatCurrency(row.pagosNetos, row.moneda as any)}` : formatCurrency(0, row.moneda as any)}
                                     </td>
                                     <td
-                                      className={`py-3 px-4 text-right font-black text-sm ${
-                                        isDeuda ? 'text-rose-600 dark:text-rose-400' : isFavor ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-300'
+                                      className={`py-3 px-4 text-right font-bold text-sm ${
+                                        isDeuda ? 'text-rose-600 dark:text-rose-400' : isFavor ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-zinc-50'
                                       }`}
                                     >
                                       {formatCurrency(row.balanceFinal, row.moneda as any)}
                                     </td>
-                                    <td className="py-3 px-4 text-center">
+                                    <td className="py-3 px-4 text-center font-sans">
                                       <span
-                                        className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
+                                        className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
                                           isDeuda
-                                            ? 'bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30'
+                                            ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-200/80 dark:border-rose-500/30'
                                             : isFavor
-                                            ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
-                                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                                            ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/30'
+                                            : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border border-slate-200/80 dark:border-white/10'
                                         }`}
                                       >
                                         {isDeuda ? 'A Pagar' : isFavor ? 'A Favor' : 'Solvente'}
@@ -2201,281 +2169,266 @@ export const WeeklyClosureTab: React.FC = () => {
           )}
 
           {/* 3. SECCIÓN: CIERRE MAESTRO INTEGRAL */}
-          <section id="seccion-cierre-maestro" className="pt-6 border-t border-slate-200 dark:border-slate-800/80">
-            <div className="bg-white dark:bg-[#0D1B22] border border-cyan-500/30 dark:border-cyan-500/30 rounded-2xl p-4 sm:p-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm dark:shadow-md">
+          <section id="seccion-cierre-maestro" className="pt-6 border-t border-slate-200/80 dark:border-white/10">
+            <div className={UI_LOCK.card + ' p-4 sm:p-5 mb-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3'}>
               <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-xl bg-cyan-50 dark:bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-500/20">
+                <div className={UI_LOCK.headerIconWrap}>
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                  <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-zinc-50 uppercase tracking-wider flex items-center gap-2 flex-wrap">
                     <span>3. Ejecución del Cierre Maestro Integral</span>
-                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-500/10 text-cyan-700 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-500/20 font-bold">
+                    <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/20 font-semibold">
                       Sello Atómico SHA-256
                     </span>
                   </h3>
-                  <p className="text-xs text-slate-600 dark:text-slate-400">
+                  <p className="text-xs text-slate-500 dark:text-zinc-400">
                     Cierre conjunto y definitivo de Agencias y Casas Operadoras con avance automático de ciclo
                   </p>
                 </div>
               </div>
             </div>
 
-      {/* Unified Master Closure Action Box */}
-      <div className="bg-white dark:bg-[#0D1B22] border border-emerald-500/30 dark:border-emerald-500/30 rounded-3xl p-6 sm:p-8 shadow-xl dark:shadow-2xl space-y-6 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-emerald-500/5 via-teal-500/5 to-amber-500/5 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 dark:border-slate-800 pb-5">
-          <div className="flex items-center gap-3.5">
-            <div className="p-3 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-amber-500/20 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400">
-              <ShieldCheck className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white">
-                  CIERRE MAESTRO INTEGRAL (AGENCIAS Y CASAS OPERADORAS)
-                </h3>
-                <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20">
-                  <Lock className="w-3 h-3" /> Snapshot SHA-256
-                </span>
-              </div>
-              <p className="text-xs text-slate-600 dark:text-slate-400 mt-0.5">
-                Liquidación atómica simultánea de puntos de venta y casas matrices
-              </p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 font-mono">
-              🏢 {agencies.length} Agencias
-            </span>
-            <span className="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 font-mono">
-              🌐 {operatorClosureRows.length} Operadoras
-            </span>
-            <span className="text-xs text-slate-700 dark:text-slate-300 bg-slate-50 dark:bg-slate-900/80 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 font-mono">
-              🤝 {groupClosureRows.length} Grupos
-            </span>
-          </div>
-        </div>
-
-        {/* Warning & Instructions */}
-        <div className="p-4 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 rounded-2xl text-xs text-emerald-900 dark:text-emerald-300 space-y-1.5">
-          <div className="flex items-center gap-2 font-bold text-emerald-700 dark:text-emerald-300">
-            <Sparkles className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span>OPERACIÓN ATÓMICA DE CIERRE DEFINITIVO:</span>
-          </div>
-          <p className="text-slate-700 dark:text-slate-300 leading-relaxed">
-            Al ejecutar el Cierre Maestro Integral, el sistema consolida tanto las <strong className="text-slate-900 dark:text-white">Agencias</strong> como las <strong className="text-slate-900 dark:text-white">Casas Operadoras</strong> en un solo paso:
-            sella el <strong className="text-emerald-700 dark:text-emerald-400">Snapshot Inmutable SHA-256</strong> en Supabase y PostgreSQL,
-            traspasa los balances auditados como saldos de arrastre iniciales del nuevo ciclo,
-            restablece las tablas operativas activas y avanza el ciclo operativo a la <strong className="text-amber-700 dark:text-amber-300">Semana {nextCyclePreview.semana} ({nextCyclePreview.desde} al {nextCyclePreview.hasta})</strong>.
-          </p>
-        </div>
-
-        {/* Validation Check: If sales.length === 0, show clean status instead of allowing an empty closure */}
-        {sales.length === 0 ? (
-          <div className="p-4 bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/20 rounded-2xl text-xs text-sky-800 dark:text-sky-300 space-y-2">
-            <div className="flex items-center gap-2 font-bold text-sky-700 dark:text-sky-200">
-              <CheckCircle2 className="w-4 h-4 text-sky-600 dark:text-sky-400 shrink-0" />
-              <span>CICLO OPERATIVO AL DÍA — SIN VENTAS PENDIENTES DE LIQUIDACIÓN</span>
-            </div>
-            <p className="text-slate-600 dark:text-slate-300">
-              El ciclo activo actual ({systemCycle.tipo === 'SEMANAL' ? `Semana ${systemCycle.semana}` : `Ciclo ${systemCycle.semana}`}, {systemCycle.desde} al {systemCycle.hasta}) no registra ventas cargadas por cerrar.
-              El cierre de la semana anterior fue certificado y guardado en el archivo histórico.
-            </p>
-            <div className="flex items-center justify-end pt-2">
-              <button
-                type="button"
-                disabled
-                className="px-6 py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-400 dark:text-slate-500 border border-slate-200 dark:border-slate-700 text-xs font-bold uppercase tracking-wider flex items-center gap-2 cursor-not-allowed"
-              >
-                <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                Ciclo Actual al Día (Sin Ventas Pendientes)
-              </button>
-            </div>
-          </div>
-        ) : (
-          <>
-            <label className="flex items-center gap-3 cursor-pointer p-4 rounded-2xl border border-slate-200 dark:border-slate-800 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors">
-              <input
-                type="checkbox"
-                checked={verifiedCheckMaster}
-                onChange={(e) => setVerifiedCheckMaster(e.target.checked)}
-                className="w-5 h-5 rounded text-emerald-500 bg-white dark:bg-[#071217] border-slate-300 dark:border-slate-700 focus:ring-0 cursor-pointer"
-              />
-              <span className="text-xs font-bold text-slate-800 dark:text-white select-none">
-                He auditado y verificado los balances tanto de las Agencias ({agencies.length}) como de las Casas Operadoras ({operatorClosureRows.length}). Confirmo congelar el Snapshot Inmutable SHA-256, traspasar todos los saldos de arrastre y avanzar el ciclo operativo.
-              </span>
-            </label>
-
-            <div className="flex justify-end pt-1">
-              <button
-                type="button"
-                onClick={() => {
-                  setModalError(null);
-                  setIsConfirmModalOpen(true);
-                }}
-                disabled={!verifiedCheckMaster || isProcessing}
-                className="px-8 py-3.5 rounded-2xl bg-gradient-to-r from-emerald-500 via-teal-500 to-amber-500 hover:brightness-110 text-slate-950 font-black text-xs uppercase tracking-wider shadow-xl shadow-emerald-500/20 flex items-center gap-2 transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-              >
-                <ShieldCheck className="w-4 h-4" />
-                {isProcessing ? 'Procesando Cierre Maestro...' : 'Ejecutar Cierre Maestro Integral (Agencias y Operadoras)'}
-              </button>
-            </div>
-          </>
-        )}
-        </div>
-      </section>
-    </div>
-  )}
-
-      {/* Modal de Confirmación Pre-Cierre Maestro Unificado */}
-      {isConfirmModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#0D1B22] border border-emerald-500/30 rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl space-y-6 relative max-h-[90vh] overflow-y-auto">
-            <button
-              onClick={() => !isProcessing && setIsConfirmModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer"
-            >
-              <X className="w-5 h-5" />
-            </button>
-
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-2xl bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="text-lg font-black text-white">Confirmación de Cierre Maestro Integral</h3>
-                <p className="text-xs text-slate-400">
-                  {systemCycle.tipo === 'SEMANAL' ? `Semana ${systemCycle.semana}` : `Operación Diaria ${systemCycle.semana}`} ({systemCycle.desde} al {systemCycle.hasta})
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-4 space-y-3 text-xs">
-              <div className="grid grid-cols-3 gap-2 pb-2 border-b border-slate-800 text-center font-mono">
-                <div>
-                  <span className="text-[10px] text-slate-400 block font-sans">Agencias</span>
-                  <span className="font-bold text-emerald-400 text-sm">{agencies.length}</span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-400 block font-sans">Casas Operadoras</span>
-                  <span className="font-bold text-amber-400 text-sm">{operatorClosureRows.length}</span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-400 block font-sans">Ventas a Archivar</span>
-                  <span className="font-bold text-white text-sm">{sales.length}</span>
-                </div>
-              </div>
-
-              {/* 1. Resumen Agencias */}
-              <div className="pt-1">
-                <span className="text-emerald-400 block mb-2 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
-                  <Building2 className="w-3.5 h-3.5" />
-                  Balances a Traspasar a Arrastre (Agencias):
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                  {Object.entries(totalsByCurrency).map(([mon, data]) => (
-                    <div key={`modal_ag_${mon}`} className="p-2.5 rounded-xl bg-slate-950/60 border border-slate-800">
-                      <span className="text-[10px] font-bold text-emerald-400 block">{mon}</span>
-                      <span className="text-xs font-mono font-bold text-white block">
-                        {formatCurrency(data.totalSaldoFinal, mon as any)}
-                      </span>
-                      <span className="text-[10px] text-slate-400 block">
-                        Venta Neta: {formatCurrency(data.totalVenta, mon as any)}
+            {/* Unified Master Closure Action Box */}
+            <div className={UI_LOCK.card + ' p-6 sm:p-7 space-y-5 relative overflow-hidden'}>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200/80 dark:border-white/10 pb-5">
+                <div className="flex items-center gap-3.5">
+                  <div className={UI_LOCK.headerIconWrap}>
+                    <ShieldCheck className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-50">
+                        CIERRE MAESTRO INTEGRAL (AGENCIAS Y CASAS OPERADORAS)
+                      </h3>
+                      <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/20">
+                        <Lock className="w-3 h-3" /> Snapshot SHA-256
                       </span>
                     </div>
-                  ))}
+                    <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                      Liquidación atómica simultánea de puntos de venta y casas matrices
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xs text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-zinc-950 px-3 py-1.5 rounded-lg border border-slate-200/80 dark:border-white/10 font-mono tabular-nums">
+                    {agencies.length} Agencias
+                  </span>
+                  <span className="text-xs text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-zinc-950 px-3 py-1.5 rounded-lg border border-slate-200/80 dark:border-white/10 font-mono tabular-nums">
+                    {operatorClosureRows.length} Operadoras
+                  </span>
+                  <span className="text-xs text-slate-700 dark:text-zinc-300 bg-slate-50 dark:bg-zinc-950 px-3 py-1.5 rounded-lg border border-slate-200/80 dark:border-white/10 font-mono tabular-nums">
+                    {groupClosureRows.length} Grupos
+                  </span>
                 </div>
               </div>
 
-              {/* 2. Resumen Casas Operadoras */}
-              <div className="pt-2 border-t border-slate-800">
-                <span className="text-amber-400 block mb-2 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
-                  <Globe className="w-3.5 h-3.5" />
-                  Liquidación y Nuevos Arrastres (Casas Operadoras):
-                </span>
-                <div className="grid grid-cols-1 gap-2">
-                  {activeCurrencyCodes.map((mon) => {
-                    const opT = operatorTotalsByCurrency[mon];
-                    if (!opT || (opT.count === 0 && opT.venta === 0 && Math.abs(opT.balanceFinal) < 0.01)) return null;
-                    return (
-                      <div key={`modal_op_${mon}`} className="p-2.5 rounded-xl bg-slate-950/70 border border-amber-500/20 flex items-center justify-between">
-                        <div className="space-y-0.5">
-                          <span className="text-xs font-bold text-amber-400 flex items-center gap-1.5">
-                            🪙 {mon} <span className="text-[10px] text-slate-400 font-normal">({opT.count} op.)</span>
-                          </span>
-                          <span className="text-[10px] text-slate-400 block">
-                            Venta: {formatCurrency(opT.venta, mon as any)} • GGR: {formatCurrency(opT.ggr, mon as any)} • Com: {formatCurrency(opT.totalComercializador, mon as any)}
-                          </span>
-                        </div>
-                        <div className="text-right">
-                          <span className="text-[10px] text-slate-400 block">Arrastre Proveedor:</span>
-                          <span className={`text-xs font-mono font-bold ${opT.balanceFinal > 0.01 ? 'text-rose-400' : opT.balanceFinal < -0.01 ? 'text-emerald-400' : 'text-white'}`}>
-                            {formatCurrency(opT.balanceFinal, mon as any)}
-                          </span>
-                        </div>
-                      </div>
-                    );
-                  })}
+              {/* Warning & Instructions */}
+              <div className="p-4 bg-slate-50 dark:bg-zinc-950/70 border border-slate-200/80 dark:border-white/10 rounded-xl text-xs text-slate-700 dark:text-zinc-300 space-y-1.5">
+                <div className="flex items-center gap-2 font-bold text-indigo-600 dark:text-indigo-400">
+                  <Sparkles className="w-4 h-4 shrink-0" />
+                  <span>OPERACIÓN ATÓMICA DE CIERRE DEFINITIVO:</span>
                 </div>
-              </div>
-
-              {/* 3. Próximo ciclo */}
-              <div className="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/20 mt-3 text-emerald-300">
-                <div className="flex items-center gap-2 font-bold mb-1">
-                  <ArrowRight className="w-4 h-4 text-emerald-400" />
-                  Próximo Ciclo Operativo:
-                </div>
-                <p className="text-[11px] text-slate-300">
-                  El sistema registrará estos balances como el arrastre inicial de agencias y operadoras, y avanzará a la <strong className="text-white">Semana {nextCyclePreview.semana}</strong> con fechas <strong className="text-emerald-300">{nextCyclePreview.desde}</strong> al <strong className="text-emerald-300">{nextCyclePreview.hasta}</strong>.
+                <p className="leading-relaxed">
+                  Al ejecutar el Cierre Maestro Integral, el sistema consolida tanto las <strong className="text-slate-900 dark:text-zinc-50">Agencias</strong> como las <strong className="text-slate-900 dark:text-zinc-50">Casas Operadoras</strong> en un solo paso:
+                  sella el <strong className="text-emerald-600 dark:text-emerald-400">Snapshot Inmutable SHA-256</strong> en Supabase y PostgreSQL,
+                  traspasa los balances auditados como saldos de arrastre iniciales del nuevo ciclo,
+                  restablece las tablas operativas activas y avanza el ciclo operativo a la <strong className="text-indigo-600 dark:text-indigo-400">Semana {nextCyclePreview.semana} ({nextCyclePreview.desde} al {nextCyclePreview.hasta})</strong>.
                 </p>
               </div>
 
-              <div className="text-[11px] text-emerald-400/90 flex items-center gap-1.5 pt-1">
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                Se congelará automáticamente el Snapshot Inmutable (SHA-256) en Supabase y PostgreSQL antes de aplicar los cambios.
-              </div>
-            </div>
+              {/* Validation Check: If sales.length === 0, show clean status instead of allowing an empty closure */}
+              {sales.length === 0 ? (
+                <div className="p-4 bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/20 rounded-xl text-xs text-emerald-800 dark:text-emerald-300 space-y-2">
+                  <div className="flex items-center gap-2 font-bold">
+                    <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span>CICLO OPERATIVO AL DÍA — SIN VENTAS PENDIENTES DE LIQUIDACIÓN</span>
+                  </div>
+                  <p className="text-slate-600 dark:text-zinc-300">
+                    El ciclo activo actual ({systemCycle.tipo === 'SEMANAL' ? `Semana ${systemCycle.semana}` : `Ciclo ${systemCycle.semana}`}, {systemCycle.desde} al {systemCycle.hasta}) no registra ventas cargadas por cerrar.
+                    El cierre de la semana anterior fue certificado y guardado en el archivo histórico.
+                  </p>
+                  <div className="flex items-center justify-end pt-2">
+                    <button
+                      type="button"
+                      disabled
+                      className={UI_LOCK.buttonSecondary + ' opacity-60 cursor-not-allowed'}
+                    >
+                      <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                      Ciclo Actual al Día (Sin Ventas Pendientes)
+                    </button>
+                  </div>
+                </div>
+              ) : (
+                <>
+                  <label className="flex items-center gap-3 cursor-pointer p-4 rounded-xl border border-slate-200/80 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-zinc-800/40 transition-colors">
+                    <input
+                      type="checkbox"
+                      checked={verifiedCheckMaster}
+                      onChange={(e) => setVerifiedCheckMaster(e.target.checked)}
+                      className="w-4 h-4 rounded text-indigo-600 bg-white dark:bg-zinc-950 border-slate-300 dark:border-white/20 focus:ring-indigo-600 cursor-pointer shrink-0"
+                    />
+                    <span className="text-xs font-semibold text-slate-800 dark:text-zinc-200 select-none">
+                      He auditado y verificado los balances tanto de las Agencias ({agencies.length}) como de las Casas Operadoras ({operatorClosureRows.length}). Confirmo congelar el Snapshot Inmutable SHA-256, traspasar todos los saldos de arrastre y avanzar el ciclo operativo.
+                    </span>
+                  </label>
 
-            {modalError && (
-              <div className="p-3.5 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-300 text-xs flex items-center gap-2 animate-fade-in">
-                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
-                <span>{modalError}</span>
-              </div>
-            )}
-
-            <div className="flex flex-col sm:flex-row gap-3 pt-2">
-              <button
-                type="button"
-                onClick={() => setIsConfirmModalOpen(false)}
-                disabled={isProcessing}
-                className="flex-1 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs uppercase tracking-wider transition-colors cursor-pointer disabled:opacity-50"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleFinalizeWeek}
-                disabled={isProcessing}
-                className="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 font-black text-xs uppercase tracking-wider shadow-lg shadow-emerald-500/20 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
-              >
-                {isProcessing ? (
-                  <>
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                    Procesando Cierre y Sellando Snapshot...
-                  </>
-                ) : (
-                  <>
-                    <ShieldCheck className="w-4 h-4" />
-                    Confirmar Cierre Maestro y Congelar Snapshot
-                  </>
-                )}
-              </button>
+                  <div className="flex justify-end pt-1">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setModalError(null);
+                        setIsConfirmModalOpen(true);
+                      }}
+                      disabled={!verifiedCheckMaster || isProcessing}
+                      className={UI_LOCK.buttonPrimary + ' px-6 py-3'}
+                    >
+                      <ShieldCheck className="w-4 h-4" />
+                      {isProcessing ? 'Procesando Cierre Maestro...' : 'Ejecutar Cierre Maestro Integral (Agencias y Operadoras)'}
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
-          </div>
+          </section>
         </div>
       )}
+
+      {/* Modal de Confirmación Pre-Cierre Maestro Unificado */}
+      <ModalDrawer
+        isOpen={isConfirmModalOpen}
+        onClose={() => !isProcessing && setIsConfirmModalOpen(false)}
+        title="Confirmación de Cierre Maestro Integral"
+        subtitle={`${systemCycle.tipo === 'SEMANAL' ? `Semana ${systemCycle.semana}` : `Operación Diaria ${systemCycle.semana}`} (${systemCycle.desde} al ${systemCycle.hasta})`}
+        icon={<ShieldCheck className="w-4 h-4" />}
+        size="xl"
+      >
+        <div className="space-y-5">
+          <div className="bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-4 space-y-3 text-xs">
+            <div className="grid grid-cols-3 gap-2 pb-3 border-b border-slate-200/80 dark:border-white/10 text-center font-mono tabular-nums">
+              <div>
+                <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-sans">Agencias</span>
+                <span className="font-bold text-slate-900 dark:text-zinc-50 text-sm">{agencies.length}</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-sans">Casas Operadoras</span>
+                <span className="font-bold text-slate-900 dark:text-zinc-50 text-sm">{operatorClosureRows.length}</span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-sans">Ventas a Archivar</span>
+                <span className="font-bold text-slate-900 dark:text-zinc-50 text-sm">{sales.length}</span>
+              </div>
+            </div>
+
+            {/* 1. Resumen Agencias */}
+            <div className="pt-1">
+              <span className="text-slate-700 dark:text-zinc-300 mb-2 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
+                <Building2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                Balances a Traspasar a Arrastre (Agencias):
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {Object.entries(totalsByCurrency).map(([mon, data]) => (
+                  <div key={`modal_ag_${mon}`} className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10">
+                    <span className="text-[10px] font-bold text-indigo-600 dark:text-indigo-400 block">{mon}</span>
+                    <span className="text-xs font-mono tabular-nums font-bold text-slate-900 dark:text-zinc-50 block">
+                      {formatCurrency(data.totalSaldoFinal, mon as any)}
+                    </span>
+                    <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-mono tabular-nums">
+                      Venta Neta: {formatCurrency(data.totalVenta, mon as any)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* 2. Resumen Casas Operadoras */}
+            <div className="pt-2 border-t border-slate-200/80 dark:border-white/10">
+              <span className="text-slate-700 dark:text-zinc-300 mb-2 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                Liquidación y Nuevos Arrastres (Casas Operadoras):
+              </span>
+              <div className="grid grid-cols-1 gap-2">
+                {activeCurrencyCodes.map((mon) => {
+                  const opT = operatorTotalsByCurrency[mon];
+                  if (!opT || (opT.count === 0 && opT.venta === 0 && Math.abs(opT.balanceFinal) < 0.01)) return null;
+                  return (
+                    <div key={`modal_op_${mon}`} className="p-2.5 rounded-lg bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 flex items-center justify-between">
+                      <div className="space-y-0.5">
+                        <span className="text-xs font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-1.5 font-mono">
+                          <Coins className="w-3.5 h-3.5 text-slate-400" />
+                          {mon} <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-normal">({opT.count} op.)</span>
+                        </span>
+                        <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-mono tabular-nums">
+                          Venta: {formatCurrency(opT.venta, mon as any)} • GGR: {formatCurrency(opT.ggr, mon as any)} • Com: {formatCurrency(opT.totalComercializador, mon as any)}
+                        </span>
+                      </div>
+                      <div className="text-right">
+                        <span className="text-[10px] text-slate-500 dark:text-zinc-400 block">Arrastre Proveedor:</span>
+                        <span className={`text-xs font-mono tabular-nums font-bold ${opT.balanceFinal > 0.01 ? 'text-rose-600 dark:text-rose-400' : opT.balanceFinal < -0.01 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-zinc-50'}`}>
+                          {formatCurrency(opT.balanceFinal, mon as any)}
+                        </span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* 3. Próximo ciclo */}
+            <div className="p-3 rounded-lg bg-indigo-50/70 dark:bg-indigo-500/10 border border-indigo-200/80 dark:border-indigo-500/20 mt-3 text-indigo-900 dark:text-indigo-200">
+              <div className="flex items-center gap-2 font-bold mb-1">
+                <ArrowRight className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                Próximo Ciclo Operativo:
+              </div>
+              <p className="text-[11px] text-slate-700 dark:text-zinc-300">
+                El sistema registrará estos balances como el arrastre inicial de agencias y operadoras, y avanzará a la <strong className="text-slate-900 dark:text-zinc-50">Semana {nextCyclePreview.semana}</strong> con fechas <strong className="text-indigo-700 dark:text-indigo-300">{nextCyclePreview.desde}</strong> al <strong className="text-indigo-700 dark:text-indigo-300">{nextCyclePreview.hasta}</strong>.
+              </p>
+            </div>
+
+            <div className="text-[11px] text-emerald-600 dark:text-emerald-400 flex items-center gap-1.5 pt-1">
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+              Se congelará automáticamente el Snapshot Inmutable (SHA-256) en Supabase y PostgreSQL antes de aplicar los cambios.
+            </div>
+          </div>
+
+          {modalError && (
+            <div className="p-3.5 rounded-xl bg-rose-50 dark:bg-rose-500/15 border border-rose-200/80 dark:border-rose-500/30 text-rose-700 dark:text-rose-300 text-xs flex items-center gap-2 animate-fade-in">
+              <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" />
+              <span>{modalError}</span>
+            </div>
+          )}
+
+          <div className="flex flex-col sm:flex-row gap-3 pt-2 border-t border-slate-200/80 dark:border-white/10">
+            <button
+              type="button"
+              onClick={() => setIsConfirmModalOpen(false)}
+              disabled={isProcessing}
+              className={UI_LOCK.buttonSecondary + ' flex-1 justify-center'}
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={handleFinalizeWeek}
+              disabled={isProcessing}
+              className={UI_LOCK.buttonPrimary + ' flex-1 justify-center'}
+            >
+              {isProcessing ? (
+                <>
+                  <RefreshCw className="w-4 h-4 animate-spin" />
+                  Procesando Cierre y Sellando Snapshot...
+                </>
+              ) : (
+                <>
+                  <ShieldCheck className="w-4 h-4" />
+                  Confirmar Cierre Maestro y Congelar Snapshot
+                </>
+              )}
+            </button>
+          </div>
+        </div>
+      </ModalDrawer>
 
       {/* Modal 1: Acta General Histórica */}
       {selectedGeneralActa && (
@@ -2504,28 +2457,17 @@ export const WeeklyClosureTab: React.FC = () => {
       )}
 
       {/* Modal 3: Selector de Agencia para Finiquito Individual */}
-      {agencySelectorClosure && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-[#0D1B22] border border-slate-800 rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-            <div className="p-5 border-b border-slate-800 flex items-center justify-between">
-              <div>
-                <h3 className="text-base font-extrabold text-white flex items-center gap-2">
-                  <Store className="w-4 h-4 text-sky-400" />
-                  <span>Actas Individuales por Agencia</span>
-                </h3>
-                <p className="text-xs text-slate-400">
-                  {agencySelectorClosure.periodo} • Seleccione la agencia para emitir su finiquito en PDF
-                </p>
-              </div>
-              <button
-                onClick={() => setAgencySelectorClosure(null)}
-                className="p-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            <div className="p-6 overflow-y-auto space-y-2">
+      <ModalDrawer
+        isOpen={Boolean(agencySelectorClosure)}
+        onClose={() => setAgencySelectorClosure(null)}
+        title="Actas Individuales por Agencia"
+        subtitle={agencySelectorClosure ? `${agencySelectorClosure.periodo} • Seleccione la agencia para emitir su finiquito en PDF` : undefined}
+        icon={<Store className="w-4 h-4" />}
+        size="lg"
+      >
+        {agencySelectorClosure && (
+          <div className="space-y-4">
+            <div className="space-y-2 max-h-[60vh] overflow-y-auto">
               {(agencySelectorClosure.agencyRows || []).map((agRow: any, i: number) => {
                 const sFinal = Number(agRow.saldo_final || 0);
                 const isDeuda = sFinal > 0.05;
@@ -2534,24 +2476,24 @@ export const WeeklyClosureTab: React.FC = () => {
                 return (
                   <div
                     key={`${agRow.entidad}-${agRow.moneda}-${i}`}
-                    className="p-3.5 rounded-2xl bg-[#071217] border border-slate-800 hover:border-slate-700 flex items-center justify-between gap-3 transition-colors"
+                    className="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 flex items-center justify-between gap-3 transition-colors"
                   >
                     <div>
-                      <div className="text-xs font-black text-white flex items-center gap-2">
+                      <div className="text-xs font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
                         <span>{agRow.entidad}</span>
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
+                        <span className="text-[10px] font-mono font-semibold px-1.5 py-0.5 rounded bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10">
                           {agRow.moneda}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-400 mt-0.5 font-mono">
+                      <div className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5 font-mono tabular-nums">
                         Saldo Final:{' '}
                         <span
                           className={
                             isDeuda
-                              ? 'text-rose-400 font-bold'
+                              ? 'text-rose-600 dark:text-rose-400 font-bold'
                               : isFavor
-                              ? 'text-emerald-400 font-bold'
-                              : 'text-slate-300'
+                              ? 'text-emerald-600 dark:text-emerald-400 font-bold'
+                              : 'text-slate-700 dark:text-zinc-300'
                           }
                         >
                           {formatCurrency(sFinal, agRow.moneda)}
@@ -2581,9 +2523,9 @@ export const WeeklyClosureTab: React.FC = () => {
                         });
                         setAgencySelectorClosure(null);
                       }}
-                      className="px-3 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                      className={UI_LOCK.buttonSecondary + ' text-xs px-3 py-1.5'}
                     >
-                      <Printer className="w-3.5 h-3.5" />
+                      <Printer className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                       <span>Ver Finiquito PDF</span>
                     </button>
                   </div>
@@ -2591,17 +2533,17 @@ export const WeeklyClosureTab: React.FC = () => {
               })}
             </div>
 
-            <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end bg-slate-50 dark:bg-[#0A161C]">
+            <div className="pt-3 border-t border-slate-200/80 dark:border-white/10 flex justify-end">
               <button
                 onClick={() => setAgencySelectorClosure(null)}
-                className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-white font-bold text-xs transition-colors cursor-pointer"
+                className={UI_LOCK.buttonSecondary + ' text-xs'}
               >
                 Cerrar
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalDrawer>
 
       {/* Modal 4: Acta Individual de Finiquito por Agencia */}
       {selectedIndividualActa && (

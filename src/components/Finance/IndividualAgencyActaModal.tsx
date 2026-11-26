@@ -324,95 +324,95 @@ export const IndividualAgencyActaModal: React.FC<IndividualAgencyActaModalProps>
   };
 
   const modalContent = (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-      <div className="bg-[#0D1B22] border border-slate-800 rounded-3xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/50 backdrop-blur-xs animate-fade-in">
+      <div className="bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-2xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-xl overflow-hidden text-slate-900 dark:text-zinc-50">
         {/* Header */}
-        <div className="p-6 border-b border-slate-800 flex items-center justify-between">
+        <div className="p-5 sm:p-6 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-slate-50/70 dark:bg-zinc-900/60">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-              <Store className="w-5 h-5" />
+            <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              <Store className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="text-base font-extrabold text-white">
+              <h3 className="text-base font-bold text-slate-900 dark:text-zinc-50">
                 Acta de Finiquito y Liquidación
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 {actaData.agencyName} • {actaData.periodo} • {actaData.moneda}
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="p-6 overflow-y-auto space-y-4 text-xs font-mono">
-          <div className="bg-[#071217] border border-slate-800 rounded-2xl p-4 flex items-center justify-between font-sans">
+        <div className="p-6 overflow-y-auto space-y-4 text-xs font-mono tabular-nums">
+          <div className="bg-slate-50/70 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-4 flex items-center justify-between font-sans">
             <div>
-              <div className="text-sm font-black text-white">{actaData.agencyName}</div>
-              <div className="text-[11px] text-slate-400">Punto de Venta Oficial • Moneda: {actaData.moneda}</div>
+              <div className="text-sm font-bold text-slate-900 dark:text-zinc-50">{actaData.agencyName}</div>
+              <div className="text-[11px] text-slate-500 dark:text-zinc-400">Punto de Venta Oficial • Moneda: {actaData.moneda}</div>
             </div>
             <span
-              className={`px-3 py-1 rounded-full text-xs font-black uppercase ${
+              className={`px-3 py-1 rounded-full text-xs font-semibold uppercase border ${
                 actaData.saldoFinal > 0
-                  ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                  ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
                   : actaData.saldoFinal < 0
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                  : 'bg-slate-800 text-slate-400'
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                  : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border-slate-200/80 dark:border-white/10'
               }`}
             >
               {actaData.status}
             </span>
           </div>
 
-          <div className="bg-[#071217] border border-slate-800 rounded-2xl p-4 space-y-2">
-            <div className="flex justify-between text-slate-400">
+          <div className="bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-4 space-y-2.5 shadow-xs">
+            <div className="flex justify-between text-slate-500 dark:text-zinc-400">
               <span>Saldo Arrastre Anterior:</span>
-              <span className="text-slate-200">{formatCurrency(actaData.saldoAnterior, actaData.moneda)}</span>
+              <span className="text-slate-900 dark:text-zinc-50 font-medium">{formatCurrency(actaData.saldoAnterior, actaData.moneda)}</span>
             </div>
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-slate-500 dark:text-zinc-400">
               <span>Venta Bruta:</span>
-              <span className="text-slate-200">{formatCurrency(actaData.ventaBruta, actaData.moneda)}</span>
+              <span className="text-slate-900 dark:text-zinc-50 font-medium">{formatCurrency(actaData.ventaBruta, actaData.moneda)}</span>
             </div>
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-slate-500 dark:text-zinc-400">
               <span>Comisión Taquilla (-):</span>
-              <span className="text-rose-400">-{formatCurrency(actaData.comision, actaData.moneda)}</span>
+              <span className="text-slate-900 dark:text-zinc-50">-{formatCurrency(actaData.comision, actaData.moneda)}</span>
             </div>
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-slate-500 dark:text-zinc-400">
               <span>Premios Pagados (-):</span>
-              <span className="text-rose-400">-{formatCurrency(actaData.premios, actaData.moneda)}</span>
+              <span className="text-slate-900 dark:text-zinc-50">-{formatCurrency(actaData.premios, actaData.moneda)}</span>
             </div>
-            <div className="flex justify-between text-slate-200 font-bold border-t border-slate-800 pt-1.5">
+            <div className="flex justify-between text-slate-900 dark:text-zinc-50 font-semibold border-t border-slate-200/80 dark:border-white/10 pt-2">
               <span>Venta Neta Ciclo:</span>
               <span>{formatCurrency(actaData.ventaNeta, actaData.moneda)}</span>
             </div>
             {actaData.participacionPct > 0 && (
-              <div className="flex justify-between text-emerald-400">
+              <div className="flex justify-between text-emerald-600 dark:text-emerald-400">
                 <span>Participación Concesionario ({actaData.participacionPct}%):</span>
                 <span>+{formatCurrency(actaData.participacionMonto, actaData.moneda)}</span>
               </div>
             )}
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-slate-500 dark:text-zinc-400">
               <span>Cobros Ordinarios / Bancos (-):</span>
-              <span className="text-sky-400">-{formatCurrency(actaData.cobros, actaData.moneda)}</span>
+              <span className="text-slate-900 dark:text-zinc-50">-{formatCurrency(actaData.cobros, actaData.moneda)}</span>
             </div>
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-slate-500 dark:text-zinc-400">
               <span>Gastos de Agencia (-):</span>
-              <span className="text-rose-400">-{formatCurrency(actaData.gastos, actaData.moneda)}</span>
+              <span className="text-slate-900 dark:text-zinc-50">-{formatCurrency(actaData.gastos, actaData.moneda)}</span>
             </div>
-            <div className="flex justify-between items-center text-sm font-black border-t border-slate-700 pt-2 text-white">
+            <div className="flex justify-between items-center text-sm font-bold border-t border-slate-200/80 dark:border-white/10 pt-2.5 text-slate-900 dark:text-zinc-50">
               <span>Balance Final:</span>
               <span
                 className={
                   actaData.saldoFinal > 0
-                    ? 'text-rose-400'
+                    ? 'text-rose-600 dark:text-rose-400'
                     : actaData.saldoFinal < 0
-                    ? 'text-emerald-400'
-                    : 'text-slate-300'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-slate-900 dark:text-zinc-50'
                 }
               >
                 {formatCurrency(actaData.saldoFinal, actaData.moneda)}
@@ -422,18 +422,18 @@ export const IndividualAgencyActaModal: React.FC<IndividualAgencyActaModalProps>
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50 dark:bg-[#0A161C]">
+        <div className="p-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-zinc-900/60">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-black dark:hover:text-white font-bold text-xs transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-200 font-semibold text-xs transition-colors cursor-pointer"
           >
             Cerrar
           </button>
           <button
             onClick={handlePrint}
-            className="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-emerald-500/20"
+            className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer shadow-xs"
           >
-            <Printer className="w-4 h-4" />
+            <Printer className="w-4 h-4" strokeWidth={1.75} />
             <span>Imprimir / Exportar PDF</span>
           </button>
         </div>

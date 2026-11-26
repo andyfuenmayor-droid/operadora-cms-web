@@ -1030,18 +1030,18 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
 
   return (
     <div className={UI_LOCK.modalBackdrop}>
-      <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl w-full max-w-7xl h-[92vh] flex flex-col overflow-hidden text-slate-900 dark:text-slate-100 animate-fade-in">
+      <div className="bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-2xl shadow-2xl w-full max-w-7xl h-[92vh] flex flex-col overflow-hidden text-slate-900 dark:text-zinc-50 animate-fade-in">
         {/* ========================================================= */}
         {/* MODAL HEADER                                              */}
         {/* ========================================================= */}
-        <div className="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 bg-slate-50/70 dark:bg-slate-900/80 shrink-0">
+        <div className="px-6 py-4 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-4 bg-slate-50/70 dark:bg-zinc-900/70 shrink-0">
           <div className="flex items-center gap-3">
             {step === 'preview' && (
               <button
                 type="button"
                 onClick={() => setStep('upload')}
                 disabled={isProcessing}
-                className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all cursor-pointer"
+                className="p-2 rounded-xl bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 hover:bg-slate-200 dark:hover:bg-zinc-700 transition-all cursor-pointer"
                 title="Volver a cargar otro archivo"
               >
                 <ArrowLeft className="w-4 h-4" />
@@ -1049,19 +1049,19 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
             )}
 
             <div className={UI_LOCK.headerIconWrap}>
-              <Upload className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+              <Upload className="w-5 h-5" />
             </div>
 
             <div>
               <div className="flex items-center gap-2">
-                <h3 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white">
+                <h3 className="text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-zinc-50">
                   {step === 'upload' ? 'Carga Masiva de Agencias' : 'Panel de Análisis y Previsualización'}
                 </h3>
-                <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
+                <span className="text-[10px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/20 font-mono">
                   {step === 'upload' ? 'Excel / CSV' : `${stats.total} Agencias`}
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+              <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
                 {step === 'upload'
                   ? 'Arrastra un archivo o pega filas con Nombre, Comisión %, Sistema y Código en Reporte'
                   : `Analiza, filtra y ajusta las agencias y palabras claves antes de registrarlas`}
@@ -1074,10 +1074,10 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
               <button
                 type="button"
                 onClick={handleDownloadTemplate}
-                className="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 hover:bg-emerald-100 dark:hover:bg-emerald-500/20 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className={UI_LOCK.buttonSecondary + ' text-xs'}
                 title="Descargar plantilla Excel oficial de ejemplo"
               >
-                <Download className="w-3.5 h-3.5" />
+                <Download className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                 <span className="hidden sm:inline">Plantilla Excel</span>
               </button>
             )}
@@ -1086,7 +1086,7 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
               type="button"
               onClick={onClose}
               disabled={isProcessing}
-              className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-all cursor-pointer"
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-zinc-200 hover:bg-slate-100 dark:hover:bg-zinc-800 transition-all cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
@@ -1099,16 +1099,16 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
         {step === 'upload' && (
           <div className="p-6 overflow-y-auto space-y-6 flex-1">
             {/* SaaS Quota Status Bar */}
-            <div className="bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3">
               <div className="flex items-center gap-3">
-                <div className="p-2 rounded-xl bg-cyan-50 dark:bg-cyan-500/10 text-cyan-600 dark:text-cyan-400 border border-cyan-200 dark:border-cyan-500/20">
+                <div className="p-2 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10">
                   <Building2 className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
-                    Cuota Disponible en tu Plan SaaS: <span className="font-mono text-cyan-600 dark:text-cyan-400 font-black">{availableSlots}</span> de {agencyLimit} plazas disponibles
+                  <div className="text-xs font-bold text-slate-900 dark:text-zinc-50">
+                    Cuota Disponible en tu Plan SaaS: <span className="font-mono tabular-nums font-bold">{availableSlots}</span> de {agencyLimit} plazas disponibles
                   </div>
-                  <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <div className="text-[11px] text-slate-500 dark:text-zinc-400">
                     Actualmente tienes {existingAgencies.length} agencias registradas en tu catálogo activo.
                   </div>
                 </div>
@@ -1116,15 +1116,15 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
             </div>
 
             {/* Config Defaults / Fallbacks Bar */}
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3">
-              <div className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-2">
-                <Layers className="w-4 h-4 text-emerald-500" />
+            <div className="bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-4 space-y-3">
+              <div className="text-xs font-bold uppercase tracking-wider text-slate-600 dark:text-zinc-400 flex items-center gap-2">
+                <Layers className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                 <span>Valores por defecto si la fila no especifica columna:</span>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">
+                  <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 block mb-1">
                     Comisión General %
                   </label>
                   <div className="relative">
@@ -1135,14 +1135,14 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
                       step="0.5"
                       value={defaultComision}
                       onChange={(e) => setDefaultComision(e.target.value)}
-                      className={UI_LOCK.input + ' pr-8'}
+                      className={UI_LOCK.input + ' pr-8 font-mono tabular-nums'}
                     />
                     <span className="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">%</span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">
+                  <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 block mb-1">
                     Sistema de Respaldo
                   </label>
                   <select
@@ -1150,7 +1150,7 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
                     onChange={(e) => setDefaultSystemMode(e.target.value)}
                     className={UI_LOCK.select}
                   >
-                    <option value="ALL">✓ Todos los sistemas activos</option>
+                    <option value="ALL">Todos los sistemas activos</option>
                     {systems.map((s) => (
                       <option key={s.id} value={s.nombre_sistema}>
                         {s.nombre_sistema}
@@ -1160,7 +1160,7 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">
+                  <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 block mb-1">
                     Participación Agencia %
                   </label>
                   <div className="relative">
@@ -1170,21 +1170,21 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
                       max="100"
                       value={defaultParticipacion}
                       onChange={(e) => setDefaultParticipacion(e.target.value)}
-                      className={UI_LOCK.input + ' pr-8'}
+                      className={UI_LOCK.input + ' pr-8 font-mono tabular-nums'}
                     />
                     <span className="absolute right-3 top-2.5 text-xs text-slate-400 font-bold">%</span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 block mb-1">
+                  <label className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 block mb-1">
                     Clave Taquilla POS
                   </label>
                   <input
                     type="text"
                     value={defaultClaveTaquilla}
                     onChange={(e) => setDefaultClaveTaquilla(e.target.value)}
-                    className={UI_LOCK.input}
+                    className={UI_LOCK.input + ' font-mono'}
                     placeholder="1234"
                   />
                 </div>
@@ -1192,7 +1192,7 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
             </div>
 
             {/* Mode Tabs */}
-            <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+            <div className="flex items-center gap-2 border-b border-slate-200/80 dark:border-white/10 pb-3">
               <button
                 type="button"
                 onClick={() => setActiveTab('file')}
@@ -1223,9 +1223,9 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
                 />
                 <div
                   onClick={() => fileInputRef.current?.click()}
-                  className="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-400 rounded-3xl p-10 sm:p-14 text-center cursor-pointer bg-slate-50/50 dark:bg-slate-800/30 hover:bg-emerald-500/5 transition-all group"
+                  className="border-2 border-dashed border-slate-300 dark:border-white/15 hover:border-indigo-500 dark:hover:border-indigo-400 rounded-2xl p-10 sm:p-14 text-center cursor-pointer bg-slate-50/50 dark:bg-zinc-900/40 hover:bg-indigo-500/5 transition-all group"
                 >
-                  <div className="w-16 h-16 mx-auto rounded-2xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform shadow-xs">
+                  <div className="w-16 h-16 mx-auto rounded-2xl bg-indigo-50 dark:bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-200/80 dark:border-indigo-500/20 flex items-center justify-center mb-4 group-hover:scale-105 transition-transform shadow-xs">
                     <Upload className="w-8 h-8" />
                   </div>
                   <div className="text-sm font-bold text-slate-800 dark:text-slate-200">
@@ -1858,17 +1858,17 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
 
             {/* Progress Indicator */}
             {progress && (
-              <div className="px-6 py-3 border-t border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <div className="px-6 py-3 border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-zinc-900">
                 <div className="space-y-1.5">
-                  <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-slate-300">
+                  <div className="flex items-center justify-between text-xs font-bold text-slate-700 dark:text-zinc-300">
                     <span>Registrando agencias en la base de datos y creando credenciales POS...</span>
-                    <span className="font-mono">
+                    <span className="font-mono tabular-nums">
                       {progress.current} / {progress.total}
                     </span>
                   </div>
-                  <div className="w-full bg-slate-200 dark:bg-slate-700 rounded-full h-2 overflow-hidden">
+                  <div className="w-full bg-slate-200 dark:bg-zinc-800 rounded-full h-2 overflow-hidden">
                     <div
-                      className="bg-emerald-600 h-full rounded-full transition-all duration-200"
+                      className="bg-indigo-600 h-full rounded-full transition-all duration-200"
                       style={{ width: `${(progress.current / progress.total) * 100}%` }}
                     />
                   </div>
@@ -1881,7 +1881,7 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
         {/* ========================================================= */}
         {/* MODAL FOOTER                                              */}
         {/* ========================================================= */}
-        <div className="px-6 py-4 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-slate-900/80 shrink-0">
+        <div className="px-6 py-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-zinc-900/70 shrink-0">
           <div className="text-xs text-slate-500 dark:text-slate-400">
             {step === 'preview' ? (
               <span>

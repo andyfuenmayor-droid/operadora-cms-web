@@ -28,7 +28,6 @@ import {
   Tag,
   ShieldCheck,
   Calendar,
-  X,
   Receipt,
   FileText,
   Share2,
@@ -36,6 +35,7 @@ import {
   Hash
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { ModalDrawer } from '../Common/ModalDrawer';
 
 export interface AdminExpenseRecord {
   id: number;
@@ -794,20 +794,20 @@ export const AdministrativeExpensesTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. Header Banner */}
-      <div className={`${UI_LOCK.card} p-6 flex flex-col md:flex-row md:items-center justify-between gap-4`}>
+      <div className={`${UI_LOCK.card} p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4`}>
         <div>
-          <div className="flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+          <div className="flex items-center gap-2.5 flex-wrap">
+            <span className={UI_LOCK.headerIconWrap}>
               <Building2 className="w-5 h-5" />
             </span>
-            <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight">
+            <h2 className="text-xl font-bold text-slate-900 dark:text-zinc-50 tracking-tight">
               Gastos Administrativos del Comercializador
             </h2>
-            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase tracking-wider bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/30">
+            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/30">
               Exclusivo Casa Central
             </span>
           </div>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 max-w-2xl">
+          <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1 max-w-2xl">
             Control y registro de gastos operacionales y administrativos de la casa matriz (sueldos, oficina, internet, equipos y compras). 
             Estos gastos cuentan con <strong>recibo continuo correlativo</strong> y se descuentan directamente de la ganancia del Comercializador.
           </p>
@@ -817,61 +817,70 @@ export const AdministrativeExpensesTab: React.FC = () => {
           <button
             onClick={handlePrintPDF}
             disabled={filteredExpenses.length === 0}
-            className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-sm"
+            className={UI_LOCK.buttonSecondary + ' text-xs'}
             title="Imprimir bitácora general en PDF"
           >
-            <Printer className="w-4 h-4 text-sky-500 dark:text-sky-400" />
+            <Printer className="w-4 h-4 text-slate-500 dark:text-zinc-400" />
             <span>Imprimir PDF</span>
           </button>
 
           <button
             onClick={handleExportCSV}
             disabled={filteredExpenses.length === 0}
-            className="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:opacity-50 shadow-sm"
+            className={UI_LOCK.buttonSecondary + ' text-xs'}
             title="Exportar a CSV"
           >
-            <Download className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+            <Download className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
             <span>Exportar CSV</span>
           </button>
 
           <button
             onClick={loadData}
             disabled={isLoading}
-            className="p-2.5 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 transition-all cursor-pointer shadow-sm"
+            className={UI_LOCK.buttonRefresh}
             title="Actualizar datos y recalcular correlativo continuo"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-emerald-500' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-indigo-600 dark:text-indigo-400' : ''}`} />
           </button>
         </div>
       </div>
 
-      {/* 2. KPI Cards: Total Admin Expenses by Dynamic Currencies */}
-      <div id="tour-gastosadmin-kpis" className={UI_LOCK.kpiGrid(availableCurrs.length)}>
+      {/* 2. KPI Unified Bar: Total Admin Expenses by Dynamic Currencies */}
+      <div
+        id="tour-gastosadmin-kpis"
+        className={`bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl shadow-xs grid grid-cols-1 ${
+          availableCurrs.length >= 3
+            ? 'sm:grid-cols-3'
+            : availableCurrs.length === 2
+            ? 'sm:grid-cols-2'
+            : ''
+        } divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-white/10`}
+      >
         {availableCurrs.map((c) => (
-          <div key={c.codigo} className={`${UI_LOCK.card} p-5`}>
-            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider mb-2">
+          <div key={c.codigo} className="p-5">
+            <div className="flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400 font-semibold uppercase tracking-wider mb-1.5">
               <span>{c.simbolo} {c.nombre} ({c.codigo})</span>
-              <span className="text-[10px] text-amber-600 dark:text-amber-400 font-mono">
+              <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono">
                 {filterPeriod === 'ciclo' ? `Semana ${systemCycle.semana || 'Actual'}` : 'Histórico Total'}
               </span>
             </div>
-            <div className="text-2xl font-black font-mono text-slate-900 dark:text-white">
+            <div className="text-2xl font-bold font-mono tabular-nums tracking-tight text-slate-900 dark:text-zinc-50">
               {formatCurrency(totalsByCurrency[c.codigo] || 0, c.codigo)}
             </div>
-            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Gastos de nómina y oficina en {c.nombre}</div>
+            <div className="text-[11px] text-slate-500 dark:text-zinc-400 mt-1">Gastos de nómina y oficina en {c.nombre}</div>
           </div>
         ))}
       </div>
 
       {/* 3. Form: Registrar Gasto Administrativo */}
-      <div id="tour-gastosadmin-form" className={`${UI_LOCK.card} p-6 space-y-4`}>
-        <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-          <h3 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-            <Plus className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+      <div id="tour-gastosadmin-form" className={`${UI_LOCK.card} p-5 sm:p-6 space-y-4`}>
+        <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-3">
+          <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+            <Plus className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
             <span>Registrar Gasto Administrativo (Comercializador)</span>
           </h3>
-          <span className="text-xs text-slate-500 dark:text-slate-400">
-            Ciclo Actual: <strong className="text-slate-800 dark:text-slate-200">Semana {systemCycle.semana || '1'}</strong>
+          <span className="text-xs text-slate-500 dark:text-zinc-400">
+            Ciclo Actual: <strong className="text-slate-900 dark:text-zinc-100">Semana {systemCycle.semana || '1'}</strong>
           </span>
         </div>
 
@@ -879,7 +888,7 @@ export const AdministrativeExpensesTab: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {/* Categoría */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Categoría del Gasto *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Categoría del Gasto *</label>
               <select
                 value={formCategoria}
                 onChange={(e) => setFormCategoria(e.target.value)}
@@ -895,7 +904,7 @@ export const AdministrativeExpensesTab: React.FC = () => {
 
             {/* Moneda */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Moneda *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Moneda *</label>
               <select
                 value={formMoneda}
                 onChange={(e) => setFormMoneda(e.target.value)}
@@ -911,7 +920,7 @@ export const AdministrativeExpensesTab: React.FC = () => {
 
             {/* Monto */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Monto *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Monto *</label>
               <input
                 type="number"
                 step="0.01"
@@ -920,19 +929,19 @@ export const AdministrativeExpensesTab: React.FC = () => {
                 value={formMonto}
                 onChange={(e) => setFormMonto(e.target.value)}
                 placeholder="0.00"
-                className={UI_LOCK.input}
+                className={UI_LOCK.input + ' font-mono tabular-nums'}
               />
             </div>
 
             {/* Fecha */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Fecha del Gasto *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Fecha del Gasto *</label>
               <input
                 type="date"
                 required
                 value={formFecha}
                 onChange={(e) => setFormFecha(e.target.value)}
-                className={UI_LOCK.input}
+                className={UI_LOCK.input + ' font-mono'}
               />
             </div>
           </div>
@@ -940,7 +949,7 @@ export const AdministrativeExpensesTab: React.FC = () => {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             {/* Beneficiario */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Beneficiario / Proveedor / Personal</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Beneficiario / Proveedor / Personal</label>
               <input
                 type="text"
                 value={formBeneficiario}
@@ -952,7 +961,7 @@ export const AdministrativeExpensesTab: React.FC = () => {
 
             {/* Concepto */}
             <div className="space-y-1.5">
-              <label className="text-xs font-bold text-slate-700 dark:text-slate-300">Concepto / Descripción Detallada *</label>
+              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Concepto / Descripción Detallada *</label>
               <input
                 type="text"
                 required
@@ -966,9 +975,9 @@ export const AdministrativeExpensesTab: React.FC = () => {
             {/* Referencia / Recibo Continuo */}
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <label className="text-xs font-bold text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
+                <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 flex items-center gap-1.5">
                   <span>Nro. Recibo / Comprobante / Ref *</span>
-                  <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1">
+                  <span className="px-2 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/30 flex items-center gap-1">
                     <Sparkles className="w-2.5 h-2.5" />
                     <span>Continuo Auto</span>
                   </span>
@@ -977,7 +986,7 @@ export const AdministrativeExpensesTab: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setFormReferencia(nextContinuousCorrelativo)}
-                    className="text-[10px] text-sky-600 dark:text-sky-400 hover:underline font-semibold cursor-pointer"
+                    className="text-[10px] text-indigo-600 dark:text-indigo-400 hover:underline font-semibold cursor-pointer"
                     title="Restablecer al siguiente correlativo continuo automático"
                   >
                     Usar #{nextContinuousCorrelativo}
@@ -990,15 +999,15 @@ export const AdministrativeExpensesTab: React.FC = () => {
                   value={formReferencia}
                   onChange={(e) => setFormReferencia(e.target.value)}
                   placeholder={`Ej: ${nextContinuousCorrelativo} (Continuo)`}
-                  className={`${UI_LOCK.input} pr-24`}
+                  className={`${UI_LOCK.input} pr-24 font-mono`}
                 />
                 <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1 pointer-events-none">
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-emerald-700 dark:text-emerald-400 border border-slate-200 dark:border-slate-700">
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10">
                     #{nextContinuousCorrelativo}
                   </span>
                 </div>
               </div>
-              <p className="text-[10px] text-slate-500 dark:text-slate-400">
+              <p className="text-[10px] text-slate-500 dark:text-zinc-400">
                 Correlativo continuo automático (ej: 01, 02, 03...). Puede editarse si cuenta con una factura fiscal externa.
               </p>
             </div>
@@ -1032,19 +1041,19 @@ export const AdministrativeExpensesTab: React.FC = () => {
       <div className={`${UI_LOCK.card} p-4 flex flex-col md:flex-row md:items-center justify-between gap-3`}>
         <div className="flex flex-wrap items-center gap-2">
           {/* Period filter */}
-          <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-950 p-1 rounded-xl border border-slate-200 dark:border-slate-800">
+          <div className="flex items-center gap-1 bg-slate-100 dark:bg-zinc-950 p-1 rounded-xl border border-slate-200/80 dark:border-white/10">
             <button
               onClick={() => setFilterPeriod('ciclo')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                filterPeriod === 'ciclo' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                filterPeriod === 'ciclo' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               Ciclo Actual ({systemCycle.semana ? `Semana ${systemCycle.semana}` : 'Activo'})
             </button>
             <button
               onClick={() => setFilterPeriod('todos')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                filterPeriod === 'todos' ? 'bg-emerald-600 text-white shadow' : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer ${
+                filterPeriod === 'todos' ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               Histórico Completo ({expenses.length})
@@ -1082,7 +1091,7 @@ export const AdministrativeExpensesTab: React.FC = () => {
 
         {/* Search */}
         <div className="relative min-w-[240px]">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchQuery}
@@ -1109,13 +1118,13 @@ export const AdministrativeExpensesTab: React.FC = () => {
                 <th className={`${UI_LOCK.tableTh} text-center`}>Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 text-xs">
+            <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 text-xs">
               {filteredExpenses.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-500">
-                    <Building2 className="w-10 h-10 mx-auto mb-2 text-slate-400 dark:text-slate-600" />
-                    <p className="font-bold text-slate-700 dark:text-slate-300">No hay gastos administrativos registrados</p>
-                    <p className="text-[11px] text-slate-500 dark:text-slate-400">
+                  <td colSpan={8} className="py-12 text-center text-slate-500 dark:text-zinc-400">
+                    <Building2 className="w-9 h-9 mx-auto mb-2 text-slate-400 dark:text-zinc-500" strokeWidth={1.5} />
+                    <p className="font-semibold text-slate-700 dark:text-zinc-300">No hay gastos administrativos registrados</p>
+                    <p className="text-[11px] text-slate-500 dark:text-zinc-400">
                       Utiliza el formulario de arriba para registrar sueldos, alquiler, compras o servicios de oficina.
                     </p>
                   </td>
@@ -1128,48 +1137,48 @@ export const AdministrativeExpensesTab: React.FC = () => {
 
                   return (
                     <tr key={exp.id} className={UI_LOCK.tableTr}>
-                      <td className="py-3 px-4 font-mono text-slate-600 dark:text-slate-300 text-[11px] whitespace-nowrap">
+                      <td className="py-3 px-4 font-mono text-slate-600 dark:text-zinc-400 text-[11px] whitespace-nowrap">
                         {exp.fecha}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-black uppercase border ${cfg.bg} ${cfg.color}`}>
+                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase border ${cfg.bg} ${cfg.color}`}>
                           <IconComp className="w-3 h-3" />
                           <span>{cfg.label}</span>
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-bold text-slate-900 dark:text-slate-100 max-w-xs break-words">
+                      <td className="py-3 px-4 font-semibold text-slate-900 dark:text-zinc-50 max-w-xs break-words">
                         {exp.concepto}
                       </td>
-                      <td className="py-3 px-4 text-slate-700 dark:text-slate-300 font-medium">
+                      <td className="py-3 px-4 text-slate-700 dark:text-zinc-300 font-medium">
                         {exp.beneficiario !== 'N/A' ? (
-                          <span className="text-slate-900 dark:text-slate-200 font-bold">{exp.beneficiario}</span>
+                          <span className="text-slate-900 dark:text-zinc-100 font-semibold">{exp.beneficiario}</span>
                         ) : (
-                          <span className="text-slate-400 italic">No especificado</span>
+                          <span className="text-slate-400 dark:text-zinc-500 italic">No especificado</span>
                         )}
                       </td>
                       <td className="py-3 px-4 whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1 font-bold font-mono text-sky-700 dark:text-sky-400 bg-sky-50 dark:bg-sky-500/10 border border-sky-200 dark:border-sky-500/20 px-2.5 py-0.5 rounded-lg text-[11px]">
-                          <Hash className="w-3 h-3 text-sky-500" />
+                        <span className="inline-flex items-center gap-1 font-semibold font-mono text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200/80 dark:border-indigo-500/20 px-2 py-0.5 rounded-md text-[11px]">
+                          <Hash className="w-3 h-3" />
                           <span>{recLabel}</span>
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-center font-black">
-                        <span className="px-2 py-0.5 rounded text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold">
+                      <td className="py-3 px-4 text-center font-semibold">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10">
                           {exp.moneda}
                         </span>
                       </td>
-                      <td className="py-3 px-4 text-right font-black font-mono text-slate-900 dark:text-white text-sm whitespace-nowrap">
+                      <td className="py-3 px-4 text-right font-bold font-mono tabular-nums text-slate-900 dark:text-zinc-50 text-sm whitespace-nowrap">
                         {formatCurrency(exp.monto, exp.moneda)}
                       </td>
                       <td className="py-3 px-4 text-center whitespace-nowrap">
                         <div className="flex items-center justify-center gap-1">
                           <button
                             onClick={() => setReceiptModalExpense(exp)}
-                            className="px-2 py-1 rounded-lg text-slate-600 dark:text-slate-300 hover:text-sky-600 dark:hover:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-500/10 transition-colors cursor-pointer flex items-center gap-1 border border-slate-200 dark:border-slate-700/60"
+                            className="px-2 py-1 rounded-lg text-slate-700 dark:text-zinc-300 hover:text-indigo-600 dark:hover:text-indigo-400 hover:bg-indigo-50 dark:hover:bg-indigo-500/10 transition-colors cursor-pointer flex items-center gap-1 border border-slate-200/80 dark:border-white/10"
                             title="Ver e Imprimir Recibo Continuo / Comprobante de Egreso"
                           >
-                            <Receipt className="w-3.5 h-3.5 text-sky-500 dark:text-sky-400" />
-                            <span className="text-[10px] font-bold text-sky-600 dark:text-sky-400">Recibo</span>
+                            <Receipt className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                            <span className="text-[10px] font-semibold">Recibo</span>
                           </button>
 
                           <button
@@ -1191,105 +1200,103 @@ export const AdministrativeExpensesTab: React.FC = () => {
       </div>
 
       {/* 6. Receipt Modal: Continuous Voucher (Ticket 80mm / Media Carta / WhatsApp) */}
-      {receiptModalExpense && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl animate-fade-in my-8 text-slate-900 dark:text-white">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-              <h4 className="text-sm font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                <Receipt className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-                <span>Recibo Continuo de Egreso</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-black bg-emerald-50 text-emerald-700 dark:bg-emerald-500/20 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30">
-                  #{receiptModalExpense.referencia !== 'N/A' && receiptModalExpense.referencia.trim() ? receiptModalExpense.referencia : receiptModalExpense.id}
-                </span>
-              </h4>
-              <button
-                onClick={() => setReceiptModalExpense(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
+      <ModalDrawer
+        isOpen={Boolean(receiptModalExpense)}
+        onClose={() => setReceiptModalExpense(null)}
+        title={
+          receiptModalExpense
+            ? `Recibo Continuo de Egreso #${
+                receiptModalExpense.referencia !== 'N/A' && receiptModalExpense.referencia.trim()
+                  ? receiptModalExpense.referencia
+                  : receiptModalExpense.id
+              }`
+            : 'Recibo Continuo'
+        }
+        icon={<Receipt className="w-4 h-4" />}
+        size="md"
+      >
+        {receiptModalExpense && (
+          <div className="space-y-4">
             {/* Thermal Ticket 80mm preview (Impresión Continua) */}
             <div
               id="thermal-printable-area"
-              className="bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 rounded-2xl p-5 shadow-inner font-mono text-xs space-y-3 border border-slate-200 dark:border-slate-800"
+              className="bg-slate-50 dark:bg-zinc-900 text-slate-900 dark:text-zinc-100 rounded-xl p-5 font-mono text-xs space-y-3 border border-slate-200/80 dark:border-white/10"
             >
-              <div className="text-center border-b border-dashed border-slate-300 dark:border-slate-700 pb-3">
-                <div className="text-[11px] font-black tracking-wider text-slate-900 dark:text-white uppercase">
+              <div className="text-center border-b border-dashed border-slate-300 dark:border-white/15 pb-3">
+                <div className="text-[11px] font-bold tracking-wider text-slate-900 dark:text-zinc-50 uppercase">
                   {(profile?.nombre_banca || profile?.banca || 'CORPORACION CALENDARIO, CA').toUpperCase()}
                 </div>
-                <div className="text-[9px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest mt-0.5">
+                <div className="text-[9px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-widest mt-0.5">
                   MULTIBANCA EXPRESS CMS • CASA MATRIZ
                 </div>
-                <div className="inline-block mt-2 px-3 py-1 bg-slate-900 dark:bg-emerald-600 text-white rounded font-black text-xs tracking-wider">
+                <div className="inline-block mt-2 px-3 py-1 bg-slate-950 text-white rounded font-bold text-xs tracking-wider">
                   RECIBO CONTINUO DE EGRESO #{receiptModalExpense.referencia !== 'N/A' && receiptModalExpense.referencia.trim() ? receiptModalExpense.referencia : receiptModalExpense.id}
                 </div>
               </div>
 
               <div className="space-y-1.5 text-[11px] pt-1">
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-bold">FECHA:</span>
+                  <span className="text-slate-500 dark:text-zinc-400 font-semibold">FECHA:</span>
                   <span className="font-bold">{formatDate(receiptModalExpense.fecha)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-bold">CICLO OPERATIVO:</span>
+                  <span className="text-slate-500 dark:text-zinc-400 font-semibold">CICLO OPERATIVO:</span>
                   <span>Semana {systemCycle.semana || 'Actual'}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-bold">CATEGORÍA:</span>
+                  <span className="text-slate-500 dark:text-zinc-400 font-semibold">CATEGORÍA:</span>
                   <span className="font-bold">{CATEGORIAS_CONFIG[receiptModalExpense.categoria]?.label || receiptModalExpense.categoria}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-bold">BENEFICIARIO:</span>
+                  <span className="text-slate-500 dark:text-zinc-400 font-semibold">BENEFICIARIO:</span>
                   <span className="font-bold">{receiptModalExpense.beneficiario !== 'N/A' ? receiptModalExpense.beneficiario : 'NO ESPECIFICADO'}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-slate-500 font-bold">NRO. CORRELATIVO:</span>
-                  <span className="font-bold font-mono text-emerald-600 dark:text-emerald-400">
+                  <span className="text-slate-500 dark:text-zinc-400 font-semibold">NRO. CORRELATIVO:</span>
+                  <span className="font-bold font-mono text-indigo-600 dark:text-indigo-400">
                     #{receiptModalExpense.referencia !== 'N/A' && receiptModalExpense.referencia.trim() ? receiptModalExpense.referencia : receiptModalExpense.id}
                   </span>
                 </div>
               </div>
 
-              <div className="border-t border-dashed border-slate-300 dark:border-slate-700 pt-2 text-[10.5px]">
-                <span className="text-slate-500 font-bold block mb-1">CONCEPTO / MOTIVO:</span>
-                <p className="text-slate-800 dark:text-slate-200 bg-white dark:bg-slate-900 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 font-sans font-medium leading-relaxed">
+              <div className="border-t border-dashed border-slate-300 dark:border-white/15 pt-2 text-[10.5px]">
+                <span className="text-slate-500 dark:text-zinc-400 font-semibold block mb-1">CONCEPTO / MOTIVO:</span>
+                <p className="text-slate-800 dark:text-zinc-200 bg-white dark:bg-zinc-950 p-2.5 rounded-lg border border-slate-200/80 dark:border-white/10 font-sans font-medium leading-relaxed">
                   {receiptModalExpense.concepto}
                 </p>
               </div>
 
-              <div className="border-2 border-slate-900 dark:border-slate-600 py-3 px-3 text-center bg-white dark:bg-slate-900 rounded-xl space-y-1">
-                <div className="text-[9px] font-black uppercase text-slate-500 tracking-wider">MONTO TOTAL CANCELADO</div>
-                <div className="text-xl font-black text-slate-900 dark:text-white font-mono">
+              <div className="border border-slate-900 dark:border-white/20 py-3 px-3 text-center bg-white dark:bg-zinc-950 rounded-xl space-y-1">
+                <div className="text-[9px] font-bold uppercase text-slate-500 dark:text-zinc-400 tracking-wider">MONTO TOTAL CANCELADO</div>
+                <div className="text-xl font-bold text-slate-900 dark:text-zinc-50 font-mono tabular-nums">
                   {formatCurrency(receiptModalExpense.monto, receiptModalExpense.moneda)}
                 </div>
-                <div className="text-[8.5px] font-bold text-slate-600 dark:text-slate-400 italic">
+                <div className="text-[8.5px] font-semibold text-slate-600 dark:text-zinc-400 italic">
                   {montoEnLetras(receiptModalExpense.monto, receiptModalExpense.moneda)}
                 </div>
               </div>
 
-              <div className="border-t border-dashed border-slate-300 dark:border-slate-700 pt-6 grid grid-cols-2 gap-3 text-center text-[8.5px] text-slate-600 dark:text-slate-400">
+              <div className="border-t border-dashed border-slate-300 dark:border-white/15 pt-6 grid grid-cols-2 gap-3 text-center text-[8.5px] text-slate-600 dark:text-zinc-400">
                 <div>
-                  <div className="border-t border-slate-400 dark:border-slate-700 pt-1 font-bold text-slate-900 dark:text-slate-200">
+                  <div className="border-t border-slate-400 dark:border-white/20 pt-1 font-bold text-slate-900 dark:text-zinc-200">
                     ENTREGADO POR (CAJA)
                   </div>
-                  <div className="text-[7.5px] text-slate-500">
+                  <div className="text-[7.5px] text-slate-500 dark:text-zinc-400">
                     {receiptModalExpense.confirmado_por || user?.nombre || 'Administración'}
                   </div>
                 </div>
                 <div>
-                  <div className="border-t border-slate-400 dark:border-slate-700 pt-1 font-bold text-slate-900 dark:text-slate-200">
+                  <div className="border-t border-slate-400 dark:border-white/20 pt-1 font-bold text-slate-900 dark:text-zinc-200">
                     RECIBÍ CONFORME
                   </div>
-                  <div className="text-[7.5px] text-slate-500">
+                  <div className="text-[7.5px] text-slate-500 dark:text-zinc-400">
                     {receiptModalExpense.beneficiario !== 'N/A' ? receiptModalExpense.beneficiario : 'Beneficiario'}
                   </div>
                   <div className="text-[7px] text-slate-400 mt-0.5">C.I. / Huella Dactilar</div>
                 </div>
               </div>
 
-              <div className="text-center text-[7.5px] text-slate-400 pt-1 border-t border-dashed border-slate-300 dark:border-slate-700">
+              <div className="text-center text-[7.5px] text-slate-400 pt-1 border-t border-dashed border-slate-300 dark:border-white/15">
                 COMPROBANTE INMUTABLE • MULTIBANCA EXPRESS CMS
               </div>
             </div>
@@ -1298,16 +1305,16 @@ export const AdministrativeExpensesTab: React.FC = () => {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
               <button
                 onClick={() => handlePrintSingleReceipt(receiptModalExpense)}
-                className="py-2.5 px-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 text-xs font-bold flex items-center justify-center gap-1.5 transition-all border border-slate-200 dark:border-slate-700 cursor-pointer shadow-sm"
+                className={UI_LOCK.buttonSecondary + ' text-xs justify-center'}
                 title="Imprimir ticket térmico en formato continuo (80mm)"
               >
-                <Printer className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
                 <span>Ticket 80mm</span>
               </button>
 
               <button
                 onClick={() => handlePrintLetterVoucher(receiptModalExpense)}
-                className={UI_LOCK.buttonPrimary + ' text-xs flex items-center justify-center gap-1.5'}
+                className={UI_LOCK.buttonPrimary + ' text-xs justify-center'}
                 title="Imprimir comprobante en formato carta con original y copia para archivar"
               >
                 <FileText className="w-3.5 h-3.5" />
@@ -1318,7 +1325,7 @@ export const AdministrativeExpensesTab: React.FC = () => {
                 href={getWhatsAppExpenseUrl(receiptModalExpense)}
                 target="_blank"
                 rel="noreferrer"
-                className="py-2.5 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                className="py-2 px-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold flex items-center justify-center gap-1.5 transition-all shadow-xs cursor-pointer"
                 title="Enviar comprobante de recibo por WhatsApp"
               >
                 <Share2 className="w-3.5 h-3.5" />
@@ -1326,42 +1333,35 @@ export const AdministrativeExpensesTab: React.FC = () => {
               </a>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalDrawer>
 
       {/* 7. Delete Confirmation Modal */}
-      {deleteTarget && (
-        <div className="fixed inset-0 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-6 max-w-md w-full space-y-4 shadow-2xl text-slate-900 dark:text-white">
-            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
-              <h4 className="text-base font-extrabold text-slate-900 dark:text-white flex items-center gap-2">
-                <AlertTriangle className="w-5 h-5 text-rose-500" />
-                <span>Confirmar Eliminación</span>
-              </h4>
-              <button
-                onClick={() => setDeleteTarget(null)}
-                className="p-1 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-white"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <p className="text-xs text-slate-600 dark:text-slate-300">
+      <ModalDrawer
+        isOpen={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        title="Confirmar Eliminación"
+        icon={<AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" />}
+        size="md"
+      >
+        {deleteTarget && (
+          <div className="space-y-4">
+            <p className="text-xs text-slate-600 dark:text-zinc-300">
               ¿Estás seguro de que deseas eliminar este gasto administrativo?
             </p>
 
-            <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-xs font-mono space-y-1">
-              <div><strong className="text-slate-500 dark:text-slate-400">Categoría:</strong> {CATEGORIAS_CONFIG[deleteTarget.categoria]?.label || deleteTarget.categoria}</div>
-              <div><strong className="text-slate-500 dark:text-slate-400">Concepto:</strong> {deleteTarget.concepto}</div>
-              <div><strong className="text-slate-500 dark:text-slate-400">Recibo:</strong> #{deleteTarget.referencia}</div>
-              <div><strong className="text-slate-500 dark:text-slate-400">Monto:</strong> <span className="text-slate-900 dark:text-white font-bold">{formatCurrency(deleteTarget.monto, deleteTarget.moneda)}</span></div>
-              <div><strong className="text-slate-500 dark:text-slate-400">Fecha:</strong> {deleteTarget.fecha}</div>
+            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 text-xs font-mono space-y-1">
+              <div><strong className="text-slate-500 dark:text-zinc-400">Categoría:</strong> {CATEGORIAS_CONFIG[deleteTarget.categoria]?.label || deleteTarget.categoria}</div>
+              <div><strong className="text-slate-500 dark:text-zinc-400">Concepto:</strong> {deleteTarget.concepto}</div>
+              <div><strong className="text-slate-500 dark:text-zinc-400">Recibo:</strong> #{deleteTarget.referencia}</div>
+              <div><strong className="text-slate-500 dark:text-zinc-400">Monto:</strong> <span className="text-slate-900 dark:text-zinc-50 font-bold">{formatCurrency(deleteTarget.monto, deleteTarget.moneda)}</span></div>
+              <div><strong className="text-slate-500 dark:text-zinc-400">Fecha:</strong> {deleteTarget.fecha}</div>
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2">
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-white/10">
               <button
                 onClick={() => setDeleteTarget(null)}
-                className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300 text-xs font-bold transition-all cursor-pointer"
+                className={UI_LOCK.buttonSecondary + ' text-xs'}
               >
                 Cancelar
               </button>
@@ -1374,8 +1374,8 @@ export const AdministrativeExpensesTab: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalDrawer>
     </div>
   );
 };

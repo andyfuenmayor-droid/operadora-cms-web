@@ -29,6 +29,7 @@ import confetti from 'canvas-confetti';
 import { notificationService } from '../../utils/notificationService';
 import { realtimeBroadcast } from '../../utils/realtimeBroadcast';
 import { ApiDocsModal } from '../Common/ApiDocsModal';
+import { ModalDrawer } from '../Common/ModalDrawer';
 import { loadCurrencies, type CurrencyConfig } from '../../utils/currencies';
 import { UI_LOCK } from '../../styles/uiDesignLock';
 
@@ -894,36 +895,37 @@ export const ConfirmationsQuick: React.FC = () => {
   };
 
   return (
-    <div className={UI_LOCK.pageContainer}>
+    <div className="space-y-6">
       {/* Header & Actions */}
-      <div id="tour-confirmaciones-header" className="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white dark:bg-[#0D1B22] p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm transition-colors">
-        <div>
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              <CheckCheck className="w-6 h-6" />
-            </div>
-            <div>
-              <h2 className="text-xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-                <span>Confirmaciones</span>
-                <span className="px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 text-xs font-bold font-mono">
-                  {metrics.count} pendientes
-                </span>
-              </h2>
-              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Pizarra operativa: Verificación y aprobación rápida en 1 clic de transferencias, puntos de venta, gastos y efectivo.
-              </p>
-            </div>
+      <div
+        id="tour-confirmaciones-header"
+        className={UI_LOCK.headerCard}
+      >
+        <div className="flex items-center gap-3">
+          <div className={UI_LOCK.headerIconWrap}>
+            <CheckCheck className="w-5 h-5" strokeWidth={1.75} />
+          </div>
+          <div>
+            <h2 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-zinc-50 tracking-tight flex items-center gap-2 flex-wrap">
+              <span>Confirmaciones</span>
+              <span className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10 text-xs font-mono tabular-nums font-semibold">
+                {metrics.count} pendientes
+              </span>
+            </h2>
+            <p className={UI_LOCK.headerSubtitle}>
+              Pizarra operativa: verificación y aprobación en tiempo real de transferencias, puntos de venta, gastos y efectivo.
+            </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 flex-wrap">
+        <div className={UI_LOCK.headerActions}>
           {/* Live Auto-sync Toggle Pill */}
           <button
             onClick={() => setAutoSyncEnabled(!autoSyncEnabled)}
-            className={`px-3 py-2 rounded-xl border text-xs font-bold flex items-center gap-2 transition-all cursor-pointer shadow-sm ${
+            className={`px-3 py-1.5 rounded-lg border text-xs font-medium flex items-center gap-2 transition-colors cursor-pointer shadow-xs ${
               autoSyncEnabled
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20'
-                : 'bg-slate-100 dark:bg-slate-800/80 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400'
+                : 'bg-white dark:bg-zinc-900 border-slate-200/80 dark:border-white/10 text-slate-600 dark:text-zinc-400'
             }`}
             title={
               autoSyncEnabled
@@ -944,29 +946,26 @@ export const ConfirmationsQuick: React.FC = () => {
             <span>{autoSyncEnabled ? 'En vivo' : 'En pausa'}</span>
           </button>
 
-          {/* Relative last updated time */}
-          <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono hidden sm:inline px-1">
+          <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono hidden sm:inline px-1">
             {secondsAgo < 5 ? 'Actualizado ahora' : `Hace ${secondsAgo}s`}
           </span>
 
-          {/* External API / Connect Apps Button */}
           <button
             onClick={() => setShowApiModal(true)}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-purple-500/10 hover:bg-purple-500/20 text-purple-700 dark:text-purple-300 text-xs font-bold transition-all border border-purple-500/30 cursor-pointer shadow-sm"
+            className={UI_LOCK.buttonSecondary}
             title="Credenciales y webhook de API para conectar aplicaciones móviles o externas"
           >
-            <Code2 className="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" />
+            <Code2 className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" strokeWidth={1.75} />
             <span className="hidden sm:inline">Conectar Apps / API</span>
           </button>
 
-          {/* Manual Sync Button */}
           <button
             onClick={() => loadData(false)}
             disabled={isLoading || isSilentUpdating}
             className={UI_LOCK.buttonSecondary}
             title="Sincronizar manualmente"
           >
-            <RefreshCw className={`w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 ${isLoading || isSilentUpdating ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 text-slate-500 dark:text-zinc-400 ${isLoading || isSilentUpdating ? 'animate-spin text-indigo-600' : ''}`} strokeWidth={1.75} />
             <span className="hidden sm:inline">Sincronizar</span>
           </button>
 
@@ -976,106 +975,91 @@ export const ConfirmationsQuick: React.FC = () => {
               disabled={isBulkConfirming || isProcessing}
               className={UI_LOCK.buttonPrimary}
             >
-              <CheckCircle2 className="w-4 h-4" />
+              <CheckCircle2 className="w-4 h-4" strokeWidth={1.75} />
               <span>{isBulkConfirming ? 'Confirmando...' : `Confirmar Todos (${metrics.count})`}</span>
             </button>
           )}
         </div>
       </div>
 
-      {/* Messages / Avisos de Confirmación */}
+      {/* Messages */}
       {message && (
-        <div
-          className={`p-4 rounded-2xl text-sm font-bold border flex items-center justify-between shadow-lg transition-all animate-fade-in ${
-            message.type === 'success'
-              ? 'bg-emerald-50 border-emerald-300 text-emerald-900 dark:bg-emerald-950/70 dark:text-emerald-300 dark:border-emerald-500/40'
-              : 'bg-rose-50 border-rose-300 text-rose-900 dark:bg-rose-950/70 dark:text-rose-300 dark:border-rose-500/40'
-          }`}
-        >
-          <div className="flex items-center gap-3">
-            <div
-              className={`p-2 rounded-xl shrink-0 ${
-                message.type === 'success'
-                  ? 'bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30'
-                  : 'bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-500/30'
-              }`}
-            >
-              {message.type === 'success' ? <CheckCircle2 className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
-            </div>
-            <span className="text-xs sm:text-sm font-extrabold tracking-wide">{message.text}</span>
-          </div>
+        <div className={message.type === 'success' ? UI_LOCK.successBanner : UI_LOCK.errorBanner}>
+          {message.type === 'success' ? (
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" strokeWidth={1.75} />
+          ) : (
+            <AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400 shrink-0 mt-0.5" strokeWidth={1.75} />
+          )}
+          <span className="text-xs sm:text-sm font-medium flex-1">{message.text}</span>
           <button
             onClick={() => setMessage(null)}
-            className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg hover:bg-black/5 dark:hover:bg-white/10 transition-all cursor-pointer font-black text-xs ml-3 shrink-0"
+            className="text-slate-400 hover:text-slate-700 dark:hover:text-zinc-100 p-1 rounded-lg transition-colors cursor-pointer shrink-0"
             title="Cerrar aviso"
           >
-            ✕
+            <XCircle className="w-4 h-4" strokeWidth={1.75} />
           </button>
         </div>
       )}
 
-      {/* Metrics Row - Dynamic Currencies */}
-      <div id="tour-confirmaciones-metrics" className={UI_LOCK.kpiGrid(activeCurrencies.length + 1)}>
-        <div className="p-4 rounded-2xl bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center gap-3.5 transition-colors">
-          <div className="p-3 rounded-xl bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/20 shrink-0">
-            <Clock className="w-5 h-5" />
-          </div>
+      {/* Unified Metrics Divider Bar - Dynamic Currencies */}
+      <div
+        id="tour-confirmaciones-metrics"
+        className="bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-white/10 overflow-hidden"
+      >
+        <div className="p-4 sm:p-5 flex items-center justify-between gap-3">
           <div>
-            <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total Pendientes</div>
-            <div className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono mt-0.5">{metrics.count}</div>
+            <div className={UI_LOCK.kpiLabel}>Total Pendientes</div>
+            <div className={UI_LOCK.kpiValue}>{metrics.count}</div>
           </div>
+          <Clock className="w-4 h-4 text-slate-400 dark:text-zinc-500 shrink-0" strokeWidth={1.75} />
         </div>
 
         {activeCurrencies.map((curr) => {
           const montoPend = metrics.byCurr[curr.codigo] || 0;
           return (
-            <div key={curr.codigo} className="p-4 rounded-2xl bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800/80 shadow-xs flex items-center gap-3.5 transition-colors">
-              <div className="p-3 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 shrink-0">
-                <DollarSign className="w-5 h-5" />
-              </div>
+            <div key={curr.codigo} className="p-4 sm:p-5 flex items-center justify-between gap-3">
               <div className="min-w-0 flex-1">
-                <div className="text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider truncate">
+                <div className={`${UI_LOCK.kpiLabel} truncate`}>
                   Pendiente {curr.nombre} ({curr.codigo})
                 </div>
-                <div className="text-lg font-black text-slate-900 dark:text-white font-mono mt-0.5 truncate">
+                <div className={`${UI_LOCK.kpiValue} truncate`}>
                   {formatCurrency(montoPend, curr.codigo)}
                 </div>
               </div>
+              <DollarSign className="w-4 h-4 text-slate-400 dark:text-zinc-500 shrink-0" strokeWidth={1.75} />
             </div>
           );
         })}
       </div>
 
       {/* Quick Filters */}
-      <div className="p-4 rounded-2xl bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800/80 shadow-sm flex flex-col md:flex-row items-center gap-3.5 transition-colors">
+      <div className={UI_LOCK.filtersBar}>
         <div className="w-full md:w-64">
-          <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Agencia</label>
-          <div className="relative">
-            <select
-              value={selAgencia}
-              onChange={(e) => setSelAgencia(e.target.value)}
-              className="w-full pl-3 pr-8 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs font-bold text-slate-900 dark:text-white focus:outline-hidden focus:border-emerald-500 cursor-pointer"
-            >
-              <option value="Todas">Todas las Agencias</option>
-              {agenciesList.map((ag) => (
-                <option key={ag} value={ag}>
-                  {ag}
-                </option>
-              ))}
-            </select>
-          </div>
+          <label className="block text-[11px] font-medium text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Agencia</label>
+          <select
+            value={selAgencia}
+            onChange={(e) => setSelAgencia(e.target.value)}
+            className={UI_LOCK.select}
+          >
+            <option value="Todas">Todas las Agencias</option>
+            {agenciesList.map((ag) => (
+              <option key={ag} value={ag}>
+                {ag}
+              </option>
+            ))}
+          </select>
         </div>
 
         <div className="w-full flex-1">
-          <label className="block text-[10px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">Buscar</label>
+          <label className="block text-[11px] font-medium text-slate-500 dark:text-zinc-400 uppercase tracking-wider mb-1">Buscar</label>
           <div className="relative">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+            <Search className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
             <input
               type="text"
               placeholder="Buscar por referencia, pagador, concepto o método..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-3 py-2 bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700/80 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 focus:outline-hidden focus:border-emerald-500"
+              className={`${UI_LOCK.input} pl-9`}
             />
           </div>
         </div>
@@ -1083,29 +1067,28 @@ export const ConfirmationsQuick: React.FC = () => {
 
       {/* Pending Items List */}
       {isLoading ? (
-        <div className="p-12 text-center bg-white dark:bg-[#0D1B22] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm">
-          <div className="w-8 h-8 border-2 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
-          <p className="text-xs text-slate-500 dark:text-slate-400">Cargando transacciones pendientes...</p>
+        <div className="p-12 text-center bg-white dark:bg-zinc-900/70 rounded-xl border border-slate-200/80 dark:border-white/10 shadow-xs">
+          <div className="w-7 h-7 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-3" />
+          <p className="text-xs text-slate-500 dark:text-zinc-400">Cargando transacciones pendientes...</p>
         </div>
       ) : filteredTransactions.length === 0 ? (
-        <div className="p-16 text-center bg-white dark:bg-[#0D1B22] rounded-2xl border border-slate-200/80 dark:border-slate-800/80 shadow-sm flex flex-col items-center justify-center">
-          <div className="w-16 h-16 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-4">
-            <CheckCircle2 className="w-8 h-8" />
+        <div className="p-12 text-center bg-white dark:bg-zinc-900/70 rounded-xl border border-slate-200/80 dark:border-white/10 shadow-xs flex flex-col items-center justify-center">
+          <div className="w-12 h-12 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/80 dark:border-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mb-3">
+            <CheckCircle2 className="w-6 h-6" strokeWidth={1.75} />
           </div>
-          <h3 className="text-lg font-black text-slate-900 dark:text-white tracking-tight">¡Todo al día!</h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mt-1">
+          <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-50 tracking-tight">Todo al día</h3>
+          <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mt-1">
             No hay transacciones pendientes por confirmar con los filtros seleccionados.
           </p>
         </div>
       ) : (
         <div id="tour-confirmaciones-board" className="space-y-3">
-          <div className="flex items-center justify-between text-xs font-bold text-slate-500 dark:text-slate-400 px-1">
-            <span>Mostrando {filteredTransactions.length} registros pendientes:</span>
+          <div className="flex items-center justify-between text-xs font-medium text-slate-500 dark:text-zinc-400 px-1">
+            <span>Mostrando {filteredTransactions.length} registros pendientes</span>
           </div>
 
           <div className="grid grid-cols-1 gap-3">
             {filteredTransactions.map((tx) => {
-              const isBanco = tx.categoria === 'Bancos' || tx.categoria === 'Punto de Venta';
               const isGasto = tx.categoria === 'Gastos';
               const itemKey = `${tx.tabla}_${tx.id}`;
               const isRecentlyArrived = recentlyArrivedIds.has(itemKey);
@@ -1113,92 +1096,88 @@ export const ConfirmationsQuick: React.FC = () => {
               return (
                 <div
                   key={itemKey}
-                  className={`p-4 rounded-2xl transition-all shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4 group ${
+                  className={`p-4 rounded-xl transition-all shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4 ${
                     isRecentlyArrived
-                      ? 'bg-emerald-50 dark:bg-[#0f2425] border-2 border-emerald-400 ring-2 ring-emerald-500/50 shadow-[0_0_35px_rgba(16,185,129,0.35)] animate-pulse'
-                      : 'bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800/90 hover:border-emerald-500/40'
+                      ? 'bg-emerald-50/80 dark:bg-emerald-950/20 border-2 border-emerald-500/60'
+                      : 'bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 hover:border-indigo-500/40'
                   }`}
                 >
                   {/* Left: Info details */}
-                  <div className="space-y-2 flex-1 min-w-0">
+                  <div className="space-y-2.5 flex-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-1.5">
-                        <Building2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                      <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50 flex items-center gap-1.5">
+                        <Building2 className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400 shrink-0" strokeWidth={1.75} />
                         <span>{tx.agencia}</span>
                       </span>
 
                       {isRecentlyArrived && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-white dark:text-black shadow-md flex items-center gap-1 animate-bounce">
-                          <Sparkles className="w-3 h-3" />
-                          <span>¡NUEVO ENTRANTE!</span>
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-emerald-600 text-white flex items-center gap-1">
+                          <Sparkles className="w-3 h-3" strokeWidth={1.75} />
+                          <span>Nuevo entrante</span>
                         </span>
                       )}
 
                       {(tx.cajero_id === 'API' || tx.cajero_nombre?.includes('API')) && (
-                        <span className="px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider bg-purple-500/10 dark:bg-purple-500/20 text-purple-700 dark:text-purple-300 border border-purple-500/40 shadow-xs flex items-center gap-1">
-                          <Code2 className="w-3 h-3 text-purple-600 dark:text-purple-400" />
-                          <span>API EXTERNA (APP/WEB)</span>
+                        <span className="px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-500/30 flex items-center gap-1">
+                          <Code2 className="w-3 h-3" strokeWidth={1.75} />
+                          <span>API Externa</span>
                         </span>
                       )}
 
                       <span
-                        className={`px-2 py-0.5 rounded-md text-[10px] font-black uppercase tracking-wider ${
+                        className={`px-2 py-0.5 rounded-md text-[10px] font-semibold uppercase tracking-wider border ${
                           isGasto
-                            ? 'bg-rose-500/10 dark:bg-rose-500/15 text-rose-700 dark:text-rose-300 border border-rose-500/30'
-                            : isBanco
-                            ? 'bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30'
-                            : 'bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30'
+                            ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/20'
+                            : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200/80 dark:border-white/10'
                         }`}
                       >
                         {tx.categoria}
                       </span>
 
-                      <span className="px-2 py-0.5 rounded-md bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-500/20 text-[10px] font-bold flex items-center gap-1">
-                        <Clock className="w-2.5 h-2.5" />
-                        <span>{tx.metodo.includes('COBRADOR') ? '🛵 Por Recoger (Cobrador)' : 'Pendiente'}</span>
+                      <span className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10 text-[10px] font-medium flex items-center gap-1">
+                        <Clock className="w-2.5 h-2.5" strokeWidth={1.75} />
+                        <span>{tx.metodo.includes('COBRADOR') ? 'Por Recoger (Cobrador)' : 'Pendiente'}</span>
                       </span>
 
-                      <span className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">{formatDate(tx.fecha)}</span>
+                      <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">{formatDate(tx.fecha)}</span>
                     </div>
 
                     {/* Metadata Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs text-slate-700 dark:text-slate-300 pt-1">
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-xs pt-1">
                       <div>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase block font-bold">Origen / Cajero</span>
-                        <span className={`font-semibold truncate block ${tx.cajero_id === 'API' || tx.cajero_nombre?.includes('API') ? 'text-purple-600 dark:text-purple-300 font-bold' : 'text-slate-800 dark:text-slate-200'}`}>
+                        <span className="text-[10px] text-slate-400 dark:text-zinc-500 uppercase block font-medium">Origen / Cajero</span>
+                        <span className="font-medium truncate block text-slate-900 dark:text-zinc-200">
                           {tx.cajero_nombre || 'Taquilla'}
                         </span>
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase block font-bold">Banco Destino</span>
+                        <span className="text-[10px] text-slate-400 dark:text-zinc-500 uppercase block font-medium">Banco Destino</span>
                         {tx.banco ? (
-                          <div className="flex items-center gap-1 mt-0.5">
-                            <span className="px-2 py-0.5 rounded bg-sky-500/10 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 text-[10px] font-black uppercase inline-flex items-center gap-1">
-                              <Landmark className="w-3 h-3 text-sky-600 dark:text-sky-400" />
-                              <span>{tx.banco}</span>
-                            </span>
-                          </div>
+                          <span className="inline-flex items-center gap-1 mt-0.5 px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-white/10 text-[10px] font-medium uppercase">
+                            <Landmark className="w-3 h-3 text-slate-400" strokeWidth={1.75} />
+                            <span>{tx.banco}</span>
+                          </span>
                         ) : (
-                          <span className="font-semibold text-slate-500 dark:text-slate-400">
+                          <span className="font-medium text-slate-500 dark:text-zinc-400">
                             {tx.categoria === 'Gastos' ? 'Caja Operativa' : 'Banco'}
                           </span>
                         )}
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase block font-bold">Método</span>
-                        <span className="font-semibold text-slate-800 dark:text-slate-200 truncate block">{tx.metodo}</span>
+                        <span className="text-[10px] text-slate-400 dark:text-zinc-500 uppercase block font-medium">Método</span>
+                        <span className="font-medium text-slate-900 dark:text-zinc-200 truncate block">{tx.metodo}</span>
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase block font-bold">Referencia</span>
-                        <span className="font-mono font-bold text-amber-700 dark:text-amber-300 break-all">{tx.referencia}</span>
+                        <span className="text-[10px] text-slate-400 dark:text-zinc-500 uppercase block font-medium">Referencia</span>
+                        <span className="font-mono tabular-nums font-semibold text-slate-900 dark:text-zinc-100 break-all">{tx.referencia}</span>
                       </div>
 
                       <div>
-                        <span className="text-[10px] text-slate-400 dark:text-slate-500 uppercase block font-bold">Pagador / Concepto</span>
-                        <span className="text-slate-700 dark:text-slate-300 truncate block">
+                        <span className="text-[10px] text-slate-400 dark:text-zinc-500 uppercase block font-medium">Pagador / Concepto</span>
+                        <span className="text-slate-600 dark:text-zinc-300 truncate block">
                           {tx.pagador !== 'N/A' ? tx.pagador : tx.concepto}
                         </span>
                       </div>
@@ -1206,10 +1185,10 @@ export const ConfirmationsQuick: React.FC = () => {
                   </div>
 
                   {/* Right: Amount & Actions */}
-                  <div className="flex items-center justify-between lg:justify-end gap-4 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-200 dark:border-slate-800">
+                  <div className="flex items-center justify-between lg:justify-end gap-4 shrink-0 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-200/80 dark:border-white/10">
                     <div className="text-right">
-                      <div className="text-[10px] text-slate-500 dark:text-slate-400 uppercase font-bold tracking-wider">Monto</div>
-                      <div className="text-xl font-black text-emerald-600 dark:text-emerald-400 font-mono">
+                      <div className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase font-medium tracking-wider">Monto</div>
+                      <div className="text-lg sm:text-xl font-bold text-slate-900 dark:text-zinc-50 font-mono tabular-nums tracking-tight">
                         {formatCurrency(tx.monto, tx.moneda)}
                       </div>
                     </div>
@@ -1218,20 +1197,20 @@ export const ConfirmationsQuick: React.FC = () => {
                       <button
                         onClick={() => handleConfirmSingle(tx)}
                         disabled={isProcessing}
-                        className={UI_LOCK.buttonPrimary}
+                        className="inline-flex items-center justify-center gap-1.5 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-3.5 py-2 text-xs shadow-xs transition-colors cursor-pointer disabled:opacity-50"
                         title="Aprobar transacción"
                       >
-                        <CheckCircle2 className="w-4 h-4" />
+                        <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                         <span>Aprobar</span>
                       </button>
 
                       <button
                         onClick={() => handleOpenRejectModal(tx)}
                         disabled={isProcessing}
-                        className="px-3 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-700 dark:text-rose-300 border border-rose-500/30 text-xs font-bold flex items-center gap-1 transition-all cursor-pointer"
+                        className="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30 text-xs font-semibold flex items-center gap-1 transition-colors cursor-pointer"
                         title="Rechazar transacción"
                       >
-                        <XCircle className="w-4 h-4" />
+                        <XCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
                         <span>Rechazar</span>
                       </button>
                     </div>
@@ -1241,50 +1220,62 @@ export const ConfirmationsQuick: React.FC = () => {
             })}
           </div>
         </div>
-
       )}
 
-      {/* Reject Modal */}
-      {rejectModalItem && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 z-50">
-          <div className="bg-[#0D1B22] border border-rose-500/30 rounded-2xl max-w-md w-full p-6 space-y-4 shadow-2xl animate-scale-up">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
-              <div className="flex items-center gap-2 text-rose-400 font-black text-base">
-                <AlertTriangle className="w-5 h-5" />
-                <span>Rechazar Transacción</span>
-              </div>
-              <button
-                onClick={() => setRejectModalItem(null)}
-                className="text-slate-400 hover:text-white cursor-pointer font-bold"
-              >
-                ✕
-              </button>
-            </div>
-
-            <div className="p-3 bg-slate-900/90 rounded-xl border border-slate-800 space-y-1 text-xs">
+      {/* Reject ModalDrawer */}
+      <ModalDrawer
+        isOpen={Boolean(rejectModalItem)}
+        onClose={() => setRejectModalItem(null)}
+        title="Rechazar Transacción"
+        subtitle={rejectModalItem ? `Agencia ${rejectModalItem.agencia} · Ref: ${rejectModalItem.referencia}` : undefined}
+        icon={<AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" strokeWidth={1.75} />}
+        size="md"
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setRejectModalItem(null)}
+              className={UI_LOCK.buttonSecondary}
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={handleSubmitReject}
+              disabled={isProcessing}
+              className={UI_LOCK.buttonDanger}
+            >
+              {isProcessing ? 'Procesando...' : 'Confirmar Rechazo'}
+            </button>
+          </div>
+        }
+      >
+        {rejectModalItem && (
+          <div className="space-y-4">
+            <div className="p-3.5 bg-slate-50 dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-white/10 space-y-1.5 text-xs">
               <div className="flex justify-between">
-                <span className="text-slate-400">Agencia:</span>
-                <span className="font-bold text-white">{rejectModalItem.agencia}</span>
+                <span className="text-slate-500 dark:text-zinc-400">Agencia</span>
+                <span className="font-semibold text-slate-900 dark:text-zinc-50">{rejectModalItem.agencia}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Monto:</span>
-                <span className="font-bold text-emerald-400 font-mono">
+                <span className="text-slate-500 dark:text-zinc-400">Monto</span>
+                <span className="font-bold text-slate-900 dark:text-zinc-50 font-mono tabular-nums">
                   {formatCurrency(rejectModalItem.monto, rejectModalItem.moneda)}
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-slate-400">Referencia:</span>
-                <span className="font-mono text-amber-400">{rejectModalItem.referencia}</span>
+                <span className="text-slate-500 dark:text-zinc-400">Referencia</span>
+                <span className="font-mono tabular-nums text-slate-900 dark:text-zinc-100">{rejectModalItem.referencia}</span>
               </div>
             </div>
 
             <div className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Causa principal del rechazo</label>
+                <label className={UI_LOCK.label}>Causa principal del rechazo</label>
                 <select
                   value={rejectReason}
                   onChange={(e) => setRejectReason(e.target.value)}
-                  className="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white focus:outline-hidden focus:border-rose-500"
+                  className={UI_LOCK.select}
                 >
                   <option value="Comprobante no coincide / No cayó en cuenta">Comprobante no coincide / No cayó en cuenta</option>
                   <option value="Monto transferido incorrecto">Monto transferido incorrecto</option>
@@ -1295,37 +1286,19 @@ export const ConfirmationsQuick: React.FC = () => {
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Nota explicativa (opcional)</label>
+                <label className={UI_LOCK.label}>Nota explicativa (opcional)</label>
                 <textarea
                   value={rejectNote}
                   onChange={(e) => setRejectNote(e.target.value)}
                   placeholder="Detalles adicionales sobre el rechazo..."
-                  rows={2}
-                  className="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-hidden focus:border-rose-500"
+                  rows={3}
+                  className={UI_LOCK.input}
                 />
               </div>
             </div>
-
-            <div className="flex items-center justify-end gap-2 pt-2">
-              <button
-                type="button"
-                onClick={() => setRejectModalItem(null)}
-                className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition-all cursor-pointer"
-              >
-                Cancelar
-              </button>
-              <button
-                type="button"
-                onClick={handleSubmitReject}
-                disabled={isProcessing}
-                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shadow-md shadow-rose-600/20 transition-all cursor-pointer"
-              >
-                {isProcessing ? 'Procesando...' : 'Confirmar Rechazo'}
-              </button>
-            </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalDrawer>
 
       {/* API Documentation and Connection Modal */}
       <ApiDocsModal isOpen={showApiModal} onClose={() => setShowApiModal(false)} />

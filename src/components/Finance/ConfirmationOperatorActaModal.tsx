@@ -362,21 +362,21 @@ export const ConfirmationOperatorActaModal: React.FC<ConfirmationOperatorActaMod
       <div
         data-modal-backdrop="true"
         onClick={onClose}
-        className="fixed inset-0 cursor-pointer transition-opacity"
+        className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs cursor-pointer transition-opacity"
       />
 
-      <div className="relative z-10 bg-[#0D1B22] border border-sky-500/30 rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div className="relative z-10 bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden animate-fade-in text-slate-900 dark:text-zinc-50">
         {/* Top Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 p-4 sm:p-6 shrink-0 bg-[#0D1B22]/95">
+        <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 p-4 sm:p-6 shrink-0 bg-slate-50/70 dark:bg-zinc-900/60">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-sky-500/15 text-sky-400 border border-sky-500/30">
-              <ShieldCheck className="w-6 h-6" />
+            <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              <ShieldCheck className="w-6 h-6" strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="text-base font-black text-white">
+              <h3 className="text-base font-bold text-slate-900 dark:text-zinc-50">
                 Acta de Rendición del Operador de Confirmaciones
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 Respaldo oficial de transferencias bancarias, gastos y reposiciones auditadas.
               </p>
             </div>
@@ -385,18 +385,18 @@ export const ConfirmationOperatorActaModal: React.FC<ConfirmationOperatorActaMod
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-sky-500/20 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" />
+              <Printer className="w-3.5 h-3.5" strokeWidth={1.75} />
               <span>Imprimir / Guardar PDF</span>
             </button>
 
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
               title="Cerrar"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -405,21 +405,21 @@ export const ConfirmationOperatorActaModal: React.FC<ConfirmationOperatorActaMod
         <div className="p-4 sm:p-8 overflow-y-auto flex-1 space-y-6">
 
         {/* Filter Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#071217] p-3 rounded-2xl border border-slate-800/80">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-zinc-900/60 p-3 rounded-xl border border-slate-200/80 dark:border-white/10">
           <div className="flex items-center gap-2">
-            <Filter className="w-3.5 h-3.5 text-slate-400" />
-            <span className="text-[11px] font-bold text-slate-400 uppercase">Filtrar:</span>
+            <Filter className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" strokeWidth={1.75} />
+            <span className="text-[11px] font-semibold text-slate-500 dark:text-zinc-400 uppercase">Filtrar:</span>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
             {/* Category Filter */}
-            <div className="flex items-center bg-slate-900 rounded-xl p-1 border border-slate-800 text-[11px]">
+            <div className="flex items-center bg-white dark:bg-zinc-900 rounded-xl p-1 border border-slate-200/80 dark:border-white/10 text-[11px]">
               {(['ALL', 'BANCO', 'GASTO', 'REPOSICION', 'EFECTIVO'] as const).map((cat) => (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                    selectedCategory === cat ? 'bg-sky-500 text-slate-950 shadow' : 'text-slate-400 hover:text-white'
+                  className={`px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer ${
+                    selectedCategory === cat ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50'
                   }`}
                 >
                   {cat === 'ALL' ? 'Todas' : cat === 'BANCO' ? 'Bancos' : cat === 'GASTO' ? 'Gastos' : cat === 'REPOSICION' ? 'Reposición' : 'Efectivo'}
@@ -428,13 +428,13 @@ export const ConfirmationOperatorActaModal: React.FC<ConfirmationOperatorActaMod
             </div>
 
             {/* Currency Filter */}
-            <div className="flex items-center bg-slate-900 rounded-xl p-1 border border-slate-800 text-[11px]">
+            <div className="flex items-center bg-white dark:bg-zinc-900 rounded-xl p-1 border border-slate-200/80 dark:border-white/10 text-[11px]">
               {(['ALL', 'BS', 'USD', 'COP'] as const).map((mon) => (
                 <button
                   key={mon}
                   onClick={() => setSelectedCurrency(mon)}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
-                    selectedCurrency === mon ? 'bg-amber-500 text-slate-950 shadow' : 'text-slate-400 hover:text-white'
+                  className={`px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer ${
+                    selectedCurrency === mon ? 'bg-indigo-600 text-white shadow-xs' : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50'
                   }`}
                 >
                   {mon}
@@ -445,19 +445,19 @@ export const ConfirmationOperatorActaModal: React.FC<ConfirmationOperatorActaMod
         </div>
 
         {/* PREVIEW DOCUMENT */}
-        <div className="space-y-6 font-sans text-xs text-slate-200">
+        <div className="space-y-6 font-sans text-xs text-slate-700 dark:text-zinc-200">
           {/* Document Header */}
-          <div className="text-center border-b-2 border-slate-700 pb-4 space-y-1">
-            <div className="text-base sm:text-lg font-black tracking-wider uppercase text-white">
+          <div className="text-center border-b border-slate-200/80 dark:border-white/10 pb-4 space-y-1">
+            <div className="text-base sm:text-lg font-bold tracking-wider uppercase text-slate-900 dark:text-zinc-50">
               MULTIBANCA EXPRESS
             </div>
-            <div className="text-sm font-bold text-sky-400 uppercase">
+            <div className="text-sm font-bold text-indigo-600 dark:text-indigo-400 uppercase">
               ACTA OFICIAL DE RENDICIÓN Y AUDITORÍA - OPERADOR DE CONFIRMACIONES
             </div>
-            <div className="text-xs font-mono font-bold text-slate-300">
+            <div className="text-xs font-mono tabular-nums font-semibold text-slate-600 dark:text-zinc-300">
               {systemCycle.tipo === 'SEMANAL' ? `SEMANA ${systemCycle.semana}` : `CICLO ${systemCycle.semana}`} ({systemCycle.desde} AL {systemCycle.hasta})
             </div>
-            <div className="text-[11px] text-slate-400 flex justify-between pt-2">
+            <div className="text-[11px] text-slate-500 dark:text-zinc-400 flex flex-wrap justify-between gap-2 pt-2">
               <span><strong>Suscriptor:</strong> {companyName}</span>
               <span><strong>Emisión:</strong> {todayFormatted}</span>
               <span><strong>Operador Auditor:</strong> {userName}</span>
@@ -465,8 +465,8 @@ export const ConfirmationOperatorActaModal: React.FC<ConfirmationOperatorActaMod
           </div>
 
           {/* Section 1: Consolidated KPI Cards */}
-          <div className="space-y-2">
-            <h4 className="text-xs font-black uppercase tracking-wider text-sky-400 border-b border-slate-800 pb-1">
+          <div className="space-y-2.5">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 border-b border-slate-200/80 dark:border-white/10 pb-1.5">
               1. RESUMEN CONSOLIDADO DE VALIDACIONES
             </h4>
 
@@ -476,32 +476,32 @@ export const ConfirmationOperatorActaModal: React.FC<ConfirmationOperatorActaMod
                 if (!data || (data.bancos === 0 && data.gastos === 0 && data.reposicion === 0 && data.efectivo === 0)) return null;
 
                 return (
-                  <div key={mon} className="p-3 rounded-2xl bg-[#071217] border border-slate-800 space-y-1.5">
-                    <div className="flex justify-between items-center border-b border-slate-800/80 pb-1">
-                      <span className="font-extrabold text-sky-400">{mon}</span>
-                      <span className="text-[10px] text-slate-400 font-mono">{data.totalMovimientos} Verificados</span>
+                  <div key={mon} className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 space-y-1.5">
+                    <div className="flex justify-between items-center border-b border-slate-200/80 dark:border-white/10 pb-1.5">
+                      <span className="font-bold text-indigo-600 dark:text-indigo-400 font-mono">{mon}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">{data.totalMovimientos} Verificados</span>
                     </div>
 
-                    <div className="text-[11px] space-y-0.5 font-mono">
+                    <div className="text-[11px] space-y-1 font-mono tabular-nums">
                       <div className="flex justify-between">
-                        <span className="text-slate-400">🏛️ Bancos Auditados:</span>
-                        <span className="text-sky-400 font-bold">{formatCurrency(data.bancos, mon as any)}</span>
+                        <span className="text-slate-500 dark:text-zinc-400">Bancos Auditados:</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold">{formatCurrency(data.bancos, mon as any)}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">💵 Efectivo Administración:</span>
-                        <span className="text-emerald-400 font-bold">{formatCurrency(data.efectivo, mon as any)}</span>
+                        <span className="text-slate-500 dark:text-zinc-400">Efectivo Administración:</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold">{formatCurrency(data.efectivo, mon as any)}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">📉 Gastos Verificados:</span>
-                        <span className="text-rose-400 font-bold">{formatCurrency(data.gastos, mon as any)}</span>
+                        <span className="text-slate-500 dark:text-zinc-400">Gastos Verificados:</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold">{formatCurrency(data.gastos, mon as any)}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">🏆 Reposición Premios:</span>
-                        <span className="text-amber-400 font-bold">+{formatCurrency(data.reposicion, mon as any)}</span>
+                        <span className="text-slate-500 dark:text-zinc-400">Reposición Premios:</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold">+{formatCurrency(data.reposicion, mon as any)}</span>
                       </div>
-                      <div className="flex justify-between pt-1 border-t border-slate-800 font-bold">
-                        <span className="text-slate-300">Neto Ingreso Auditado:</span>
-                        <span className="text-white">{formatCurrency(data.bancos + data.efectivo - data.gastos, mon as any)}</span>
+                      <div className="flex justify-between pt-1.5 border-t border-slate-200/80 dark:border-white/10 font-bold">
+                        <span className="text-slate-700 dark:text-zinc-300">Neto Ingreso Auditado:</span>
+                        <span className="text-slate-900 dark:text-zinc-50">{formatCurrency(data.bancos + data.efectivo - data.gastos, mon as any)}</span>
                       </div>
                     </div>
                   </div>
@@ -511,17 +511,17 @@ export const ConfirmationOperatorActaModal: React.FC<ConfirmationOperatorActaMod
           </div>
 
           {/* Section 2: Detailed Matrix */}
-          <div className="space-y-2">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-1">
-              <h4 className="text-xs font-black uppercase tracking-wider text-sky-400">
+          <div className="space-y-2.5">
+            <div className="flex justify-between items-center border-b border-slate-200/80 dark:border-white/10 pb-1.5">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 2. MOVIMIENTOS DETALLADOS AUDITADOS ({filteredItems.length})
               </h4>
-              <span className="text-[10px] text-slate-400 font-mono">Mostrando {filteredItems.length} registros</span>
+              <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">Mostrando {filteredItems.length} registros</span>
             </div>
 
-            <div className="overflow-x-auto max-h-[350px] overflow-y-auto border border-slate-800/80 rounded-2xl">
+            <div className="overflow-x-auto max-h-[350px] overflow-y-auto border border-slate-200/80 dark:border-white/10 rounded-xl bg-white dark:bg-zinc-950">
               <table className="w-full text-left text-[11px] border-collapse">
-                <thead className="sticky top-0 bg-slate-900 border-b border-slate-700 text-slate-300 font-bold uppercase">
+                <thead className="sticky top-0 bg-slate-50/95 dark:bg-zinc-900/95 border-b border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-zinc-400 font-semibold uppercase">
                   <tr>
                     <th className="py-2 px-2 text-center">#</th>
                     <th className="py-2 px-2 text-center">Fecha</th>
@@ -534,55 +534,47 @@ export const ConfirmationOperatorActaModal: React.FC<ConfirmationOperatorActaMod
                     <th className="py-2 px-2 text-center">Estado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80 font-mono">
+                <tbody className="divide-y divide-slate-200/80 dark:divide-white/10 font-mono tabular-nums">
                   {filteredItems.length === 0 ? (
                     <tr>
-                      <td colSpan={9} className="py-6 text-center text-slate-500 font-sans">
+                      <td colSpan={9} className="py-6 text-center text-slate-500 dark:text-zinc-400 font-sans">
                         No hay movimientos confirmados que coincidan con los filtros seleccionados.
                       </td>
                     </tr>
                   ) : (
                     filteredItems.map((r, idx) => (
-                      <tr key={`${r.id}_${idx}`} className="hover:bg-slate-800/25">
-                        <td className="py-1.5 px-2 text-center text-slate-500">{idx + 1}</td>
-                        <td className="py-1.5 px-2 text-center text-slate-300">{formatDate(r.fecha)}</td>
-                        <td className="py-1.5 px-2 font-sans font-bold text-white truncate max-w-[130px]">
+                      <tr key={`${r.id}_${idx}`} className="hover:bg-slate-50/80 dark:hover:bg-white/5">
+                        <td className="py-1.5 px-2 text-center text-slate-400 dark:text-zinc-500">{idx + 1}</td>
+                        <td className="py-1.5 px-2 text-center text-slate-600 dark:text-zinc-300">{formatDate(r.fecha)}</td>
+                        <td className="py-1.5 px-2 font-sans font-semibold text-slate-900 dark:text-zinc-50 truncate max-w-[130px]">
                           {r.agencia}
                         </td>
                         <td className="py-1.5 px-2 text-center">
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${
+                            className={`px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase border ${
                               r.categoria === 'BANCO'
-                                ? 'bg-sky-500/20 text-sky-400 border border-sky-500/30'
+                                ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border-indigo-500/20'
                                 : r.categoria === 'GASTO'
-                                ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                                ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
                                 : r.categoria === 'REPOSICION'
-                                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                                : 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
+                                ? 'bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200/80 dark:border-white/10'
+                                : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
                             }`}
                           >
                             {r.categoria === 'BANCO' ? 'BANCO' : r.categoria === 'GASTO' ? 'GASTO' : r.categoria === 'REPOSICION' ? 'REPOSICIÓN' : 'EFECTIVO'}
                           </span>
                         </td>
-                        <td className="py-1.5 px-2 text-slate-400 font-mono text-[10px] truncate max-w-[150px]">
+                        <td className="py-1.5 px-2 text-slate-500 dark:text-zinc-400 font-mono text-[10px] truncate max-w-[150px]">
                           {r.referencia || '-'}
                         </td>
-                        <td className="py-1.5 px-1 text-center font-bold text-slate-300">{r.moneda}</td>
-                        <td
-                          className={`py-1.5 px-2 text-right font-black ${
-                            r.categoria === 'GASTO'
-                              ? 'text-rose-400'
-                              : r.categoria === 'REPOSICION'
-                              ? 'text-amber-400'
-                              : 'text-emerald-400'
-                          }`}
-                        >
+                        <td className="py-1.5 px-1 text-center font-semibold text-slate-700 dark:text-zinc-300">{r.moneda}</td>
+                        <td className="py-1.5 px-2 text-right font-bold text-slate-900 dark:text-zinc-50">
                           {formatCurrency(r.monto, r.moneda)}
                         </td>
-                        <td className="py-1.5 px-2 text-slate-400 text-[10px] truncate max-w-[110px]">
+                        <td className="py-1.5 px-2 text-slate-500 dark:text-zinc-400 text-[10px] truncate max-w-[110px]">
                           {r.confirmado_por || userName}
                         </td>
-                        <td className="py-1.5 px-2 text-center text-emerald-400 font-bold text-[10px]">
+                        <td className="py-1.5 px-2 text-center text-emerald-600 dark:text-emerald-400 font-semibold text-[10px]">
                           VERIFICADO
                         </td>
                       </tr>
@@ -594,9 +586,9 @@ export const ConfirmationOperatorActaModal: React.FC<ConfirmationOperatorActaMod
           </div>
 
           {/* Section 3: Conformity Statement */}
-          <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 text-[11px] leading-relaxed">
-            <strong>DECLARACIÓN JURADA DE FE PÚBLICA Y CONFORMIDAD AUDITADA:</strong>
-            <p className="text-slate-300 mt-1">
+          <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 text-[11px] leading-relaxed">
+            <strong className="text-slate-900 dark:text-zinc-50">DECLARACIÓN JURADA DE FE PÚBLICA Y CONFORMIDAD AUDITADA:</strong>
+            <p className="text-slate-600 dark:text-zinc-300 mt-1">
               El Operador de Confirmaciones suscrito declara bajo fe de juramento haber cotejado y validado cada uno de los comprobantes bancarios, transferencias, egresos operativos y reposiciones de premios asentados en la presente acta contra los extractos de cuentas bancarias y libros de caja correspondientes al ciclo auditado, certificando su autenticidad e integridad para el cierre formal del período.
             </p>
           </div>
@@ -604,27 +596,27 @@ export const ConfirmationOperatorActaModal: React.FC<ConfirmationOperatorActaMod
           {/* Section 4: Signatures */}
           <div className="pt-6 grid grid-cols-3 gap-6 text-center text-[11px]">
             <div className="space-y-1">
-              <div className="border-t border-slate-500 pt-1 font-bold text-white">
+              <div className="border-t border-slate-300 dark:border-white/20 pt-1 font-semibold text-slate-900 dark:text-zinc-50">
                 ENTREGADO POR
               </div>
-              <div className="text-slate-400 text-[10px]">Operador de Confirmaciones</div>
-              <div className="text-[10px] text-slate-500 pt-3">C.I: ____________________</div>
+              <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Operador de Confirmaciones</div>
+              <div className="text-[10px] text-slate-400 dark:text-zinc-500 pt-3">C.I: ____________________</div>
             </div>
 
             <div className="space-y-1">
-              <div className="border-t border-slate-500 pt-1 font-bold text-white">
+              <div className="border-t border-slate-300 dark:border-white/20 pt-1 font-semibold text-slate-900 dark:text-zinc-50">
                 RECIBIDO POR
               </div>
-              <div className="text-slate-400 text-[10px]">Caja Central / Administración</div>
-              <div className="text-[10px] text-slate-500 pt-3">C.I: ____________________</div>
+              <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Caja Central / Administración</div>
+              <div className="text-[10px] text-slate-400 dark:text-zinc-500 pt-3">C.I: ____________________</div>
             </div>
 
             <div className="space-y-1">
-              <div className="border-t border-slate-500 pt-1 font-bold text-white">
+              <div className="border-t border-slate-300 dark:border-white/20 pt-1 font-semibold text-slate-900 dark:text-zinc-50">
                 AUDITADO POR
               </div>
-              <div className="text-slate-400 text-[10px]">Contabilidad / Auditoría</div>
-              <div className="text-[10px] text-slate-500 pt-3">C.I: ____________________</div>
+              <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Contabilidad / Auditoría</div>
+              <div className="text-[10px] text-slate-400 dark:text-zinc-500 pt-3">C.I: ____________________</div>
             </div>
           </div>
         </div>

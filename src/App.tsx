@@ -34,14 +34,12 @@ const AppContent: React.FC = () => {
   // Loading Screen
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[#071217] flex flex-col items-center justify-center text-center p-4">
-        <div className="w-16 h-16 rounded-2xl bg-gradient-to-tr from-emerald-500 via-teal-400 to-sky-400 p-0.5 shadow-2xl shadow-emerald-500/30 animate-pulse mb-4">
-          <div className="w-full h-full bg-[#0D1B22] rounded-[14px] flex items-center justify-center">
-            <span className="text-emerald-400 font-black text-xl">ME</span>
-          </div>
+      <div className="min-h-screen bg-[#F5F7FA] dark:bg-zinc-950 flex flex-col items-center justify-center text-center p-4 transition-colors">
+        <div className="w-14 h-14 rounded-2xl bg-indigo-600/10 border border-indigo-600/20 flex items-center justify-center mb-4">
+          <div className="w-7 h-7 rounded-full border-2 border-indigo-600 border-t-transparent animate-spin" />
         </div>
-        <h3 className="text-lg font-bold text-white">Multibanca Express</h3>
-        <p className="text-xs text-slate-400 mt-1">Cargando Control Maestro SaaS...</p>
+        <h3 className="text-base font-semibold text-slate-900 dark:text-zinc-50 tracking-tight">Multibanca Express</h3>
+        <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">Cargando Control Maestro SaaS...</p>
       </div>
     );
   }

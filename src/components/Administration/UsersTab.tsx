@@ -19,6 +19,8 @@ import {
   Lock
 } from 'lucide-react';
 import confetti from 'canvas-confetti';
+import { UI_LOCK } from '../../styles/uiDesignLock';
+import { ModalDrawer } from '../Common/ModalDrawer';
 
 const AVAILABLE_ROLES = [
   'Empleado',
@@ -278,88 +280,82 @@ export const UsersTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <span className="p-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">
-              <Users className="w-5 h-5" />
-            </span>
-            Gestión de Usuarios y Accesos
-          </h2>
-          <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 mt-1">
-            Administra los usuarios secundarios autorizados para acceder a tu plataforma comercial y personaliza sus permisos por módulo.
-          </p>
+      <div className={UI_LOCK.headerCard}>
+        <div className="flex items-center gap-3">
+          <div className={UI_LOCK.headerIconWrap}>
+            <Users className="w-5 h-5" strokeWidth={1.75} />
+          </div>
+          <div>
+            <h2 className={UI_LOCK.headerTitle}>Gestión de Usuarios y Accesos</h2>
+            <p className={UI_LOCK.headerSubtitle}>
+              Administra usuarios secundarios autorizados y personaliza sus permisos por módulo.
+            </p>
+          </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className={UI_LOCK.headerActions}>
           <button
             onClick={() => loadData()}
             disabled={isLoading}
-            className="px-3.5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-all border border-slate-200 dark:border-slate-700 cursor-pointer disabled:opacity-50 shadow-xs"
+            className={UI_LOCK.buttonSecondary}
           >
-            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
-            Actualizar
+            <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} strokeWidth={1.75} />
+            <span>Actualizar</span>
           </button>
 
           <button
             id="tour-usuarios-btn"
             onClick={handleOpenNew}
-            className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 flex items-center gap-2 transition-all cursor-pointer"
+            className={UI_LOCK.buttonPrimary}
           >
-            <UserPlus className="w-4 h-4" />
-            Nuevo Usuario
+            <UserPlus className="w-4 h-4" strokeWidth={1.75} />
+            <span>Nuevo Usuario</span>
           </button>
         </div>
       </div>
 
       {message && (
-        <div
-          className={`p-4 rounded-2xl border flex items-center gap-3 text-sm animate-fade-in ${
-            message.type === 'success'
-              ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-              : 'bg-rose-500/10 border-rose-500/20 text-rose-600 dark:text-rose-400'
-          }`}
-        >
+        <div className={message.type === 'success' ? UI_LOCK.successBanner : UI_LOCK.errorBanner}>
           {message.type === 'success' ? (
-            <CheckCircle2 className="w-5 h-5 shrink-0" />
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
           ) : (
-            <AlertTriangle className="w-5 h-5 shrink-0" />
+            <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" strokeWidth={1.75} />
           )}
-          <span>{message.text}</span>
+          <span className="text-xs font-medium">{message.text}</span>
         </div>
       )}
 
       {/* Search Bar */}
       <div className="relative">
-        <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-slate-500" />
+        <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500" strokeWidth={1.75} />
         <input
           type="text"
           placeholder="Buscar usuario por correo o rol..."
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
-          className="w-full bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-2xl pl-9 pr-4 py-3 text-xs text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 focus:outline-none focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500/20 shadow-xs"
+          className={`${UI_LOCK.input} pl-10 py-2.5`}
         />
       </div>
 
       {/* Users List */}
       {isLoading ? (
-        <div className="text-center py-16 bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl shadow-sm">
-          <RefreshCw className="w-8 h-8 text-emerald-500 animate-spin mx-auto mb-3" />
-          <p className="text-sm text-slate-500 dark:text-slate-400 font-medium">Cargando usuarios...</p>
+        <div className="text-center py-14 bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl shadow-xs">
+          <RefreshCw className="w-7 h-7 text-indigo-600 animate-spin mx-auto mb-3" strokeWidth={1.75} />
+          <p className="text-xs text-slate-500 dark:text-zinc-400 font-medium">Cargando usuarios...</p>
         </div>
       ) : filteredUsers.length === 0 ? (
-        <div className="text-center py-16 bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl space-y-3 shadow-sm">
-          <Users className="w-12 h-12 text-slate-400 dark:text-slate-600 mx-auto" />
-          <h4 className="text-base font-bold text-slate-900 dark:text-white">No hay usuarios secundarios registrados</h4>
-          <p className="text-xs text-slate-500 dark:text-slate-400 max-w-sm mx-auto">
+        <div className="text-center py-14 bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl space-y-3 shadow-xs px-4">
+          <Users className="w-10 h-10 text-slate-400 dark:text-zinc-500 mx-auto" strokeWidth={1.5} />
+          <h4 className="text-sm font-semibold text-slate-900 dark:text-zinc-50">No hay usuarios secundarios registrados</h4>
+          <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-sm mx-auto">
             Puedes crear usuarios secundarios con contraseñas propias y restringir los módulos a los que tienen acceso.
           </p>
           <button
             onClick={handleOpenNew}
-            className="px-4 py-2 rounded-xl bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20 text-xs font-bold hover:bg-emerald-500/20 cursor-pointer transition-all inline-flex items-center gap-1.5"
+            className={UI_LOCK.buttonPrimary}
           >
-            <UserPlus className="w-3.5 h-3.5" />
-            Crear Primer Usuario
+            <UserPlus className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span>Crear Primer Usuario</span>
           </button>
         </div>
       ) : (
@@ -370,25 +366,25 @@ export const UsersTab: React.FC = () => {
             return (
               <div
                 key={u.id}
-                className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-2xl p-4 sm:p-5 transition-all flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm"
+                className="bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 hover:border-indigo-500/40 rounded-xl p-4 sm:p-5 transition-colors flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs"
               >
                 <div className="space-y-1.5 flex-1">
-                  <div className="flex items-center gap-2">
-                    <span className="text-base font-black text-slate-900 dark:text-white">{u.email}</span>
-                    <span className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-500/20">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="text-sm font-semibold text-slate-900 dark:text-zinc-50">{u.email}</span>
+                    <span className="px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 text-[10px] font-semibold border border-indigo-200/80 dark:border-indigo-500/20">
                       {u.rol || 'Empleado'}
                     </span>
                   </div>
 
-                  <div className="text-xs text-slate-500 dark:text-slate-400 pt-1">
-                    <span className="text-[11px] font-bold text-slate-600 dark:text-slate-400 block mb-1">
+                  <div className="text-xs text-slate-500 dark:text-zinc-400 pt-1">
+                    <span className="text-[11px] font-medium text-slate-600 dark:text-zinc-400 block mb-1.5">
                       Módulos Permitidos ({accList.length}):
                     </span>
-                    <div className="flex flex-wrap gap-1">
+                    <div className="flex flex-wrap gap-1.5">
                       {accList.map((m) => (
                         <span
                           key={m}
-                          className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[10px] font-semibold border border-slate-200 dark:border-slate-700"
+                          className="px-2 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-[10px] font-medium border border-slate-200/80 dark:border-white/10"
                         >
                           {m}
                         </span>
@@ -397,21 +393,21 @@ export const UsersTab: React.FC = () => {
                   </div>
                 </div>
 
-                <div className="flex items-center gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-slate-200 dark:border-slate-800 justify-end">
+                <div className="flex items-center gap-2 pt-3 md:pt-0 border-t md:border-t-0 border-slate-200/80 dark:border-white/10 justify-end">
                   <button
                     onClick={() => handleOpenEdit(u)}
-                    className="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-all border border-slate-200 dark:border-slate-700 cursor-pointer shadow-xs"
+                    className={UI_LOCK.buttonSecondary}
                   >
-                    <Edit2 className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
-                    Permisos
+                    <Edit2 className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" strokeWidth={1.75} />
+                    <span>Permisos</span>
                   </button>
 
                   <button
                     onClick={() => setDeleteUserItem(u)}
-                    className="px-3 py-1.5 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition-all border border-rose-500/20 cursor-pointer"
+                    className="px-3 py-2 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-700 dark:text-rose-400 text-xs font-semibold flex items-center gap-1.5 transition-colors border border-rose-200 dark:border-rose-500/20 cursor-pointer"
                   >
-                    <Trash2 className="w-3.5 h-3.5" />
-                    Borrar
+                    <Trash2 className="w-3.5 h-3.5" strokeWidth={1.75} />
+                    <span>Borrar</span>
                   </button>
                 </div>
               </div>
@@ -420,253 +416,225 @@ export const UsersTab: React.FC = () => {
         </div>
       )}
 
-      {/* =========================================================================
-          NEW SUB-USER MODAL
-      ========================================================================= */}
-      {isNewModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 max-w-xl w-full space-y-5 shadow-2xl animate-fade-in my-8">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-              <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <UserPlus className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                Registrar Nuevo Usuario Secundario
-              </h3>
-              <button
-                onClick={() => setIsNewModalOpen(false)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs font-bold p-1 rounded cursor-pointer"
-              >
-                ✕
-              </button>
-            </div>
-
-            <form onSubmit={handleCreateSubUser} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Correo Electrónico (Login) *</label>
-                <input
-                  type="email"
-                  required
-                  placeholder="ejemplo@correo.com"
-                  value={newEmail}
-                  onChange={(e) => setNewEmail(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 font-mono"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Contraseña *</label>
-                  <input
-                    type="password"
-                    required
-                    placeholder="Mínimo 6 caracteres"
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
-                  />
-                </div>
-
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Confirmar Contraseña *</label>
-                  <input
-                    type="password"
-                    required
-                    placeholder="Repita la contraseña"
-                    value={newPasswordConfirm}
-                    onChange={(e) => setNewPasswordConfirm(e.target.value)}
-                    className="w-full bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500"
-                  />
-                </div>
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Rol / Cargo</label>
-                <select
-                  value={newRol}
-                  onChange={(e) => setNewRol(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
-                >
-                  {AVAILABLE_ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Permission Checkboxes */}
-              <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                  Módulos y Vistas Autorizadas:
-                </label>
-
-                <div className="grid grid-cols-2 gap-2 p-3 bg-slate-50 dark:bg-[#071217] rounded-xl border border-slate-200 dark:border-slate-800 max-h-48 overflow-y-auto">
-                  {assignableModules.map((m: ModuleId) => {
-                    const isChecked = newAccesos.includes(m);
-                    return (
-                      <label
-                        key={m}
-                        className={`flex items-center gap-2 p-2 rounded-lg text-xs cursor-pointer transition-colors ${
-                          isChecked
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold'
-                            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={(e) => {
-                            if (e.target.checked) setNewAccesos([...newAccesos, m]);
-                            else setNewAccesos(newAccesos.filter((item) => item !== m));
-                          }}
-                          className="rounded text-emerald-600 bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 focus:ring-0"
-                        />
-                        <span className="truncate">{m}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex justify-end pt-3 border-t border-slate-200 dark:border-slate-800">
-                <button
-                  type="submit"
-                  disabled={isProcessing}
-                  className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-all cursor-pointer disabled:opacity-50"
-                >
-                  {isProcessing ? 'Creando...' : 'Crear Usuario'}
-                </button>
-              </div>
-            </form>
+      {/* NEW SUB-USER MODAL DRAWER */}
+      <ModalDrawer
+        isOpen={isNewModalOpen}
+        onClose={() => setIsNewModalOpen(false)}
+        title="Registrar Nuevo Usuario Secundario"
+        icon={<UserPlus className="w-4 h-4" strokeWidth={1.75} />}
+        size="lg"
+      >
+        <form onSubmit={handleCreateSubUser} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className={UI_LOCK.label}>Correo Electrónico (Login) *</label>
+            <input
+              type="email"
+              required
+              placeholder="ejemplo@correo.com"
+              value={newEmail}
+              onChange={(e) => setNewEmail(e.target.value)}
+              className={`${UI_LOCK.input} font-mono`}
+            />
           </div>
-        </div>
-      )}
 
-      {/* =========================================================================
-          EDIT PERMISSIONS MODAL
-      ========================================================================= */}
-      {editUserItem && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 sm:p-8 max-w-xl w-full space-y-5 shadow-2xl animate-fade-in my-8">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                  <Shield className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                  Editar Permisos: {editUserItem.email}
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">Actualiza el rol y módulos autorizados.</p>
-              </div>
-              <button
-                onClick={() => setEditUserItem(null)}
-                className="text-slate-400 hover:text-slate-600 dark:hover:text-white text-xs font-bold p-1 rounded cursor-pointer"
-              >
-                ✕
-              </button>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <label className={UI_LOCK.label}>Contraseña *</label>
+              <input
+                type="password"
+                required
+                placeholder="Mínimo 6 caracteres"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                className={UI_LOCK.input}
+              />
             </div>
 
-            <form onSubmit={handleSaveEditPermissions} className="space-y-4">
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">Rol / Cargo</label>
-                <select
-                  value={editRol}
-                  onChange={(e) => setEditRol(e.target.value)}
-                  className="w-full bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-700 rounded-xl px-4 py-2.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
-                >
-                  {AVAILABLE_ROLES.map((r) => (
-                    <option key={r} value={r}>
-                      {r}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Permission Checkboxes */}
-              <div className="space-y-2 pt-2 border-t border-slate-200 dark:border-slate-800">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 block">
-                  Módulos y Vistas Autorizadas:
-                </label>
-
-                <div className="grid grid-cols-2 gap-2 p-3 bg-slate-50 dark:bg-[#071217] rounded-xl border border-slate-200 dark:border-slate-800 max-h-48 overflow-y-auto">
-                  {assignableModules.map((m: ModuleId) => {
-                    const isChecked = editAccesos.includes(m);
-                    return (
-                      <label
-                        key={m}
-                        className={`flex items-center gap-2 p-2 rounded-lg text-xs cursor-pointer transition-colors ${
-                          isChecked
-                            ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-semibold'
-                            : 'text-slate-600 dark:text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800/50'
-                        }`}
-                      >
-                        <input
-                          type="checkbox"
-                          checked={isChecked}
-                          onChange={(e) => {
-                            if (e.target.checked) setEditAccesos([...editAccesos, m]);
-                            else setEditAccesos(editAccesos.filter((item) => item !== m));
-                          }}
-                          className="rounded text-emerald-600 bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-700 focus:ring-0"
-                        />
-                        <span className="truncate">{m}</span>
-                      </label>
-                    );
-                  })}
-                </div>
-              </div>
-
-              <div className="flex justify-end pt-3 border-t border-slate-200 dark:border-slate-800">
-                <button
-                  type="submit"
-                  disabled={isProcessing}
-                  className="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md shadow-emerald-600/20 transition-all cursor-pointer disabled:opacity-50"
-                >
-                  {isProcessing ? 'Guardando...' : 'Guardar Permisos'}
-                </button>
-              </div>
-            </form>
+            <div className="space-y-1.5">
+              <label className={UI_LOCK.label}>Confirmar Contraseña *</label>
+              <input
+                type="password"
+                required
+                placeholder="Repita la contraseña"
+                value={newPasswordConfirm}
+                onChange={(e) => setNewPasswordConfirm(e.target.value)}
+                className={UI_LOCK.input}
+              />
+            </div>
           </div>
-        </div>
-      )}
 
-      {/* =========================================================================
-          DELETE MODAL
-      ========================================================================= */}
-      {deleteUserItem && (
-        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#0D1B22] border border-rose-300 dark:border-rose-500/30 rounded-3xl p-6 max-w-sm w-full space-y-4 shadow-2xl animate-fade-in">
-            <div className="flex items-center gap-3">
-              <div className="p-3 rounded-2xl bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-500/20">
-                <AlertTriangle className="w-6 h-6" />
-              </div>
-              <div>
-                <h3 className="text-base font-bold text-slate-900 dark:text-white">¿Eliminar Usuario?</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">{deleteUserItem.email}</p>
+          <div className="space-y-1.5">
+            <label className={UI_LOCK.label}>Rol / Cargo</label>
+            <select
+              value={newRol}
+              onChange={(e) => setNewRol(e.target.value)}
+              className={UI_LOCK.select}
+            >
+              {AVAILABLE_ROLES.map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="space-y-2 pt-2 border-t border-slate-200/80 dark:border-white/10">
+            <label className={UI_LOCK.label}>Módulos y Vistas Autorizadas</label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-slate-50 dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-white/10 max-h-56 overflow-y-auto">
+              {assignableModules.map((m: ModuleId) => {
+                const isChecked = newAccesos.includes(m);
+                return (
+                  <label
+                    key={m}
+                    className={`flex items-center gap-2 p-2 rounded-lg text-xs cursor-pointer transition-colors ${
+                      isChecked
+                        ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 font-semibold'
+                        : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
+                    }`}
+                  >
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={(e) => {
+                        if (e.target.checked) setNewAccesos([...newAccesos, m]);
+                        else setNewAccesos(newAccesos.filter((item) => item !== m));
+                      }}
+                      className="rounded accent-indigo-600"
+                    />
+                    <span className="truncate">{m}</span>
+                  </label>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="flex justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-white/10">
+            <button
+              type="button"
+              onClick={() => setIsNewModalOpen(false)}
+              className={UI_LOCK.buttonSecondary}
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={isProcessing}
+              className={UI_LOCK.buttonPrimary}
+            >
+              {isProcessing ? 'Creando...' : 'Crear Usuario'}
+            </button>
+          </div>
+        </form>
+      </ModalDrawer>
+
+      {/* EDIT PERMISSIONS MODAL DRAWER */}
+      <ModalDrawer
+        isOpen={Boolean(editUserItem)}
+        onClose={() => setEditUserItem(null)}
+        title={editUserItem ? `Editar Permisos: ${editUserItem.email}` : 'Editar Permisos'}
+        subtitle="Actualiza el rol y módulos autorizados."
+        icon={<Shield className="w-4 h-4" strokeWidth={1.75} />}
+        size="lg"
+      >
+        {editUserItem && (
+          <form onSubmit={handleSaveEditPermissions} className="space-y-4">
+            <div className="space-y-1.5">
+              <label className={UI_LOCK.label}>Rol / Cargo</label>
+              <select
+                value={editRol}
+                onChange={(e) => setEditRol(e.target.value)}
+                className={UI_LOCK.select}
+              >
+                {AVAILABLE_ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {r}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="space-y-2 pt-2 border-t border-slate-200/80 dark:border-white/10">
+              <label className={UI_LOCK.label}>Módulos y Vistas Autorizadas</label>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-3 bg-slate-50 dark:bg-zinc-900 rounded-xl border border-slate-200/80 dark:border-white/10 max-h-56 overflow-y-auto">
+                {assignableModules.map((m: ModuleId) => {
+                  const isChecked = editAccesos.includes(m);
+                  return (
+                    <label
+                      key={m}
+                      className={`flex items-center gap-2 p-2 rounded-lg text-xs cursor-pointer transition-colors ${
+                        isChecked
+                          ? 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300 font-semibold'
+                          : 'text-slate-600 dark:text-zinc-400 hover:bg-slate-100 dark:hover:bg-zinc-800'
+                      }`}
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={(e) => {
+                          if (e.target.checked) setEditAccesos([...editAccesos, m]);
+                          else setEditAccesos(editAccesos.filter((item) => item !== m));
+                        }}
+                        className="rounded accent-indigo-600"
+                      />
+                      <span className="truncate">{m}</span>
+                    </label>
+                  );
+                })}
               </div>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              Esta acción revocará todos los accesos del usuario y desactivará su cuenta.
-            </p>
-
-            <div className="flex items-center justify-end gap-3 pt-2">
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-white/10">
               <button
                 type="button"
-                onClick={() => setDeleteUserItem(null)}
-                className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white cursor-pointer"
+                onClick={() => setEditUserItem(null)}
+                className={UI_LOCK.buttonSecondary}
               >
                 Cancelar
               </button>
               <button
-                type="button"
-                onClick={handleDeleteSubUser}
+                type="submit"
                 disabled={isProcessing}
-                className="px-5 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs shadow-md shadow-rose-600/20 transition-all cursor-pointer disabled:opacity-50"
+                className={UI_LOCK.buttonPrimary}
               >
-                {isProcessing ? 'Eliminando...' : 'Sí, Eliminar'}
+                {isProcessing ? 'Guardando...' : 'Guardar Permisos'}
               </button>
             </div>
+          </form>
+        )}
+      </ModalDrawer>
+
+      {/* DELETE MODAL DRAWER */}
+      <ModalDrawer
+        isOpen={Boolean(deleteUserItem)}
+        onClose={() => setDeleteUserItem(null)}
+        title="Eliminar Usuario"
+        subtitle={deleteUserItem?.email}
+        icon={<AlertTriangle className="w-4 h-4 text-rose-600 dark:text-rose-400" strokeWidth={1.75} />}
+        size="md"
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <button
+              type="button"
+              onClick={() => setDeleteUserItem(null)}
+              className={UI_LOCK.buttonSecondary}
+            >
+              Cancelar
+            </button>
+            <button
+              type="button"
+              onClick={handleDeleteSubUser}
+              disabled={isProcessing}
+              className={UI_LOCK.buttonDanger}
+            >
+              {isProcessing ? 'Eliminando...' : 'Sí, Eliminar'}
+            </button>
           </div>
-        </div>
-      )}
+        }
+      >
+        <p className="text-xs text-slate-600 dark:text-zinc-300 leading-relaxed">
+          Esta acción revocará todos los accesos del usuario y desactivará su cuenta de inmediato.
+        </p>
+      </ModalDrawer>
     </div>
   );
 };

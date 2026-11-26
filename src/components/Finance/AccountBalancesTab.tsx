@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
 import { formatCurrency, formatDate, normalizarMoneda, cleanAgencyName } from '../../utils/formatters';
 import {
   getConsolidatedPayments,
@@ -33,7 +32,9 @@ import {
   Printer,
   Sparkles,
   Store,
+  Coins,
 } from 'lucide-react';
+import { ModalDrawer } from '../Common/ModalDrawer';
 import {
   checkIsBalancesCorrupted,
   executeRestoreAuditedBalances,
@@ -57,7 +58,6 @@ import { UI_LOCK } from '../../styles/uiDesignLock';
 import {
   loadCurrencies,
   DEFAULT_CURRENCIES,
-  getCurrencyFlag,
   type CurrencyConfig,
 } from '../../utils/currencies';
 
@@ -82,7 +82,6 @@ interface BalanceRow {
 
 export const AccountBalancesTab: React.FC = () => {
   const { user, profile, effectiveUserId, systemCycle, refreshSystemCycle } = useAuth();
-  const { isLight } = useTheme();
 
   const [activeMainSubTab, setActiveMainSubTab] = useState<'activo' | 'historico' | 'actas' | 'auditoria'>('activo');
   const [isLoading, setIsLoading] = useState(true);
@@ -603,7 +602,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
       <div className={UI_LOCK.headerCard}>
         <div className="flex items-center gap-3">
           <div className={UI_LOCK.headerIconWrap}>
-            <FileText className="w-6 h-6" />
+            <FileText className="w-5 h-5" />
           </div>
           <div>
             <h2 className={UI_LOCK.headerTitle}>
@@ -631,7 +630,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
             title="Sincronizar y restaurar saldos de arrastre del acta oficial S40"
             className={UI_LOCK.buttonSecondary}
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+            <ShieldCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
             Sincronizar Arrastres S40
           </button>
 
@@ -640,7 +639,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
             className={UI_LOCK.buttonSecondary}
             title="Imprimir Acta General de Entrega y Cierre en PDF"
           >
-            <Printer className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+            <Printer className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
             Acta General (PDF)
           </button>
 
@@ -649,7 +648,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
             className={UI_LOCK.buttonSecondary}
             title="Ver Log de Auditoría y Movimientos"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+            <ShieldCheck className="w-3.5 h-3.5 text-slate-500 dark:text-zinc-400" />
             Log Auditoría
           </button>
 
@@ -666,53 +665,37 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
       </div>
 
       {/* Sub-tabs Navigation */}
-      <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3 flex-wrap">
+      <div className="flex items-center gap-1.5 border-b border-slate-200/80 dark:border-white/10 pb-3 flex-wrap">
         <button
           onClick={() => setActiveMainSubTab('activo')}
-          className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            activeMainSubTab === 'activo'
-              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-          }`}
+          className={activeMainSubTab === 'activo' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
           <FileText className="w-4 h-4" />
-          <span>📊 Saldos del Ciclo Activo</span>
+          <span>Saldos del Ciclo Activo</span>
         </button>
 
         <button
           onClick={() => setActiveMainSubTab('historico')}
-          className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            activeMainSubTab === 'historico'
-              ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30 shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-          }`}
+          className={activeMainSubTab === 'historico' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
           <History className="w-4 h-4" />
-          <span>📜 Histórico por Taquilla</span>
+          <span>Histórico por Taquilla</span>
         </button>
 
         <button
           onClick={() => setActiveMainSubTab('actas')}
-          className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            activeMainSubTab === 'actas'
-              ? 'bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/30 shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-          }`}
+          className={activeMainSubTab === 'actas' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
           <Printer className="w-4 h-4" />
-          <span>📜 Actas y Finiquitos (PDF)</span>
+          <span>Actas y Finiquitos (PDF)</span>
         </button>
 
         <button
           onClick={() => setActiveMainSubTab('auditoria')}
-          className={`px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            activeMainSubTab === 'auditoria'
-              ? 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-500/30 shadow-xs'
-              : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800/60'
-          }`}
+          className={activeMainSubTab === 'auditoria' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
           <ShieldCheck className="w-4 h-4" />
-          <span>🛡️ Log de Auditoría y Movimientos</span>
+          <span>Log de Auditoría y Movimientos</span>
         </button>
       </div>
 
@@ -722,14 +705,14 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
         <AuditLogTab />
       ) : activeMainSubTab === 'actas' ? (
         <div className="space-y-6">
-          <div className={UI_LOCK.card}>
+          <div className={UI_LOCK.card + ' space-y-5'}>
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
-                <h3 className="text-base sm:text-lg font-black text-slate-900 dark:text-white flex items-center gap-2">
-                  <Printer className="w-5 h-5 text-sky-600 dark:text-sky-400" />
+                <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                  <Printer className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
                   <span>Emisión de Actas de Entrega y Finiquitos Individuales</span>
                 </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
                   Generación e impresión directa en formato PDF oficial para cada agencia o consolidado general del ciclo activo ({systemCycle.desde} al {systemCycle.hasta}).
                 </p>
               </div>
@@ -744,25 +727,25 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
             </div>
 
             {/* List of Agencies with 1-click Acta generation */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 pt-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
               {activeBalances.rows.map((r) => (
                 <div
                   key={r.id}
-                  className="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 flex items-center justify-between hover:border-slate-300 dark:hover:border-slate-700 transition-all shadow-xs"
+                  className="bg-slate-50 dark:bg-zinc-950/60 border border-slate-200/80 dark:border-white/10 rounded-xl p-4 flex items-center justify-between hover:border-slate-300 dark:hover:border-white/20 transition-all shadow-xs"
                 >
                   <div className="min-w-0 pr-2">
                     <div className="flex items-center gap-1.5">
-                      <span className="text-[10px] text-slate-400 font-mono font-bold">#{r.id}</span>
-                      <h4 className="text-xs font-bold text-slate-900 dark:text-white truncate">{r.agencia}</h4>
+                      <span className="text-[10px] text-slate-400 dark:text-zinc-500 font-mono font-semibold">#{r.id}</span>
+                      <h4 className="text-xs font-bold text-slate-900 dark:text-zinc-50 truncate">{r.agencia}</h4>
                     </div>
-                    <div className="text-[11px] font-mono mt-0.5">
-                      <span className="text-slate-500 dark:text-slate-400">Balance: </span>
+                    <div className="text-[11px] font-mono tabular-nums mt-0.5">
+                      <span className="text-slate-500 dark:text-zinc-400 font-sans">Balance: </span>
                       <span
-                        className={`font-black ${
+                        className={`font-bold ${
                           r.status === 'pendiente'
                             ? 'text-rose-600 dark:text-rose-400'
                             : r.status === 'favor'
-                            ? 'text-cyan-600 dark:text-cyan-400'
+                            ? 'text-emerald-600 dark:text-emerald-400'
                             : 'text-emerald-600 dark:text-emerald-400'
                         }`}
                       >
@@ -773,10 +756,10 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
 
                   <button
                     onClick={() => openIndividualActa(r)}
-                    className="px-3 py-2 rounded-xl bg-sky-50 dark:bg-sky-500/15 hover:bg-sky-500 text-sky-700 dark:text-sky-300 hover:text-white border border-sky-200 dark:border-sky-500/30 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shrink-0"
+                    className={UI_LOCK.buttonSecondary + ' text-xs px-3 py-1.5 shrink-0'}
                     title={`Generar e Imprimir Finiquito Individual de ${r.agencia}`}
                   >
-                    <Printer className="w-3.5 h-3.5" />
+                    <Printer className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                     <span>Acta PDF</span>
                   </button>
                 </div>
@@ -786,77 +769,65 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
         </div>
       ) : (
         <>
-          {/* Currency Switcher & Total Cartera Metric */}
-          <div id="tour-saldos-summary" className="bg-white dark:bg-slate-900 border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 sm:p-6 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 sm:gap-6">
-            {/* Dynamic Currency Tabs */}
-            <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 bg-slate-100 dark:bg-slate-800/80 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700 w-full sm:w-auto">
-              {currenciesList.map((c) => {
-                const isAct = activeCurrency === c.codigo;
-                return (
-                  <button
-                    key={c.codigo}
-                    onClick={() => setActiveCurrency(c.codigo)}
-                    className={`px-3 sm:px-4 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer text-center ${
-                      isAct
-                        ? 'bg-emerald-600 text-white shadow-sm'
-                        : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-                    }`}
-                  >
-                    {getCurrencyFlag(c.codigo)} {c.codigo}
-                  </button>
-                );
-              })}
+          {/* Currency Switcher & Total Cartera Hero */}
+          <div id="tour-saldos-summary" className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+            <div className="lg:col-span-7 bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-5 shadow-xs flex flex-col justify-between gap-4">
+              <div>
+                <span className={UI_LOCK.kpiLabel}>Moneda de Visualización</span>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-1">
+                  Selecciona la divisa activa para inspeccionar saldos, pagos y liquidación por taquilla.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5 bg-slate-100 dark:bg-zinc-950 p-1 rounded-xl border border-slate-200/80 dark:border-white/10 w-fit">
+                {currenciesList.map((c) => {
+                  const isAct = activeCurrency === c.codigo;
+                  return (
+                    <button
+                      key={c.codigo}
+                      onClick={() => setActiveCurrency(c.codigo)}
+                      className={`px-4 py-2 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center gap-1.5 font-mono ${
+                        isAct
+                          ? 'bg-indigo-600 text-white shadow-xs'
+                          : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
+                      }`}
+                    >
+                      <Coins className="w-3.5 h-3.5" />
+                      <span>{c.codigo}</span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
 
-            {/* Cartera Total Metric */}
-            <div
-              className={`text-center md:text-right p-3 sm:p-3.5 md:px-5 md:py-2.5 rounded-2xl border transition-all shadow-xs ${
-                isLight
-                  ? activeBalances.totalDebt > 0
-                    ? 'bg-rose-50 border-rose-200'
-                    : activeBalances.totalDebt < 0
-                    ? 'bg-cyan-50 border-cyan-200'
-                    : 'bg-emerald-50 border-emerald-200'
-                  : activeBalances.totalDebt > 0
-                  ? 'bg-rose-950/20 border-rose-500/30'
-                  : activeBalances.totalDebt < 0
-                  ? 'bg-cyan-950/20 border-cyan-500/30'
-                  : 'bg-emerald-950/20 border-emerald-500/30'
-              }`}
-            >
-              <div className="flex items-center justify-center md:justify-end gap-1.5">
-                <span
-                  className={`w-2 h-2 rounded-full shrink-0 ${
-                    activeBalances.totalDebt > 0
-                      ? 'bg-rose-500 animate-pulse'
-                      : activeBalances.totalDebt < 0
-                      ? 'bg-cyan-500 animate-pulse'
-                      : 'bg-emerald-500'
-                  }`}
-                />
-                <span
-                  className={`text-[10px] sm:text-[11px] font-bold uppercase tracking-wider block ${
-                    activeBalances.totalDebt > 0
-                      ? 'text-rose-700 dark:text-rose-300'
-                      : activeBalances.totalDebt < 0
-                      ? 'text-cyan-700 dark:text-cyan-300'
-                      : 'text-emerald-700 dark:text-emerald-300'
-                  }`}
-                >
+            {/* Cartera Total Metric — Midnight Indigo Executive Card */}
+            <div className="lg:col-span-5 relative overflow-hidden rounded-xl bg-slate-950 text-white border border-slate-800/80 p-5 shadow-xs flex flex-col justify-between">
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 opacity-60"
+                style={{ backgroundImage: 'radial-gradient(circle at top right, rgba(79, 70, 229, 0.25), transparent 60%)' }}
+              />
+              <div className="relative z-10 flex items-center justify-between gap-2">
+                <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-300">
                   Cartera Total Pendiente ({activeCurrency})
                 </span>
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider border ${
+                    activeBalances.totalDebt > 0
+                      ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                      : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+                  }`}
+                >
+                  {activeBalances.totalDebt > 0 ? 'Deuda Pendiente' : activeBalances.totalDebt < 0 ? 'A Favor' : 'Al Día'}
+                </span>
               </div>
-              <span
-                className={`text-2xl sm:text-3xl font-black font-mono mt-1 block tracking-tight ${
-                  activeBalances.totalDebt > 0
-                    ? 'text-rose-600 dark:text-rose-400'
-                    : activeBalances.totalDebt < 0
-                    ? 'text-cyan-600 dark:text-cyan-400'
-                    : 'text-emerald-600 dark:text-emerald-400'
-                }`}
-              >
-                {formatCurrency(activeBalances.totalDebt, activeCurrency)}
-              </span>
+              <div className="relative z-10 mt-3">
+                <span className="text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight text-white">
+                  {formatCurrency(activeBalances.totalDebt, activeCurrency)}
+                </span>
+                <p className="text-[11px] text-slate-400 mt-1">
+                  Consolidado neto de {activeBalances.rows.length} taquillas en el ciclo activo
+                </p>
+              </div>
             </div>
           </div>
 
@@ -865,7 +836,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
             <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
               {/* Search Input */}
               <div className="relative flex-1">
-                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+                <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
                 <input
                   type="text"
                   placeholder="Buscar agencia por nombre..."
@@ -877,7 +848,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
               </div>
 
               {/* View Toggle (Cards vs Table) */}
-              <div className="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200 dark:border-slate-700 self-end sm:self-auto shrink-0">
+              <div className="flex items-center gap-1 bg-white dark:bg-zinc-900/70 p-1 rounded-xl border border-slate-200/80 dark:border-white/10 self-end sm:self-auto shrink-0 shadow-xs">
                 <button
                   onClick={() => setViewMode('cards')}
                   className={viewMode === 'cards' ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
@@ -899,43 +870,46 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
             <div className="flex items-center gap-1.5 overflow-x-auto pb-1 no-scrollbar">
               <button
                 onClick={() => setStatusFilter('all')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border ${
                   statusFilter === 'all'
-                    ? 'bg-slate-800 text-white dark:bg-slate-700 shadow-xs'
-                    : 'bg-white dark:bg-slate-850 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 border border-slate-200 dark:border-slate-800'
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                    : 'bg-white dark:bg-zinc-900/70 text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100 border-slate-200/80 dark:border-white/10'
                 }`}
               >
                 Todas ({statusCounts.all})
               </button>
               <button
                 onClick={() => setStatusFilter('pendiente')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border inline-flex items-center gap-1.5 ${
                   statusFilter === 'pendiente'
-                    ? 'bg-rose-600 text-white shadow-xs'
-                    : 'bg-white dark:bg-slate-850 text-rose-600 dark:text-rose-400 hover:text-rose-700 border border-slate-200 dark:border-slate-800'
+                    ? 'bg-rose-600 text-white border-rose-600 shadow-xs'
+                    : 'bg-white dark:bg-zinc-900/70 text-rose-600 dark:text-rose-400 border-slate-200/80 dark:border-white/10'
                 }`}
               >
-                🔴 Pendientes ({statusCounts.pendiente})
+                <span className={`w-1.5 h-1.5 rounded-full ${statusFilter === 'pendiente' ? 'bg-white' : 'bg-rose-500'}`} />
+                Pendientes ({statusCounts.pendiente})
               </button>
               <button
                 onClick={() => setStatusFilter('favor')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border inline-flex items-center gap-1.5 ${
                   statusFilter === 'favor'
-                    ? 'bg-cyan-600 text-white shadow-xs'
-                    : 'bg-white dark:bg-slate-850 text-cyan-600 dark:text-cyan-400 hover:text-cyan-700 border border-slate-200 dark:border-slate-800'
+                    ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                    : 'bg-white dark:bg-zinc-900/70 text-indigo-600 dark:text-indigo-400 border-slate-200/80 dark:border-white/10'
                 }`}
               >
-                🔵 A Favor ({statusCounts.favor})
+                <span className={`w-1.5 h-1.5 rounded-full ${statusFilter === 'favor' ? 'bg-white' : 'bg-indigo-500'}`} />
+                A Favor ({statusCounts.favor})
               </button>
               <button
                 onClick={() => setStatusFilter('pagado')}
-                className={`px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap transition-all cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all cursor-pointer border inline-flex items-center gap-1.5 ${
                   statusFilter === 'pagado'
-                    ? 'bg-emerald-600 text-white shadow-xs'
-                    : 'bg-white dark:bg-slate-850 text-emerald-600 dark:text-emerald-400 hover:text-emerald-700 border border-slate-200 dark:border-slate-800'
+                    ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                    : 'bg-white dark:bg-zinc-900/70 text-emerald-600 dark:text-emerald-400 border-slate-200/80 dark:border-white/10'
                 }`}
               >
-                🟢 Pagadas ({statusCounts.pagado})
+                <span className={`w-1.5 h-1.5 rounded-full ${statusFilter === 'pagado' ? 'bg-white' : 'bg-emerald-500'}`} />
+                Pagadas ({statusCounts.pagado})
               </button>
             </div>
           </div>
@@ -945,7 +919,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
           ========================================================================= */}
           {viewMode === 'cards' && (
             <div className="space-y-3">
-              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 px-1">
+              <div className="flex items-center justify-between text-xs text-slate-500 dark:text-zinc-400 px-1">
                 <span>Mostrando <strong>{filteredRows.length}</strong> agencias en <strong>{activeCurrency}</strong></span>
               </div>
 
@@ -954,35 +928,35 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
                   <div
                     key={r.id}
                     onClick={() => setDetailModalAgency(r.agencia)}
-                    className="bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-850 border border-slate-200/80 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 rounded-2xl p-4 shadow-sm active:scale-[0.99] transition-all cursor-pointer space-y-3 relative overflow-hidden group"
+                    className="bg-white dark:bg-zinc-900/70 hover:bg-slate-50/70 dark:hover:bg-zinc-900 border border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20 rounded-xl p-4 shadow-xs active:scale-[0.99] transition-all cursor-pointer space-y-3 relative overflow-hidden group"
                   >
                     {/* Agency Name & Status Badge */}
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 flex items-center justify-center text-slate-600 dark:text-slate-300 font-mono text-[11px] font-bold shrink-0">
+                        <span className="w-6 h-6 rounded-lg bg-slate-100 dark:bg-zinc-800 border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-zinc-300 font-mono text-[11px] font-bold shrink-0">
                           {r.id}
                         </span>
-                        <h3 className="font-bold text-slate-900 dark:text-white text-sm truncate group-hover:text-emerald-600 dark:group-hover:text-emerald-400 transition-colors">
+                        <h3 className="font-bold text-slate-900 dark:text-zinc-50 text-sm truncate group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">
                           {r.agencia}
                         </h3>
                       </div>
 
                       <div className="flex items-center gap-1.5 shrink-0">
                         {r.status === 'pagado' && (
-                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-200 dark:border-emerald-500/30 flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold border border-emerald-200/80 dark:border-emerald-500/30 flex items-center gap-1">
                             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             PAGADO
                           </span>
                         )}
                         {r.status === 'pendiente' && (
-                          <span className="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 text-[10px] font-bold border border-rose-200 dark:border-rose-500/30 flex items-center gap-1">
+                          <span className="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 text-[10px] font-semibold border border-rose-200/80 dark:border-rose-500/30 flex items-center gap-1">
                             <span className="w-1.5 h-1.5 rounded-full bg-rose-500 animate-pulse"></span>
                             PENDIENTE
                           </span>
                         )}
                         {r.status === 'favor' && (
-                          <span className="px-2 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 text-[10px] font-bold border border-cyan-200 dark:border-cyan-500/30 flex items-center gap-1">
-                            <span className="w-1.5 h-1.5 rounded-full bg-cyan-500"></span>
+                          <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold border border-emerald-200/80 dark:border-emerald-500/30 flex items-center gap-1">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
                             A FAVOR
                           </span>
                         )}
@@ -991,7 +965,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
                             e.stopPropagation();
                             openIndividualActa(r);
                           }}
-                          className="p-1.5 rounded-lg bg-sky-50 dark:bg-sky-500/20 hover:bg-sky-500 text-sky-600 dark:text-sky-400 hover:text-white border border-sky-200 dark:border-sky-500/30 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-indigo-600 text-slate-600 dark:text-zinc-300 hover:text-white border border-slate-200/80 dark:border-white/10 transition-colors cursor-pointer"
                           title="Generar / Imprimir Acta en PDF"
                         >
                           <Printer className="w-3.5 h-3.5" />
@@ -1001,7 +975,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
                           target="_blank"
                           rel="noreferrer"
                           onClick={(e) => e.stopPropagation()}
-                          className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-600 text-emerald-600 dark:text-emerald-400 hover:text-white border border-emerald-200 dark:border-emerald-500/30 transition-colors cursor-pointer"
+                          className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-600 text-emerald-600 dark:text-emerald-400 hover:text-white border border-emerald-200/80 dark:border-emerald-500/30 transition-colors cursor-pointer"
                           title="Enviar Estado de Cuenta por WhatsApp"
                         >
                           <WhatsAppIcon className="w-3.5 h-3.5" />
@@ -1011,7 +985,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
                             e.stopPropagation();
                             setDetailModalAgency(r.agencia);
                           }}
-                          className="p-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors"
+                          className="p-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 text-slate-500 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-white transition-colors"
                           title="Ver detalle"
                         >
                           <ChevronRight className="w-3.5 h-3.5" />
@@ -1023,53 +997,51 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
                     <div
                       className={`p-3 rounded-xl border flex items-center justify-between ${
                         r.status === 'pendiente'
-                          ? 'bg-rose-50 dark:bg-rose-950/20 border-rose-200 dark:border-rose-800/40 text-rose-700 dark:text-rose-400'
-                          : r.status === 'favor'
-                          ? 'bg-cyan-50 dark:bg-cyan-950/20 border-cyan-200 dark:border-cyan-800/40 text-cyan-700 dark:text-cyan-400'
-                          : 'bg-emerald-50 dark:bg-emerald-950/20 border-emerald-200 dark:border-emerald-800/40 text-emerald-700 dark:text-emerald-400'
+                          ? 'bg-rose-50/70 dark:bg-rose-950/20 border-rose-200/80 dark:border-rose-800/40 text-rose-600 dark:text-rose-400'
+                          : 'bg-slate-50 dark:bg-zinc-950/60 border-slate-200/80 dark:border-white/10 text-emerald-600 dark:text-emerald-400'
                       }`}
                     >
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                         Balance Final
                       </div>
-                      <div className="text-lg sm:text-xl font-black font-mono tracking-tight">
+                      <div className="text-lg sm:text-xl font-bold font-mono tabular-nums tracking-tight">
                         {formatCurrency(r.balance_final, activeCurrency)}
                       </div>
                     </div>
 
                     {/* 5 Financial Items Grid */}
-                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono">
-                      <div className="bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/60">
-                        <span className="text-[10px] font-sans text-slate-500 dark:text-slate-400 block">Saldo Arrastre</span>
-                        <span className="text-slate-800 dark:text-slate-200 font-semibold text-xs truncate block">
+                    <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs font-mono tabular-nums">
+                      <div className="bg-slate-50 dark:bg-zinc-950/60 p-2 rounded-lg border border-slate-200/80 dark:border-white/10">
+                        <span className="text-[10px] font-sans text-slate-500 dark:text-zinc-400 block">Saldo Arrastre</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold text-xs truncate block">
                           {formatCurrency(r.saldo_arrastre, activeCurrency)}
                         </span>
                       </div>
 
-                      <div className="bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/60">
-                        <span className="text-[10px] font-sans text-slate-500 dark:text-slate-400 block">Semana (Utilidad)</span>
-                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold text-xs truncate block">
+                      <div className="bg-slate-50 dark:bg-zinc-950/60 p-2 rounded-lg border border-slate-200/80 dark:border-white/10">
+                        <span className="text-[10px] font-sans text-slate-500 dark:text-zinc-400 block">Semana (Utilidad)</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold text-xs truncate block">
                           {formatCurrency(r.utilidad_semana, activeCurrency)}
                         </span>
                       </div>
 
-                      <div className="bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/60">
-                        <span className="text-[10px] font-sans text-slate-500 dark:text-slate-400 block">Gastos (-)</span>
-                        <span className="text-rose-600 dark:text-rose-400 font-semibold text-xs truncate block">
+                      <div className="bg-slate-50 dark:bg-zinc-950/60 p-2 rounded-lg border border-slate-200/80 dark:border-white/10">
+                        <span className="text-[10px] font-sans text-slate-500 dark:text-zinc-400 block">Gastos (-)</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold text-xs truncate block">
                           {formatCurrency(r.gastos, activeCurrency)}
                         </span>
                       </div>
 
-                      <div className="bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/60">
-                        <span className="text-[10px] font-sans text-slate-500 dark:text-slate-400 block">Pagos (-)</span>
-                        <span className="text-cyan-600 dark:text-cyan-400 font-semibold text-xs truncate block">
+                      <div className="bg-slate-50 dark:bg-zinc-950/60 p-2 rounded-lg border border-slate-200/80 dark:border-white/10">
+                        <span className="text-[10px] font-sans text-slate-500 dark:text-zinc-400 block">Pagos (-)</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold text-xs truncate block">
                           {formatCurrency(r.pagos, activeCurrency)}
                         </span>
                       </div>
 
-                      <div className="bg-slate-50 dark:bg-slate-800/50 p-2 rounded-xl border border-slate-200/80 dark:border-slate-700/60 col-span-2 sm:col-span-1">
-                        <span className="text-[10px] font-sans text-slate-500 dark:text-slate-400 block">Premios (+)</span>
-                        <span className="text-amber-600 dark:text-amber-400 font-semibold text-xs truncate block">
+                      <div className="bg-slate-50 dark:bg-zinc-950/60 p-2 rounded-lg border border-slate-200/80 dark:border-white/10 col-span-2 sm:col-span-1">
+                        <span className="text-[10px] font-sans text-slate-500 dark:text-zinc-400 block">Premios (+)</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold text-xs truncate block">
                           {r.reposicion_premios > 0 ? `+${formatCurrency(r.reposicion_premios, activeCurrency)}` : '-'}
                         </span>
                       </div>
@@ -1079,7 +1051,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
               </div>
 
               {filteredRows.length === 0 && (
-                <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl p-8 text-center text-slate-500 dark:text-slate-400 text-xs shadow-sm">
+                <div className="bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-8 text-center text-slate-500 dark:text-zinc-400 text-xs shadow-xs">
                   No se encontraron agencias con los filtros aplicados.
                 </div>
               )}
@@ -1091,8 +1063,8 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
           ========================================================================= */}
           {viewMode === 'table' && (
             <div className={UI_LOCK.tableContainer}>
-              <div className="p-4 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-                <h4 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">
+              <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between">
+                <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-50 uppercase tracking-wider">
                   Saldos y Balances en {activeCurrency} ({filteredRows.length})
                 </h4>
               </div>
@@ -1102,7 +1074,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
                   <thead className={UI_LOCK.tableThead}>
                     <tr>
                       {/* Pinned Agency Column with shadow */}
-                      <th className="py-3.5 px-4 sticky left-0 bg-slate-50 dark:bg-slate-800/90 z-20 border-r border-slate-200 dark:border-slate-800 shadow-xs">
+                      <th className="py-3.5 px-4 sticky left-0 bg-slate-50 dark:bg-zinc-950 z-20 border-r border-slate-200/80 dark:border-white/10 shadow-xs">
                         Agencia
                       </th>
                       <th className="py-3.5 px-4 text-right">Saldo Arrastre</th>
@@ -1115,31 +1087,29 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
                       <th className="py-3.5 px-4 text-center">Acciones</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-mono">
+                  <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 font-mono tabular-nums">
                     {filteredRows.map((r) => (
-                      <tr key={r.id} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors group">
+                      <tr key={r.id} className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors group">
                         {/* Pinned Agency Column with shadow */}
-                        <td className="py-3.5 px-4 font-sans font-bold text-slate-900 dark:text-white sticky left-0 bg-white group-hover:bg-slate-50 dark:bg-slate-900 dark:group-hover:bg-slate-850 z-10 border-r border-slate-200 dark:border-slate-800 shadow-xs whitespace-nowrap">
+                        <td className="py-3.5 px-4 font-sans font-bold text-slate-900 dark:text-zinc-50 sticky left-0 bg-white group-hover:bg-slate-50 dark:bg-zinc-900 dark:group-hover:bg-zinc-800 z-10 border-r border-slate-200/80 dark:border-white/10 shadow-xs whitespace-nowrap">
                           <div className="flex items-center gap-2">
-                            <span className="text-[11px] text-slate-400 font-mono">#{r.id}</span>
+                            <span className="text-[11px] text-slate-400 dark:text-zinc-500 font-mono">#{r.id}</span>
                             <span>{r.agencia}</span>
                           </div>
                         </td>
-                        <td className="py-3.5 px-4 text-right text-slate-600 dark:text-slate-400">{formatCurrency(r.saldo_arrastre, activeCurrency)}</td>
-                        <td className="py-3.5 px-4 text-right text-emerald-600 dark:text-emerald-400 font-semibold">{formatCurrency(r.utilidad_semana, activeCurrency)}</td>
-                        <td className="py-3.5 px-4 text-right text-rose-600 dark:text-rose-400">{formatCurrency(r.gastos, activeCurrency)}</td>
-                        <td className="py-3.5 px-4 text-right text-cyan-600 dark:text-cyan-400 font-semibold">
+                        <td className="py-3.5 px-4 text-right text-slate-600 dark:text-zinc-400">{formatCurrency(r.saldo_arrastre, activeCurrency)}</td>
+                        <td className="py-3.5 px-4 text-right text-slate-900 dark:text-zinc-50 font-semibold">{formatCurrency(r.utilidad_semana, activeCurrency)}</td>
+                        <td className="py-3.5 px-4 text-right text-slate-700 dark:text-zinc-300">{formatCurrency(r.gastos, activeCurrency)}</td>
+                        <td className="py-3.5 px-4 text-right text-slate-700 dark:text-zinc-300 font-semibold">
                           {formatCurrency(r.pagos, activeCurrency)}
                         </td>
-                        <td className="py-3.5 px-4 text-right text-amber-600 dark:text-amber-400 font-semibold">
+                        <td className="py-3.5 px-4 text-right text-slate-700 dark:text-zinc-300 font-semibold">
                           {r.reposicion_premios > 0 ? `+${formatCurrency(r.reposicion_premios, activeCurrency)}` : '-'}
                         </td>
                         <td
-                          className={`py-3.5 px-4 text-right font-black text-sm ${
+                          className={`py-3.5 px-4 text-right font-bold text-sm ${
                             r.status === 'pendiente'
                               ? 'text-rose-600 dark:text-rose-400'
-                              : r.status === 'favor'
-                              ? 'text-cyan-600 dark:text-cyan-400'
                               : 'text-emerald-600 dark:text-emerald-400'
                           }`}
                         >
@@ -1147,18 +1117,21 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
                         </td>
                         <td className="py-3.5 px-4 text-center font-sans whitespace-nowrap">
                           {r.status === 'pagado' && (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-bold border border-emerald-200 dark:border-emerald-500/30">
-                              🟢 PAGADO
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold border border-emerald-200/80 dark:border-emerald-500/30">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                              PAGADO
                             </span>
                           )}
                           {r.status === 'pendiente' && (
-                            <span className="px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 text-[10px] font-bold border border-rose-200 dark:border-rose-500/30">
-                              🔴 PENDIENTE
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 text-[10px] font-semibold border border-rose-200/80 dark:border-rose-500/30">
+                              <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                              PENDIENTE
                             </span>
                           )}
                           {r.status === 'favor' && (
-                            <span className="px-2 py-0.5 rounded-full bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 text-[10px] font-bold border border-cyan-200 dark:border-cyan-500/30">
-                              🔵 A FAVOR
+                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold border border-emerald-200/80 dark:border-emerald-500/30">
+                              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                              A FAVOR
                             </span>
                           )}
                         </td>
@@ -1166,14 +1139,14 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
                           <div className="flex items-center justify-center gap-1.5">
                             <button
                               onClick={() => openIndividualActa(r)}
-                              className="p-1.5 rounded-lg bg-sky-50 dark:bg-sky-500/20 hover:bg-sky-500 text-sky-600 dark:text-sky-400 hover:text-white border border-sky-200 dark:border-sky-500/30 transition-all cursor-pointer"
+                              className="p-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 hover:bg-indigo-600 text-slate-600 dark:text-zinc-300 hover:text-white border border-slate-200/80 dark:border-white/10 transition-all cursor-pointer"
                               title={`Imprimir Acta / Finiquito de ${r.agencia} en PDF`}
                             >
                               <Printer className="w-3.5 h-3.5" />
                             </button>
                             <button
                               onClick={() => setDetailModalAgency(r.agencia)}
-                              className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 transition-colors cursor-pointer"
+                              className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 transition-colors cursor-pointer border border-slate-200/80 dark:border-white/10"
                               title="Ver Detalle de la Agencia"
                             >
                               <ExternalLink className="w-3.5 h-3.5" />
@@ -1182,7 +1155,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
                               href={generateAgencyWhatsAppUrl(r)}
                               target="_blank"
                               rel="noreferrer"
-                              className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-600 text-emerald-600 dark:text-emerald-400 hover:text-white border border-emerald-200 dark:border-emerald-500/30 transition-all cursor-pointer"
+                              className="p-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-600 text-emerald-600 dark:text-emerald-400 hover:text-white border border-emerald-200/80 dark:border-emerald-500/30 transition-all cursor-pointer"
                               title={`Enviar Estado de Cuenta de ${r.agencia} por WhatsApp`}
                             >
                               <WhatsAppIcon className="w-3.5 h-3.5 fill-current" />
@@ -1198,251 +1171,221 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
           )}
 
           {/* =========================================================================
-              INDIVIDUAL AGENCY DETAIL MODAL
+              INDIVIDUAL AGENCY DETAIL MODAL DRAWER
           ========================================================================= */}
-          {detailMovements && (
-            <div className={UI_LOCK.modalBackdrop}>
-              <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-7 max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl animate-fade-in my-auto">
-                <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800 shrink-0">
-                  <div className="pr-2">
-                    <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                      <Building2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                      <span>Estado de Cuenta: {detailMovements.agencia}</span>
-                    </h3>
-                    <p className="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                      Desglose financiero consolidado, ventas, pagos y gastos en {activeCurrency}.
-                    </p>
-                  </div>
-
-                  <div className="flex items-center gap-2 shrink-0">
-                    {selectedAgencyRow && (
-                      <a
-                        href={generateAgencyWhatsAppUrl(selectedAgencyRow)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-600 text-emerald-600 dark:text-emerald-400 hover:text-white border border-emerald-200 dark:border-emerald-500/30 transition-all cursor-pointer hidden sm:flex items-center gap-1.5 text-xs font-bold"
-                        title="Enviar Estado de Cuenta por WhatsApp"
-                      >
-                        <WhatsAppIcon className="w-4 h-4 fill-current" />
-                        <span>WhatsApp</span>
-                      </a>
-                    )}
-                    <button
-                      onClick={() => setDetailModalAgency(null)}
-                      className="w-8 h-8 rounded-full bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center text-xs font-bold transition-colors shrink-0"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                </div>
-
-                {/* Scrollable contents */}
-                <div className="overflow-y-auto space-y-4 py-3 pr-1 flex-1">
-                  {/* Financial Balance Summary Card */}
-                  {selectedAgencyRow && (
-                    <div className="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 shrink-0">
-                      <div className="flex items-center justify-between">
-                        <div>
-                          <span className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400 tracking-wider">
-                            Balance Final ({activeCurrency})
+          <ModalDrawer
+            isOpen={Boolean(detailMovements)}
+            onClose={() => setDetailModalAgency(null)}
+            title={detailMovements ? `Estado de Cuenta: ${detailMovements.agencia}` : 'Estado de Cuenta'}
+            subtitle={`Desglose financiero consolidado, ventas, pagos y gastos en ${activeCurrency}.`}
+            icon={<Building2 className="w-4 h-4" />}
+            size="xl"
+          >
+            {detailMovements && (
+              <div className="space-y-4">
+                {/* Financial Balance Summary Card */}
+                {selectedAgencyRow && (
+                  <div className="bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <span className="text-[10px] uppercase font-semibold text-slate-500 dark:text-zinc-400 tracking-wider">
+                          Balance Final ({activeCurrency})
+                        </span>
+                        <div
+                          className={`text-xl sm:text-2xl font-bold font-mono tabular-nums mt-0.5 ${
+                            selectedAgencyRow.status === 'pendiente'
+                              ? 'text-rose-600 dark:text-rose-400'
+                              : 'text-emerald-600 dark:text-emerald-400'
+                          }`}
+                        >
+                          {formatCurrency(selectedAgencyRow.balance_final, activeCurrency)}
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2">
+                        {selectedAgencyRow.status === 'pagado' && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-semibold border border-emerald-200/80 dark:border-emerald-500/30">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            PAGADO
                           </span>
-                          <div
-                            className="text-xl sm:text-2xl font-black font-mono mt-0.5"
-                            style={{
-                              color:
-                                selectedAgencyRow.status === 'pendiente'
-                                  ? '#e11d48'
-                                  : selectedAgencyRow.status === 'favor'
-                                  ? '#0891b2'
-                                  : '#059669',
-                            }}
-                          >
-                            {formatCurrency(selectedAgencyRow.balance_final, activeCurrency)}
+                        )}
+                        {selectedAgencyRow.status === 'pendiente' && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 text-xs font-semibold border border-rose-200/80 dark:border-rose-500/30">
+                            <span className="w-1.5 h-1.5 rounded-full bg-rose-500" />
+                            PENDIENTE
+                          </span>
+                        )}
+                        {selectedAgencyRow.status === 'favor' && (
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-semibold border border-emerald-200/80 dark:border-emerald-500/30">
+                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                            A FAVOR
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono tabular-nums text-xs">
+                      <div className="bg-white dark:bg-zinc-950 p-2.5 rounded-lg border border-slate-200/80 dark:border-white/10">
+                        <span className="text-[10px] font-sans text-slate-500 dark:text-zinc-400 block">Saldo Arrastre</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold truncate block">
+                          {formatCurrency(selectedAgencyRow.saldo_arrastre, activeCurrency)}
+                        </span>
+                      </div>
+                      <div className="bg-white dark:bg-zinc-950 p-2.5 rounded-lg border border-slate-200/80 dark:border-white/10">
+                        <span className="text-[10px] font-sans text-slate-500 dark:text-zinc-400 block">Semana (Utilidad)</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold truncate block">
+                          {formatCurrency(selectedAgencyRow.utilidad_semana, activeCurrency)}
+                        </span>
+                      </div>
+                      <div className="bg-white dark:bg-zinc-950 p-2.5 rounded-lg border border-slate-200/80 dark:border-white/10">
+                        <span className="text-[10px] font-sans text-slate-500 dark:text-zinc-400 block">Gastos (-)</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold truncate block">
+                          {formatCurrency(selectedAgencyRow.gastos, activeCurrency)}
+                        </span>
+                      </div>
+                      <div className="bg-white dark:bg-zinc-950 p-2.5 rounded-lg border border-slate-200/80 dark:border-white/10">
+                        <span className="text-[10px] font-sans text-slate-500 dark:text-zinc-400 block">Pagos (-)</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold truncate block">
+                          {formatCurrency(selectedAgencyRow.pagos, activeCurrency)}
+                        </span>
+                      </div>
+                      <div className="bg-white dark:bg-zinc-950 p-2.5 rounded-lg border border-slate-200/80 dark:border-white/10 col-span-2 sm:col-span-1">
+                        <span className="text-[10px] font-sans text-slate-500 dark:text-zinc-400 block">Premios (+)</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold truncate block">
+                          {selectedAgencyRow.reposicion_premios && selectedAgencyRow.reposicion_premios > 0
+                            ? `+${formatCurrency(selectedAgencyRow.reposicion_premios, activeCurrency)}`
+                            : '-'}
+                        </span>
+                      </div>
+                    </div>
+
+                    <a
+                      href={generateAgencyWhatsAppUrl(selectedAgencyRow)}
+                      target="_blank"
+                      rel="noreferrer"
+                      className={UI_LOCK.buttonPrimary + ' w-full justify-center'}
+                    >
+                      <WhatsAppIcon className="w-4 h-4 fill-white" />
+                      <span>Enviar Estado de Cuenta por WhatsApp</span>
+                    </a>
+                  </div>
+                )}
+
+                {/* Desglose por Sistemas */}
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-semibold uppercase text-slate-500 dark:text-zinc-400 tracking-wider">
+                    Desglose por Sistemas ({detailMovements.sistemas.length})
+                  </span>
+                  {detailMovements.sistemas.length === 0 ? (
+                    <p className="text-xs text-slate-400 dark:text-zinc-500 italic">No hay movimientos por sistema en {activeCurrency}.</p>
+                  ) : (
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                      {detailMovements.sistemas.map((sis) => (
+                        <div key={sis.sistema} className="bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-3 space-y-1.5 font-mono tabular-nums text-xs">
+                          <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-1">
+                            <span className="font-sans font-bold text-slate-900 dark:text-zinc-50 text-xs flex items-center gap-1.5">
+                              <span className="w-2 h-2 rounded-full bg-indigo-500"></span>
+                              {sis.sistema}
+                            </span>
+                            <span className="font-bold text-slate-900 dark:text-zinc-50">
+                              Neto: {formatCurrency(sis.neto, activeCurrency)}
+                            </span>
+                          </div>
+                          <div className="grid grid-cols-3 gap-1 text-[11px] text-slate-600 dark:text-zinc-300">
+                            <div>
+                              <span className="text-[9px] text-slate-400 dark:text-zinc-500 font-sans block">Venta</span>
+                              <span>{formatCurrency(sis.venta, activeCurrency)}</span>
+                            </div>
+                            <div>
+                              <span className="text-[9px] text-slate-400 dark:text-zinc-500 font-sans block">Comisión</span>
+                              <span>-{formatCurrency(sis.comision, activeCurrency)}</span>
+                            </div>
+                            <div>
+                              <span className="text-[9px] text-slate-400 dark:text-zinc-500 font-sans block">Premios</span>
+                              <span>-{formatCurrency(sis.premios, activeCurrency)}</span>
+                            </div>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2">
-                          {selectedAgencyRow.status === 'pagado' && (
-                            <span className="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold border border-emerald-200 dark:border-emerald-500/30">
-                              🟢 PAGADO
-                            </span>
-                          )}
-                          {selectedAgencyRow.status === 'pendiente' && (
-                            <span className="px-2.5 py-1 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 text-xs font-bold border border-rose-200 dark:border-rose-500/30 animate-pulse">
-                              🔴 PENDIENTE
-                            </span>
-                          )}
-                          {selectedAgencyRow.status === 'favor' && (
-                            <span className="px-2.5 py-1 rounded-full bg-cyan-50 dark:bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 text-xs font-bold border border-cyan-200 dark:border-cyan-500/30">
-                              🔵 A FAVOR
-                            </span>
-                          )}
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 font-mono text-xs">
-                        <div className="bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-                          <span className="text-[10px] font-sans text-slate-500 dark:text-slate-400 block">Saldo Arrastre</span>
-                          <span className="text-slate-800 dark:text-slate-200 font-semibold truncate block">
-                            {formatCurrency(selectedAgencyRow.saldo_arrastre, activeCurrency)}
-                          </span>
-                        </div>
-                        <div className="bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-                          <span className="text-[10px] font-sans text-slate-500 dark:text-slate-400 block">Semana (Utilidad)</span>
-                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold truncate block">
-                            {formatCurrency(selectedAgencyRow.utilidad_semana, activeCurrency)}
-                          </span>
-                        </div>
-                        <div className="bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-                          <span className="text-[10px] font-sans text-slate-500 dark:text-slate-400 block">Gastos (-)</span>
-                          <span className="text-rose-600 dark:text-rose-400 font-semibold truncate block">
-                            {formatCurrency(selectedAgencyRow.gastos, activeCurrency)}
-                          </span>
-                        </div>
-                        <div className="bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800">
-                          <span className="text-[10px] font-sans text-slate-500 dark:text-slate-400 block">Pagos (-)</span>
-                          <span className="text-cyan-600 dark:text-cyan-400 font-semibold truncate block">
-                            {formatCurrency(selectedAgencyRow.pagos, activeCurrency)}
-                          </span>
-                        </div>
-                        <div className="bg-white dark:bg-slate-900 p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 col-span-2 sm:col-span-1">
-                          <span className="text-[10px] font-sans text-slate-500 dark:text-slate-400 block">Premios (+)</span>
-                          <span className="text-amber-600 dark:text-amber-400 font-semibold truncate block">
-                            {selectedAgencyRow.reposicion_premios && selectedAgencyRow.reposicion_premios > 0
-                              ? `+${formatCurrency(selectedAgencyRow.reposicion_premios, activeCurrency)}`
-                              : '-'}
-                          </span>
-                        </div>
-                      </div>
-
-                      <a
-                        href={generateAgencyWhatsAppUrl(selectedAgencyRow)}
-                        target="_blank"
-                        rel="noreferrer"
-                        className={UI_LOCK.buttonPrimary + ' w-full'}
-                      >
-                        <WhatsAppIcon className="w-4 h-4 fill-white" />
-                        <span>Enviar Estado de Cuenta por WhatsApp</span>
-                      </a>
+                      ))}
                     </div>
                   )}
-
-                  {/* Desglose por Sistemas */}
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider">
-                      Desglose por Sistemas ({detailMovements.sistemas.length})
-                    </span>
-                    {detailMovements.sistemas.length === 0 ? (
-                      <p className="text-xs text-slate-400 italic">No hay movimientos por sistema en {activeCurrency}.</p>
-                    ) : (
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {detailMovements.sistemas.map((sis) => (
-                          <div key={sis.sistema} className="bg-slate-50 dark:bg-slate-850 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-1.5 font-mono text-xs">
-                            <div className="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-1">
-                              <span className="font-sans font-bold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
-                                <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-                                {sis.sistema}
-                              </span>
-                              <span className="font-bold text-emerald-600 dark:text-emerald-400">
-                                Neto: {formatCurrency(sis.neto, activeCurrency)}
-                              </span>
-                            </div>
-                            <div className="grid grid-cols-3 gap-1 text-[11px] text-slate-600 dark:text-slate-300">
-                              <div>
-                                <span className="text-[9px] text-slate-400 font-sans block">Venta</span>
-                                <span>{formatCurrency(sis.venta, activeCurrency)}</span>
-                              </div>
-                              <div>
-                                <span className="text-[9px] text-slate-400 font-sans block">Comisión</span>
-                                <span className="text-rose-600 dark:text-rose-400">-{formatCurrency(sis.comision, activeCurrency)}</span>
-                              </div>
-                              <div>
-                                <span className="text-[9px] text-slate-400 font-sans block">Premios</span>
-                                <span className="text-amber-600 dark:text-amber-400">-{formatCurrency(sis.premios, activeCurrency)}</span>
-                              </div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Sales List */}
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider">
-                      Ventas ({detailMovements.sales.length})
-                    </span>
-                    {detailMovements.sales.length === 0 ? (
-                      <p className="text-xs text-slate-400 italic">No hay ventas registradas en {activeCurrency}.</p>
-                    ) : (
-                      <div className="max-h-40 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-850 p-2 space-y-1 text-xs font-mono">
-                        {detailMovements.sales.map((s) => (
-                          <div key={s.id} className="flex justify-between items-center py-1 border-b border-slate-200/60 dark:border-slate-800/60 last:border-0 text-[11px] sm:text-xs text-slate-700 dark:text-slate-300">
-                            <span className="truncate pr-2">{formatDate(s.fecha)} • {s.sistema}</span>
-                            <span className="shrink-0 text-right">Venta: {formatCurrency(s.venta, s.moneda)} | <strong className="text-emerald-600 dark:text-emerald-400">{formatCurrency(s.neto, s.moneda)}</strong></span>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Payments List */}
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider">
-                      Pagos y Cobranzas ({detailMovements.payments.length})
-                    </span>
-                    {detailMovements.payments.length === 0 ? (
-                      <p className="text-xs text-slate-400 italic">No hay pagos registrados en {activeCurrency}.</p>
-                    ) : (
-                      <div className="max-h-40 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-850 p-2 space-y-1 text-xs font-mono">
-                        {detailMovements.payments.map((p) => {
-                          const isPremio = String(p.tipo_pago || '').toUpperCase().includes('PREMIO');
-                          return (
-                            <div key={p.id} className="flex justify-between items-center py-1.5 border-b border-slate-200/60 dark:border-slate-800/60 last:border-0 text-[11px] sm:text-xs text-slate-700 dark:text-slate-300">
-                              <span className="truncate pr-2">
-                                {formatDate(p.fecha)} • {p.metodo} ({p.referencia})
-                                {isPremio && (
-                                  <span className="ml-1.5 px-1.5 py-0.5 rounded bg-amber-50 dark:bg-amber-500/20 text-amber-700 dark:text-amber-300 text-[9px] font-sans font-semibold border border-amber-200 dark:border-amber-500/30">
-                                    Reposición Premios
-                                  </span>
-                                )}
-                              </span>
-                              <strong className={`shrink-0 ${isPremio ? 'text-amber-600 dark:text-amber-400' : 'text-cyan-600 dark:text-cyan-400'}`}>
-                                {isPremio ? '-' : ''}{formatCurrency(p.monto, p.moneda)}
-                              </strong>
-                            </div>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </div>
-
-                  {/* Expenses List */}
-                  <div className="space-y-1.5">
-                    <span className="text-[11px] font-bold uppercase text-slate-500 dark:text-slate-400 tracking-wider">
-                      Gastos ({detailMovements.expenses.length})
-                    </span>
-                    {detailMovements.expenses.length === 0 ? (
-                      <p className="text-xs text-slate-400 italic">No hay gastos registrados en {activeCurrency}.</p>
-                    ) : (
-                      <div className="max-h-40 overflow-y-auto border border-slate-200 dark:border-slate-800 rounded-xl bg-slate-50 dark:bg-slate-850 p-2 space-y-1 text-xs font-mono">
-                        {detailMovements.expenses.map((e) => (
-                          <div key={e.id} className="flex justify-between items-center py-1 border-b border-slate-200/60 dark:border-slate-800/60 last:border-0 text-[11px] sm:text-xs text-slate-700 dark:text-slate-300">
-                            <span className="truncate pr-2">{formatDate(e.fecha)} • {e.concepto}</span>
-                            <strong className="text-rose-600 dark:text-rose-400 shrink-0">{formatCurrency(e.monto, e.moneda)}</strong>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
                 </div>
 
-                <div className="flex items-center justify-between pt-3 border-t border-slate-200 dark:border-slate-800 shrink-0 gap-2">
+                {/* Sales List */}
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-semibold uppercase text-slate-500 dark:text-zinc-400 tracking-wider">
+                    Ventas ({detailMovements.sales.length})
+                  </span>
+                  {detailMovements.sales.length === 0 ? (
+                    <p className="text-xs text-slate-400 dark:text-zinc-500 italic">No hay ventas registradas en {activeCurrency}.</p>
+                  ) : (
+                    <div className="max-h-40 overflow-y-auto border border-slate-200/80 dark:border-white/10 rounded-xl bg-slate-50 dark:bg-zinc-900/70 p-2.5 space-y-1 text-xs font-mono tabular-nums">
+                      {detailMovements.sales.map((s) => (
+                        <div key={s.id} className="flex justify-between items-center py-1 border-b border-slate-200/60 dark:border-white/5 last:border-0 text-[11px] sm:text-xs text-slate-700 dark:text-zinc-300">
+                          <span className="truncate pr-2">{formatDate(s.fecha)} • {s.sistema}</span>
+                          <span className="shrink-0 text-right">Venta: {formatCurrency(s.venta, s.moneda)} | <strong className="text-slate-900 dark:text-zinc-50">{formatCurrency(s.neto, s.moneda)}</strong></span>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Payments List */}
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-semibold uppercase text-slate-500 dark:text-zinc-400 tracking-wider">
+                    Pagos y Cobranzas ({detailMovements.payments.length})
+                  </span>
+                  {detailMovements.payments.length === 0 ? (
+                    <p className="text-xs text-slate-400 dark:text-zinc-500 italic">No hay pagos registrados en {activeCurrency}.</p>
+                  ) : (
+                    <div className="max-h-40 overflow-y-auto border border-slate-200/80 dark:border-white/10 rounded-xl bg-slate-50 dark:bg-zinc-900/70 p-2.5 space-y-1 text-xs font-mono tabular-nums">
+                      {detailMovements.payments.map((p) => {
+                        const isPremio = String(p.tipo_pago || '').toUpperCase().includes('PREMIO');
+                        return (
+                          <div key={p.id} className="flex justify-between items-center py-1.5 border-b border-slate-200/60 dark:border-white/5 last:border-0 text-[11px] sm:text-xs text-slate-700 dark:text-zinc-300">
+                            <span className="truncate pr-2">
+                              {formatDate(p.fecha)} • {p.metodo} ({p.referencia})
+                              {isPremio && (
+                                <span className="ml-1.5 px-1.5 py-0.5 rounded bg-slate-200/70 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 text-[9px] font-sans font-semibold border border-slate-300/60 dark:border-white/10">
+                                  Reposición Premios
+                                </span>
+                              )}
+                            </span>
+                            <strong className="shrink-0 text-slate-900 dark:text-zinc-50">
+                              {isPremio ? '-' : ''}{formatCurrency(p.monto, p.moneda)}
+                            </strong>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
+                </div>
+
+                {/* Expenses List */}
+                <div className="space-y-1.5">
+                  <span className="text-[11px] font-semibold uppercase text-slate-500 dark:text-zinc-400 tracking-wider">
+                    Gastos ({detailMovements.expenses.length})
+                  </span>
+                  {detailMovements.expenses.length === 0 ? (
+                    <p className="text-xs text-slate-400 dark:text-zinc-500 italic">No hay gastos registrados en {activeCurrency}.</p>
+                  ) : (
+                    <div className="max-h-40 overflow-y-auto border border-slate-200/80 dark:border-white/10 rounded-xl bg-slate-50 dark:bg-zinc-900/70 p-2.5 space-y-1 text-xs font-mono tabular-nums">
+                      {detailMovements.expenses.map((e) => (
+                        <div key={e.id} className="flex justify-between items-center py-1 border-b border-slate-200/60 dark:border-white/5 last:border-0 text-[11px] sm:text-xs text-slate-700 dark:text-zinc-300">
+                          <span className="truncate pr-2">{formatDate(e.fecha)} • {e.concepto}</span>
+                          <strong className="text-slate-900 dark:text-zinc-50 shrink-0">{formatCurrency(e.monto, e.moneda)}</strong>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="flex items-center justify-between pt-3 border-t border-slate-200/80 dark:border-white/10 gap-2">
                   {selectedAgencyRow && (
                     <a
                       href={generateAgencyWhatsAppUrl(selectedAgencyRow)}
                       target="_blank"
                       rel="noreferrer"
-                      className="px-4 py-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-600 text-emerald-700 dark:text-emerald-300 hover:text-white font-bold text-xs border border-emerald-200 dark:border-emerald-500/30 flex items-center gap-2 transition-all cursor-pointer"
+                      className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs flex items-center gap-2 transition-all cursor-pointer shadow-xs"
                     >
                       <WhatsAppIcon className="w-4 h-4 fill-current" />
                       <span>Enviar por WhatsApp</span>
@@ -1456,8 +1399,8 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
                   </button>
                 </div>
               </div>
-            </div>
-          )}
+            )}
+          </ModalDrawer>
         </>
       )}
 

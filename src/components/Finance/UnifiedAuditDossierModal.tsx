@@ -543,20 +543,20 @@ export const UnifiedAuditDossierModal: React.FC<UnifiedAuditDossierModalProps> =
   };
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-md animate-fade-in">
-      <div className="bg-[#0D1B22] border border-slate-800 rounded-3xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-5 bg-slate-950/50 backdrop-blur-xs animate-fade-in">
+      <div className="bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-2xl w-full max-w-6xl max-h-[92vh] flex flex-col shadow-xl overflow-hidden text-slate-900 dark:text-zinc-50">
         {/* Header Modal */}
-        <div className="p-5 border-b border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-[#08151D]">
+        <div className="p-5 border-b border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 bg-slate-50/70 dark:bg-zinc-900/60">
           <div>
             <div className="flex items-center gap-2.5">
-              <span className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                <ShieldCheck className="w-5 h-5" />
+              <span className="p-2 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                <ShieldCheck className="w-5 h-5" strokeWidth={1.75} />
               </span>
               <div>
-                <h2 className="text-base sm:text-lg font-black text-white">
+                <h2 className="text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-50">
                   Dossier Oficial Integral de Auditoría y Cierre
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-500 dark:text-zinc-400">
                   Ciclo: {systemCycle.tipo === 'SEMANAL' ? 'Semana' : 'Ciclo'} {systemCycle.semana} ({formatDate(systemCycle.desde)} al {formatDate(systemCycle.hasta)}) • {companyName}
                 </p>
               </div>
@@ -566,87 +566,87 @@ export const UnifiedAuditDossierModal: React.FC<UnifiedAuditDossierModalProps> =
           <div className="flex items-center gap-2 self-end sm:self-auto">
             <button
               onClick={handlePrint}
-              className="px-4 py-2.5 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs flex items-center gap-2 shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center gap-2 shadow-xs transition-colors cursor-pointer"
               title="Imprimir el Dossier Completo foliado con todas las actas en PDF"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-4 h-4" strokeWidth={1.75} />
               <span>Imprimir Dossier Completo (PDF)</span>
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
           </div>
         </div>
 
         {/* Navigation Tabs inside Dossier */}
-        <div className="px-5 py-2.5 border-b border-slate-800/80 bg-[#0A141A] flex items-center gap-1.5 overflow-x-auto">
+        <div className="px-5 py-2.5 border-b border-slate-200/80 dark:border-white/10 bg-slate-50/50 dark:bg-zinc-900/40 flex items-center gap-1.5 overflow-x-auto">
           <button
             onClick={() => setActiveTab('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
               activeTab === 'all'
-                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10'
             }`}
           >
-            <Layers className="w-3.5 h-3.5" />
+            <Layers className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span>Dossier Completo</span>
           </button>
           <button
             onClick={() => setActiveTab('matriz')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
               activeTab === 'matriz'
-                ? 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10'
             }`}
           >
-            <FileText className="w-3.5 h-3.5" />
+            <FileText className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span>1. Matriz de Arqueo ({auditRows.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('gastos')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
               activeTab === 'gastos'
-                ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10'
             }`}
           >
-            <Receipt className="w-3.5 h-3.5" />
+            <Receipt className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span>2. Gastos ({agencyExpenses.length + adminExpenses.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('bancos')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
               activeTab === 'bancos'
-                ? 'bg-teal-500/20 text-teal-400 border border-teal-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10'
             }`}
           >
-            <Landmark className="w-3.5 h-3.5" />
+            <Landmark className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span>3. Bancos ({bankTransactions.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('efectivo')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
               activeTab === 'efectivo'
-                ? 'bg-cyan-500/20 text-cyan-400 border border-cyan-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10'
             }`}
           >
-            <Banknote className="w-3.5 h-3.5" />
+            <Banknote className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span>4. Efectivo ({cashDeliveries.length})</span>
           </button>
           <button
             onClick={() => setActiveTab('confirmaciones')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+            className={`px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 ${
               activeTab === 'confirmaciones'
-                ? 'bg-sky-500/20 text-sky-400 border border-sky-500/30'
-                : 'text-slate-400 hover:text-white hover:bg-slate-800/60'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10'
             }`}
           >
-            <CheckCircle2 className="w-3.5 h-3.5" />
+            <CheckCircle2 className="w-3.5 h-3.5" strokeWidth={1.75} />
             <span>5. Confirmaciones ({confirmations.length})</span>
           </button>
         </div>
@@ -656,12 +656,12 @@ export const UnifiedAuditDossierModal: React.FC<UnifiedAuditDossierModalProps> =
           {/* Section: Matriz General */}
           {(activeTab === 'all' || activeTab === 'matriz') && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-                  <FileText className="w-4 h-4 text-amber-400" />
+              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-2">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                  <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
                   <span>Capítulo 1: Arqueo Consolidado y Matriz de Puntos de Venta</span>
                 </h3>
-                <span className="text-xs text-slate-400">{auditRows.length} agencias auditadas</span>
+                <span className="text-xs text-slate-500 dark:text-zinc-400">{auditRows.length} agencias auditadas</span>
               </div>
 
               {/* Cards resumen */}
@@ -672,24 +672,24 @@ export const UnifiedAuditDossierModal: React.FC<UnifiedAuditDossierModalProps> =
                   const admGasto = (adminExpensesByCurrency && adminExpensesByCurrency[mon]) || (d.gastosComercializadora || 0);
                   const sCons = Math.round((d.saldoFinal - (d.gastosComercializadora ? 0 : admGasto)) * 100) / 100;
                   return (
-                    <div key={mon} className="p-3 rounded-2xl bg-[#08151D] border border-slate-800 space-y-1 text-xs">
-                      <div className="flex justify-between font-bold border-b border-slate-800 pb-1">
-                        <span className="text-white">{mon} Consolidado</span>
-                        <span className={sCons >= 0 ? 'text-emerald-400' : 'text-rose-400'}>{formatCurrency(sCons, mon as any)}</span>
+                    <div key={mon} className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 space-y-1.5 text-xs font-mono tabular-nums">
+                      <div className="flex justify-between font-bold border-b border-slate-200/80 dark:border-white/10 pb-1.5">
+                        <span className="text-slate-900 dark:text-zinc-50 font-sans">{mon} Consolidado</span>
+                        <span className={sCons >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>{formatCurrency(sCons, mon as any)}</span>
                       </div>
-                      <div className="flex justify-between text-slate-400"><span>Arrastre:</span><span className="text-white">{formatCurrency(d.saldoAnterior, mon as any)}</span></div>
-                      <div className="flex justify-between text-slate-400"><span>Venta Neta:</span><span className="text-emerald-400">{formatCurrency(d.ventaNeta, mon as any)}</span></div>
-                      <div className="flex justify-between text-slate-400"><span>Gastos Agencias:</span><span className="text-rose-400">-{formatCurrency(d.gastosAgencias ?? d.gastos, mon as any)}</span></div>
-                      <div className="flex justify-between text-slate-400"><span>Bancos:</span><span className="text-teal-400">{formatCurrency(d.bancos, mon as any)}</span></div>
-                      <div className="flex justify-between text-slate-400"><span>Efectivo Administración:</span><span className="text-cyan-400">{formatCurrency(d.efectivoTaquilla, mon as any)}</span></div>
+                      <div className="flex justify-between text-slate-500 dark:text-zinc-400"><span className="font-sans">Arrastre:</span><span className="text-slate-900 dark:text-zinc-50">{formatCurrency(d.saldoAnterior, mon as any)}</span></div>
+                      <div className="flex justify-between text-slate-500 dark:text-zinc-400"><span className="font-sans">Venta Neta:</span><span className="text-slate-900 dark:text-zinc-50 font-medium">{formatCurrency(d.ventaNeta, mon as any)}</span></div>
+                      <div className="flex justify-between text-slate-500 dark:text-zinc-400"><span className="font-sans">Gastos Agencias:</span><span className="text-slate-900 dark:text-zinc-50">-{formatCurrency(d.gastosAgencias ?? d.gastos, mon as any)}</span></div>
+                      <div className="flex justify-between text-slate-500 dark:text-zinc-400"><span className="font-sans">Bancos:</span><span className="text-slate-900 dark:text-zinc-50">{formatCurrency(d.bancos, mon as any)}</span></div>
+                      <div className="flex justify-between text-slate-500 dark:text-zinc-400"><span className="font-sans">Efectivo Administración:</span><span className="text-slate-900 dark:text-zinc-50">{formatCurrency(d.efectivoTaquilla, mon as any)}</span></div>
                     </div>
                   );
                 })}
               </div>
 
-              <div className="rounded-2xl border border-slate-800 overflow-x-auto">
+              <div className="rounded-xl border border-slate-200/80 dark:border-white/10 overflow-x-auto bg-white dark:bg-zinc-950">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#08151D] text-slate-400 uppercase text-[10px]">
+                  <thead className="bg-slate-50/80 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 uppercase text-[10px] border-b border-slate-200/80 dark:border-white/10">
                     <tr>
                       <th className="p-2.5">Agencia</th>
                       <th className="p-2.5 text-center">Moneda</th>
@@ -698,24 +698,24 @@ export const UnifiedAuditDossierModal: React.FC<UnifiedAuditDossierModalProps> =
                       <th className="p-2.5 text-right">Gastos</th>
                       <th className="p-2.5 text-right">En Ruta</th>
                       <th className="p-2.5 text-right">Liquidado</th>
-                      <th className="p-2.5 text-right text-cyan-400">Efec. Admin</th>
+                      <th className="p-2.5 text-right">Efec. Admin</th>
                       <th className="p-2.5 text-right">Bancos</th>
                       <th className="p-2.5 text-right">Saldo Final</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 font-mono text-[11px]">
+                  <tbody className="divide-y divide-slate-200/80 dark:divide-white/10 font-mono tabular-nums text-[11px]">
                     {auditRows.map((r, i) => (
-                      <tr key={i} className="hover:bg-slate-800/30">
-                        <td className="p-2.5 font-sans font-bold text-white">{r.entidad}</td>
-                        <td className="p-2.5 text-center text-slate-300 font-bold">{r.moneda}</td>
-                        <td className="p-2.5 text-right text-slate-400">{formatCurrency(r.saldo_anterior, r.moneda)}</td>
-                        <td className={`p-2.5 text-right font-bold ${r.venta_neta >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>{formatCurrency(r.venta_neta, r.moneda)}</td>
-                        <td className="p-2.5 text-right text-rose-400">{r.gastos > 0 ? formatCurrency(r.gastos, r.moneda) : '-'}</td>
-                        <td className="p-2.5 text-right text-amber-400">{r.cobrador_en_ruta && r.cobrador_en_ruta > 0 ? formatCurrency(r.cobrador_en_ruta, r.moneda) : '-'}</td>
-                        <td className="p-2.5 text-right text-emerald-400">{r.cobrador_liquidado && r.cobrador_liquidado > 0 ? formatCurrency(r.cobrador_liquidado, r.moneda) : '-'}</td>
-                        <td className="p-2.5 text-right text-cyan-400">{r.efectivo_taquilla > 0 ? formatCurrency(r.efectivo_taquilla, r.moneda) : '-'}</td>
-                        <td className="p-2.5 text-right text-teal-400">{r.bancos > 0 ? formatCurrency(r.bancos, r.moneda) : '-'}</td>
-                        <td className={`p-2.5 text-right font-bold ${r.saldo_final >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>{formatCurrency(r.saldo_final, r.moneda)}</td>
+                      <tr key={i} className="hover:bg-slate-50/80 dark:hover:bg-white/5">
+                        <td className="p-2.5 font-sans font-semibold text-slate-900 dark:text-zinc-50">{r.entidad}</td>
+                        <td className="p-2.5 text-center text-slate-700 dark:text-zinc-300 font-semibold">{r.moneda}</td>
+                        <td className="p-2.5 text-right text-slate-500 dark:text-zinc-400">{formatCurrency(r.saldo_anterior, r.moneda)}</td>
+                        <td className="p-2.5 text-right font-semibold text-slate-900 dark:text-zinc-50">{formatCurrency(r.venta_neta, r.moneda)}</td>
+                        <td className="p-2.5 text-right text-slate-700 dark:text-zinc-300">{r.gastos > 0 ? formatCurrency(r.gastos, r.moneda) : '-'}</td>
+                        <td className="p-2.5 text-right text-slate-700 dark:text-zinc-300">{r.cobrador_en_ruta && r.cobrador_en_ruta > 0 ? formatCurrency(r.cobrador_en_ruta, r.moneda) : '-'}</td>
+                        <td className="p-2.5 text-right text-emerald-600 dark:text-emerald-400 font-medium">{r.cobrador_liquidado && r.cobrador_liquidado > 0 ? formatCurrency(r.cobrador_liquidado, r.moneda) : '-'}</td>
+                        <td className="p-2.5 text-right text-slate-900 dark:text-zinc-50">{r.efectivo_taquilla > 0 ? formatCurrency(r.efectivo_taquilla, r.moneda) : '-'}</td>
+                        <td className="p-2.5 text-right text-slate-900 dark:text-zinc-50">{r.bancos > 0 ? formatCurrency(r.bancos, r.moneda) : '-'}</td>
+                        <td className={`p-2.5 text-right font-bold ${r.saldo_final >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>{formatCurrency(r.saldo_final, r.moneda)}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -727,17 +727,17 @@ export const UnifiedAuditDossierModal: React.FC<UnifiedAuditDossierModalProps> =
           {/* Section: Gastos */}
           {(activeTab === 'all' || activeTab === 'gastos') && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-                  <Receipt className="w-4 h-4 text-rose-400" />
+              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-2">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                  <Receipt className="w-4 h-4 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
                   <span>Anexo 1: Desglose de Gastos Operativos de Agencias y Comercializadora</span>
                 </h3>
-                <span className="text-xs text-slate-400">{agencyExpenses.length} agencias • {adminExpenses.length} comercializadora</span>
+                <span className="text-xs text-slate-500 dark:text-zinc-400">{agencyExpenses.length} agencias • {adminExpenses.length} comercializadora</span>
               </div>
 
-              <div className="rounded-2xl border border-slate-800 overflow-x-auto">
+              <div className="rounded-xl border border-slate-200/80 dark:border-white/10 overflow-x-auto bg-white dark:bg-zinc-950">
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-[#08151D] text-slate-400 uppercase text-[10px]">
+                  <thead className="bg-slate-50/80 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 uppercase text-[10px] border-b border-slate-200/80 dark:border-white/10">
                     <tr>
                       <th className="p-2.5">Agencia / Entidad</th>
                       <th className="p-2.5">Concepto</th>
@@ -747,25 +747,25 @@ export const UnifiedAuditDossierModal: React.FC<UnifiedAuditDossierModalProps> =
                       <th className="p-2.5 text-center">Estado</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60 font-mono text-[11px]">
+                  <tbody className="divide-y divide-slate-200/80 dark:divide-white/10 font-mono tabular-nums text-[11px]">
                     {agencyExpenses.map((g, i) => (
-                      <tr key={i} className="hover:bg-slate-800/30">
-                        <td className="p-2.5 font-sans font-bold text-white">{g.agencia}</td>
-                        <td className="p-2.5 font-sans text-slate-300">{g.concepto || 'OPERATIVO TAQUILLA'}</td>
-                        <td className="p-2.5 text-center text-slate-400">{g.fecha ? formatDate(g.fecha) : '-'}</td>
-                        <td className="p-2.5 text-center font-bold text-slate-300">{g.moneda}</td>
-                        <td className="p-2.5 text-right font-bold text-rose-400">{formatCurrency(g.monto, g.moneda)}</td>
-                        <td className="p-2.5 text-center"><span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded">Confirmado</span></td>
+                      <tr key={i} className="hover:bg-slate-50/80 dark:hover:bg-white/5">
+                        <td className="p-2.5 font-sans font-semibold text-slate-900 dark:text-zinc-50">{g.agencia}</td>
+                        <td className="p-2.5 font-sans text-slate-600 dark:text-zinc-300">{g.concepto || 'OPERATIVO TAQUILLA'}</td>
+                        <td className="p-2.5 text-center text-slate-500 dark:text-zinc-400">{g.fecha ? formatDate(g.fecha) : '-'}</td>
+                        <td className="p-2.5 text-center font-semibold text-slate-700 dark:text-zinc-300">{g.moneda}</td>
+                        <td className="p-2.5 text-right font-bold text-slate-900 dark:text-zinc-50">{formatCurrency(g.monto, g.moneda)}</td>
+                        <td className="p-2.5 text-center"><span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded font-sans">Confirmado</span></td>
                       </tr>
                     ))}
                     {adminExpenses.map((a, i) => (
-                      <tr key={`adm_${i}`} className="hover:bg-slate-800/30 bg-purple-500/5">
-                        <td className="p-2.5 font-sans font-bold text-purple-300">COMERCIALIZADOR ({a.categoria || 'ADMIN'})</td>
-                        <td className="p-2.5 font-sans text-slate-300">{a.concepto}</td>
-                        <td className="p-2.5 text-center text-slate-400">{a.fecha ? formatDate(a.fecha) : '-'}</td>
-                        <td className="p-2.5 text-center font-bold text-slate-300">{a.moneda}</td>
-                        <td className="p-2.5 text-right font-bold text-purple-400">{formatCurrency(a.monto, a.moneda)}</td>
-                        <td className="p-2.5 text-center"><span className="text-[10px] text-purple-400 font-bold bg-purple-500/10 px-2 py-0.5 rounded">Administrativo</span></td>
+                      <tr key={`adm_${i}`} className="hover:bg-slate-50/80 dark:hover:bg-white/5 bg-indigo-500/5">
+                        <td className="p-2.5 font-sans font-semibold text-indigo-600 dark:text-indigo-400">COMERCIALIZADOR ({a.categoria || 'ADMIN'})</td>
+                        <td className="p-2.5 font-sans text-slate-600 dark:text-zinc-300">{a.concepto}</td>
+                        <td className="p-2.5 text-center text-slate-500 dark:text-zinc-400">{a.fecha ? formatDate(a.fecha) : '-'}</td>
+                        <td className="p-2.5 text-center font-semibold text-slate-700 dark:text-zinc-300">{a.moneda}</td>
+                        <td className="p-2.5 text-right font-bold text-slate-900 dark:text-zinc-50">{formatCurrency(a.monto, a.moneda)}</td>
+                        <td className="p-2.5 text-center"><span className="text-[10px] text-indigo-600 dark:text-indigo-400 font-semibold bg-indigo-500/10 border border-indigo-500/20 px-2 py-0.5 rounded font-sans">Administrativo</span></td>
                       </tr>
                     ))}
                   </tbody>
@@ -777,28 +777,29 @@ export const UnifiedAuditDossierModal: React.FC<UnifiedAuditDossierModalProps> =
           {/* Section: Bancos & Efectivo */}
           {(activeTab === 'all' || activeTab === 'bancos' || activeTab === 'efectivo') && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-                  <Landmark className="w-4 h-4 text-teal-400" />
+              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-2">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                  <Landmark className="w-4 h-4 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
                   <span>Anexo 2: Conciliación Bancaria y Rendición de Efectivo</span>
                 </h3>
-                <span className="text-xs text-slate-400">{bankTransactions.length} bancos • {cashDeliveries.length} efectivo</span>
+                <span className="text-xs text-slate-500 dark:text-zinc-400">{bankTransactions.length} bancos • {cashDeliveries.length} efectivo</span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 {/* Bancos */}
-                <div className="rounded-2xl border border-slate-800 overflow-hidden">
-                  <div className="p-2.5 bg-[#08151D] text-xs font-bold text-teal-300 border-b border-slate-800 flex items-center justify-between">
-                    <span>🏦 Transacciones Bancarias ({bankTransactions.length})</span>
+                <div className="rounded-xl border border-slate-200/80 dark:border-white/10 overflow-hidden bg-white dark:bg-zinc-950">
+                  <div className="p-2.5 bg-slate-50/80 dark:bg-zinc-900/80 text-xs font-semibold text-slate-900 dark:text-zinc-50 border-b border-slate-200/80 dark:border-white/10 flex items-center gap-1.5">
+                    <Landmark className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
+                    <span>Transacciones Bancarias ({bankTransactions.length})</span>
                   </div>
                   <div className="overflow-x-auto max-h-60">
-                    <table className="w-full text-left text-xs font-mono text-[11px]">
-                      <tbody className="divide-y divide-slate-800/60">
+                    <table className="w-full text-left text-xs font-mono tabular-nums text-[11px]">
+                      <tbody className="divide-y divide-slate-200/80 dark:divide-white/10">
                         {bankTransactions.map((b, i) => (
-                          <tr key={i} className="hover:bg-slate-800/30">
-                            <td className="p-2 font-sans font-bold text-white">{b.banco || 'BANCO'}</td>
-                            <td className="p-2 font-sans text-slate-400">{b.agencia}</td>
-                            <td className="p-2 text-right font-bold text-teal-400">{formatCurrency(b.monto, b.moneda)}</td>
+                          <tr key={i} className="hover:bg-slate-50/80 dark:hover:bg-white/5">
+                            <td className="p-2 font-sans font-semibold text-slate-900 dark:text-zinc-50">{b.banco || 'BANCO'}</td>
+                            <td className="p-2 font-sans text-slate-500 dark:text-zinc-400">{b.agencia}</td>
+                            <td className="p-2 text-right font-bold text-slate-900 dark:text-zinc-50">{formatCurrency(b.monto, b.moneda)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -807,18 +808,19 @@ export const UnifiedAuditDossierModal: React.FC<UnifiedAuditDossierModalProps> =
                 </div>
 
                 {/* Efectivo */}
-                <div className="rounded-2xl border border-slate-800 overflow-hidden">
-                  <div className="p-2.5 bg-[#08151D] text-xs font-bold text-cyan-300 border-b border-slate-800 flex items-center justify-between">
-                    <span>💵 Efectivo Entregado a Administración ({cashDeliveries.length})</span>
+                <div className="rounded-xl border border-slate-200/80 dark:border-white/10 overflow-hidden bg-white dark:bg-zinc-950">
+                  <div className="p-2.5 bg-slate-50/80 dark:bg-zinc-900/80 text-xs font-semibold text-slate-900 dark:text-zinc-50 border-b border-slate-200/80 dark:border-white/10 flex items-center gap-1.5">
+                    <Banknote className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
+                    <span>Efectivo Entregado a Administración ({cashDeliveries.length})</span>
                   </div>
                   <div className="overflow-x-auto max-h-60">
-                    <table className="w-full text-left text-xs font-mono text-[11px]">
-                      <tbody className="divide-y divide-slate-800/60">
+                    <table className="w-full text-left text-xs font-mono tabular-nums text-[11px]">
+                      <tbody className="divide-y divide-slate-200/80 dark:divide-white/10">
                         {cashDeliveries.map((c, i) => (
-                          <tr key={i} className="hover:bg-slate-800/30">
-                            <td className="p-2 font-sans font-bold text-white">{c.agencia}</td>
-                            <td className="p-2 font-sans text-slate-400">{c.modalidad}</td>
-                            <td className="p-2 text-right font-bold text-cyan-400">{formatCurrency(c.monto, c.moneda)}</td>
+                          <tr key={i} className="hover:bg-slate-50/80 dark:hover:bg-white/5">
+                            <td className="p-2 font-sans font-semibold text-slate-900 dark:text-zinc-50">{c.agencia}</td>
+                            <td className="p-2 font-sans text-slate-500 dark:text-zinc-400">{c.modalidad}</td>
+                            <td className="p-2 text-right font-bold text-slate-900 dark:text-zinc-50">{formatCurrency(c.monto, c.moneda)}</td>
                           </tr>
                         ))}
                       </tbody>
@@ -832,17 +834,17 @@ export const UnifiedAuditDossierModal: React.FC<UnifiedAuditDossierModalProps> =
           {/* Section: Confirmaciones */}
           {(activeTab === 'all' || activeTab === 'confirmaciones') && (
             <div className="space-y-4">
-              <div className="flex items-center justify-between border-b border-slate-800 pb-2">
-                <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 text-sky-400" />
+              <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-2">
+                <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
                   <span>Anexo 3: Auditoría de Confirmaciones de Fondos</span>
                 </h3>
-                <span className="text-xs text-slate-400">{confirmations.length} movimientos confirmados</span>
+                <span className="text-xs text-slate-500 dark:text-zinc-400">{confirmations.length} movimientos confirmados</span>
               </div>
 
-              <div className="rounded-2xl border border-slate-800 overflow-x-auto">
-                <table className="w-full text-left text-xs font-mono text-[11px]">
-                  <thead className="bg-[#08151D] text-slate-400 uppercase text-[10px] font-sans">
+              <div className="rounded-xl border border-slate-200/80 dark:border-white/10 overflow-x-auto bg-white dark:bg-zinc-950">
+                <table className="w-full text-left text-xs font-mono tabular-nums text-[11px]">
+                  <thead className="bg-slate-50/80 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 uppercase text-[10px] font-sans border-b border-slate-200/80 dark:border-white/10">
                     <tr>
                       <th className="p-2.5">Agencia</th>
                       <th className="p-2.5 text-center">Categoría</th>
@@ -852,15 +854,15 @@ export const UnifiedAuditDossierModal: React.FC<UnifiedAuditDossierModalProps> =
                       <th className="p-2.5 text-right">Monto</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800/60">
+                  <tbody className="divide-y divide-slate-200/80 dark:divide-white/10">
                     {confirmations.map((cf, i) => (
-                      <tr key={i} className="hover:bg-slate-800/30">
-                        <td className="p-2.5 font-sans font-bold text-white">{cf.agencia}</td>
-                        <td className="p-2.5 text-center text-slate-300 font-sans">{cf.categoria}</td>
-                        <td className="p-2.5 text-center text-slate-400">{cf.referencia}</td>
-                        <td className="p-2.5 text-center text-slate-400 font-sans">{cf.banco || '-'}</td>
-                        <td className="p-2.5 text-center text-slate-300 font-bold">{cf.moneda}</td>
-                        <td className="p-2.5 text-right font-bold text-emerald-400">{formatCurrency(cf.monto, cf.moneda)}</td>
+                      <tr key={i} className="hover:bg-slate-50/80 dark:hover:bg-white/5">
+                        <td className="p-2.5 font-sans font-semibold text-slate-900 dark:text-zinc-50">{cf.agencia}</td>
+                        <td className="p-2.5 text-center text-slate-600 dark:text-zinc-300 font-sans">{cf.categoria}</td>
+                        <td className="p-2.5 text-center text-slate-500 dark:text-zinc-400">{cf.referencia}</td>
+                        <td className="p-2.5 text-center text-slate-500 dark:text-zinc-400 font-sans">{cf.banco || '-'}</td>
+                        <td className="p-2.5 text-center text-slate-700 dark:text-zinc-300 font-semibold">{cf.moneda}</td>
+                        <td className="p-2.5 text-right font-bold text-slate-900 dark:text-zinc-50">{formatCurrency(cf.monto, cf.moneda)}</td>
                       </tr>
                     ))}
                   </tbody>

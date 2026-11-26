@@ -30,6 +30,7 @@ import {
   type CurrencyConfig,
 } from '../../utils/currencies';
 import { UI_LOCK } from '../../styles/uiDesignLock';
+import { ModalDrawer } from '../Common/ModalDrawer';
 
 export const CurrenciesTab: React.FC = () => {
   const { effectiveUserId } = useAuth();
@@ -294,57 +295,59 @@ export const CurrenciesTab: React.FC = () => {
   }, [currencies, currencyFilter]);
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto">
+    <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
-        <div>
-          <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <Coins className="w-5 h-5 text-emerald-500 dark:text-emerald-400" />
-            <span>Gestión Dinámica de Monedas y Divisas</span>
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Administra las monedas operativas de la comercializadora (fiat y cripto). Cada suscriptor tiene control 100% independiente sobre qué monedas operar, editar o eliminar.
-          </p>
+      <div className={UI_LOCK.headerCard}>
+        <div className="flex items-center gap-3">
+          <div className={UI_LOCK.headerIconWrap}>
+            <Coins className="w-5 h-5" strokeWidth={1.75} />
+          </div>
+          <div>
+            <h2 className={UI_LOCK.headerTitle}>Gestión Dinámica de Monedas y Divisas</h2>
+            <p className={UI_LOCK.headerSubtitle}>
+              Administra las monedas operativas de la comercializadora (fiat y cripto). Control independiente por banca.
+            </p>
+          </div>
         </div>
-        <div className="flex items-center gap-2 self-start sm:self-auto">
+        <div className={UI_LOCK.headerActions}>
           <button
             onClick={fetchCurrencies}
             disabled={loading}
-            className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer flex items-center gap-2 text-xs font-bold"
+            className={UI_LOCK.buttonSecondary}
           >
-            <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-emerald-500 dark:text-emerald-400' : ''}`} />
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin text-indigo-600' : ''}`} strokeWidth={1.75} />
             <span>Actualizar</span>
           </button>
         </div>
       </div>
 
       {/* Explanatory banner */}
-      <div className="bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl p-4 text-xs text-emerald-900 dark:text-slate-300 flex items-start gap-3 shadow-xs">
-        <Sparkles className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
-        <div>
-          <p className="font-bold text-emerald-800 dark:text-emerald-300 mb-1">Catálogo de Monedas Oficiales Centralizado</p>
-          <p className="text-emerald-700 dark:text-slate-400 leading-relaxed">
-            Las monedas son administradas y certificadas globalmente desde SaaS Master. Cada suscriptor puede habilitar o desactivar las monedas con las que opera su comercializadora.
+      <div className={UI_LOCK.infoBanner}>
+        <Sparkles className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" strokeWidth={1.75} />
+        <div className="text-xs">
+          <p className="font-semibold text-indigo-950 dark:text-indigo-200">Catálogo de Monedas Oficiales Centralizado</p>
+          <p className="text-indigo-800/80 dark:text-indigo-300/80 mt-0.5 leading-relaxed">
+            Las monedas están certificadas desde SaaS Master. Habilite o desactive las divisas activas de su comercializadora.
           </p>
         </div>
       </div>
 
       {/* Form: Add Currency from Master Catalog */}
-      <div id="tour-monedas-form" className="bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-300 flex items-center gap-2">
-          <Plus className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
+      <div id="tour-monedas-form" className={UI_LOCK.formContainer}>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 flex items-center gap-2">
+          <Plus className="w-4 h-4 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
           <span>Habilitar Moneda desde el Catálogo Padre</span>
         </h3>
 
         <form onSubmit={handleAddCurrency} className="space-y-4">
-          <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-800 space-y-2.5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <label className="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
-                <Globe className="w-3.5 h-3.5 text-emerald-500" />
+          <div className={UI_LOCK.cardSubtle}>
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+              <label className="text-xs font-semibold text-slate-900 dark:text-zinc-100 flex items-center gap-1.5">
+                <Globe className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.75} />
                 <span>Monedas Disponibles en el Catálogo Padre:</span>
               </label>
-              <span className="text-[11px] text-slate-400">
-                Haz clic en una divisa para seleccionarla y habilitarla en tu banca
+              <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                Haz clic en una divisa para seleccionarla y habilitarla
               </span>
             </div>
 
@@ -358,12 +361,12 @@ export const CurrenciesTab: React.FC = () => {
                       key={m.codigo}
                       type="button"
                       onClick={() => handleSelectMasterCurrency(m)}
-                      className={`text-xs px-3 py-1.5 rounded-xl font-mono font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                      className={`text-xs px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border ${
                         isSelected
-                          ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20 ring-2 ring-emerald-400'
+                          ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                           : isRegistered
-                          ? 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-300'
-                          : 'bg-emerald-50 text-emerald-700 border border-emerald-300 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/30 hover:bg-emerald-100'
+                          ? 'bg-slate-200/80 text-slate-700 border-slate-300 dark:bg-zinc-800 dark:text-zinc-300 dark:border-white/10'
+                          : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-400 dark:bg-zinc-900 dark:text-zinc-200 dark:border-white/10'
                       }`}
                     >
                       <span>+{m.codigo}</span>
@@ -374,76 +377,68 @@ export const CurrenciesTab: React.FC = () => {
                 })}
               </div>
             ) : (
-              <p className="text-xs text-amber-500">Cargando catálogo maestro de monedas...</p>
+              <p className="text-xs text-slate-500 dark:text-zinc-400">Cargando catálogo maestro de monedas...</p>
             )}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <div>
-              <label className="block text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400 mb-1">
-                Código ISO / Siglas (Certificado)
-              </label>
+              <label className={UI_LOCK.label}>Código ISO / Siglas</label>
               <input
                 type="text"
                 value={codigo}
                 readOnly
                 placeholder="Elige una divisa arriba"
-                className="w-full bg-slate-100 dark:bg-[#071217]/60 border border-slate-300 dark:border-slate-700 rounded-xl px-3.5 py-2.5 text-sm text-emerald-600 dark:text-emerald-400 uppercase font-black tracking-wider cursor-not-allowed focus:outline-hidden"
+                className={`${UI_LOCK.input} font-mono font-semibold uppercase bg-slate-50 dark:bg-zinc-900 cursor-not-allowed`}
                 required
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400 mb-1">
-                Nombre de la Moneda
-              </label>
+              <label className={UI_LOCK.label}>Nombre de la Moneda</label>
               <input
                 type="text"
                 value={nombre}
                 readOnly
                 placeholder="Automático"
-                className="w-full bg-slate-100 dark:bg-[#071217]/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-600 dark:text-slate-400 cursor-not-allowed focus:outline-hidden font-semibold"
+                className={`${UI_LOCK.input} bg-slate-50 dark:bg-zinc-900 cursor-not-allowed`}
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400 mb-1">
-                Símbolo / Prefijo
-              </label>
+              <label className={UI_LOCK.label}>Símbolo / Prefijo</label>
               <input
                 type="text"
                 value={simbolo}
                 readOnly
                 placeholder="Automático"
-                className="w-full bg-slate-100 dark:bg-[#071217]/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-600 dark:text-slate-400 cursor-not-allowed focus:outline-hidden font-bold"
+                className={`${UI_LOCK.input} font-mono bg-slate-50 dark:bg-zinc-900 cursor-not-allowed`}
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400 mb-1">
-                Decimales
-              </label>
+              <label className={UI_LOCK.label}>Decimales</label>
               <input
                 type="text"
                 value={`${decimales} decimales`}
                 readOnly
-                className="w-full bg-slate-100 dark:bg-[#071217]/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2.5 text-sm text-slate-600 dark:text-slate-400 cursor-not-allowed focus:outline-hidden font-bold"
+                className={`${UI_LOCK.input} font-mono bg-slate-50 dark:bg-zinc-900 cursor-not-allowed`}
               />
             </div>
           </div>
 
-          <div className="flex justify-end pt-2">
+          <div className="flex justify-end pt-1">
             <button
               type="submit"
               disabled={saving || !codigo}
-              className={UI_LOCK.buttonPrimary + ' text-xs'}
+              className={UI_LOCK.buttonPrimary}
             >
               {saving ? (
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
                 <>
-                  <Plus className="w-4 h-4" />
-                  <span>HABILITAR MONEDA EN MI BANCA</span>
+                  <Plus className="w-4 h-4" strokeWidth={1.75} />
+                  <span>Habilitar Moneda</span>
                 </>
               )}
             </button>
@@ -451,58 +446,57 @@ export const CurrenciesTab: React.FC = () => {
         </form>
 
         {errorMsg && (
-          <div className="mt-4 p-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/30 dark:text-rose-400 text-xs font-semibold flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{errorMsg}</span>
+          <div className={UI_LOCK.errorBanner}>
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" strokeWidth={1.75} />
+            <span className="text-xs font-medium">{errorMsg}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="mt-4 p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-400 text-xs font-semibold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>{successMsg}</span>
+          <div className={UI_LOCK.successBanner}>
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
+            <span className="text-xs font-medium">{successMsg}</span>
           </div>
         )}
       </div>
 
-      {/* Currencies Grid / Table */}
-      <div id="tour-monedas-table" className="bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
-        <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      {/* Currencies Table */}
+      <div id="tour-monedas-table" className={UI_LOCK.tableContainer}>
+        <div className="p-4 border-b border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Globe className="w-4 h-4 text-emerald-600 dark:text-cyan-400" />
-            <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-300">
+            <Globe className="w-4 h-4 text-slate-400 dark:text-zinc-400" strokeWidth={1.75} />
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
               Monedas Registradas ({filteredCurrencies.length})
             </h4>
           </div>
 
-          {/* Filtros: Todas / Activas / Ocultas */}
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#071217] rounded-xl border border-slate-200 dark:border-slate-800">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-zinc-900 rounded-lg border border-slate-200/80 dark:border-white/10">
             <button
               onClick={() => setCurrencyFilter('TODAS')}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 currencyFilter === 'TODAS'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-indigo-600 text-white font-semibold'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               Todas ({currencies.length})
             </button>
             <button
               onClick={() => setCurrencyFilter('ACTIVAS')}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 currencyFilter === 'ACTIVAS'
-                  ? 'bg-emerald-500 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400'
+                  ? 'bg-indigo-600 text-white font-semibold'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               Activas ({currencies.filter((c) => c.activo !== false).length})
             </button>
             <button
               onClick={() => setCurrencyFilter('OCULTAS')}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 currencyFilter === 'OCULTAS'
-                  ? 'bg-amber-500 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-amber-600 dark:hover:text-amber-400'
+                  ? 'bg-indigo-600 text-white font-semibold'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               Ocultas ({currencies.filter((c) => c.activo === false).length})
@@ -511,21 +505,21 @@ export const CurrenciesTab: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#071217] text-slate-600 dark:text-slate-400 font-bold uppercase text-[11px]">
-                <th className="py-3.5 px-4 w-32">Divisa</th>
-                <th className="py-3.5 px-4">Nombre Oficial</th>
-                <th className="py-3.5 px-4 w-28">Símbolo</th>
-                <th className="py-3.5 px-4 w-28">Decimales</th>
-                <th className="py-3.5 px-4 w-36">Estado</th>
-                <th className="py-3.5 px-4 text-right w-28">Acciones</th>
+          <table className={UI_LOCK.table}>
+            <thead className={UI_LOCK.tableThead}>
+              <tr>
+                <th className="py-3 px-4 w-32">Divisa</th>
+                <th className="py-3 px-4">Nombre Oficial</th>
+                <th className="py-3 px-4 w-28">Símbolo</th>
+                <th className="py-3 px-4 w-28">Decimales</th>
+                <th className="py-3 px-4 w-36">Estado</th>
+                <th className="py-3 px-4 text-right w-28">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800/60 font-sans">
+            <tbody className="divide-y divide-slate-200/60 dark:divide-white/5 text-xs">
               {filteredCurrencies.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-slate-500">
+                  <td colSpan={6} className="py-8 text-center text-slate-500 dark:text-zinc-400">
                     {currencyFilter === 'OCULTAS'
                       ? 'No hay monedas ocultas actualmente.'
                       : currencyFilter === 'ACTIVAS'
@@ -535,41 +529,37 @@ export const CurrenciesTab: React.FC = () => {
                 </tr>
               ) : (
                 filteredCurrencies.map((c) => {
-                  const flag = getCurrencyFlag(c.codigo);
-                  const badgeClasses = getCurrencyBadgeClasses(c.codigo);
                   const isActive = c.activo !== false;
 
                   return (
                     <tr
                       key={c.codigo}
-                      className={`hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition-colors ${
-                        !isActive ? 'opacity-60 bg-slate-50/50 dark:bg-slate-900/30' : ''
-                      }`}
+                      className={`${UI_LOCK.tableRow} ${!isActive ? 'opacity-60' : ''}`}
                     >
-                      <td className="py-3 px-4 font-black text-sm tracking-wide">
-                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-black ${badgeClasses}`}>
-                          <span>{flag}</span>
+                      <td className="py-3 px-4 font-mono font-semibold">
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 border border-slate-200/80 dark:border-white/10 text-xs">
+                          <Coins className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.75} />
                           <span>{c.codigo}</span>
                         </span>
                       </td>
-                      <td className="py-3 px-4 font-semibold text-slate-900 dark:text-white">
+                      <td className="py-3 px-4 font-medium text-slate-900 dark:text-zinc-100">
                         {c.nombre || c.codigo}
                       </td>
-                      <td className="py-3 px-4 font-mono font-bold text-slate-700 dark:text-slate-300">
+                      <td className="py-3 px-4 font-mono font-semibold text-slate-700 dark:text-zinc-300">
                         {c.simbolo || c.codigo}
                       </td>
-                      <td className="py-3 px-4 font-mono text-slate-500 dark:text-slate-400">
+                      <td className="py-3 px-4 font-mono tabular-nums text-slate-500 dark:text-zinc-400">
                         {c.decimales ?? 2}
                       </td>
                       <td className="py-3 px-4">
                         {isActive ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-950/60 dark:text-emerald-300 dark:border-emerald-800/40">
-                            <CheckCircle2 className="w-3 h-3 text-emerald-500 dark:text-emerald-400" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/20">
+                            <CheckCircle2 className="w-3 h-3" strokeWidth={1.75} />
                             <span>Activa</span>
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400">
-                            <EyeOff className="w-3 h-3 text-slate-400" />
+                          <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-zinc-800 dark:border-white/10 dark:text-zinc-400">
+                            <EyeOff className="w-3 h-3" strokeWidth={1.75} />
                             <span>Oculta</span>
                           </span>
                         )}
@@ -578,28 +568,27 @@ export const CurrenciesTab: React.FC = () => {
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => handleStartEdit(c)}
-                            className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 hover:text-emerald-600 dark:hover:text-cyan-400 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
                             title={`Editar ${c.codigo}`}
                           >
-                            <Pencil className="w-4 h-4" />
+                            <Pencil className="w-3.5 h-3.5" strokeWidth={1.75} />
                           </button>
 
-                          {/* Botón Activar / Ocultar (En lugar de eliminar) */}
                           {isActive ? (
                             <button
                               onClick={() => handleToggleActiveCurrency(c)}
-                              className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 transition-colors cursor-pointer"
-                              title="Ocultar divisa (no se elimina, pero deja de aparecer en los selectores de ventas y agencias)"
+                              className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
+                              title="Ocultar divisa"
                             >
-                              <EyeOff className="w-4 h-4" />
+                              <EyeOff className="w-3.5 h-3.5" strokeWidth={1.75} />
                             </button>
                           ) : (
                             <button
                               onClick={() => handleToggleActiveCurrency(c)}
-                              className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 transition-colors cursor-pointer"
-                              title="Reactivar divisa y hacerla visible"
+                              className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 transition-colors cursor-pointer"
+                              title="Reactivar divisa"
                             >
-                              <Eye className="w-4 h-4" />
+                              <Eye className="w-3.5 h-3.5" strokeWidth={1.75} />
                             </button>
                           )}
                         </div>
@@ -613,108 +602,86 @@ export const CurrenciesTab: React.FC = () => {
         </div>
       </div>
 
-      {/* Edit Currency Modal */}
-      {editingCurrency && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-emerald-500/30 rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl animate-fade-in">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <Pencil className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
-                <span>
-                  Editar Moneda: <span className="text-emerald-600 dark:text-emerald-400 font-black">{editingCurrency.codigo}</span>
-                </span>
-              </h3>
-              <button
-                onClick={() => setEditingCurrency(null)}
-                className="text-slate-400 hover:text-slate-700 dark:hover:text-white p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+      {/* Edit Currency ModalDrawer */}
+      <ModalDrawer
+        isOpen={Boolean(editingCurrency)}
+        onClose={() => setEditingCurrency(null)}
+        title={editingCurrency ? `Editar Moneda: ${editingCurrency.codigo}` : 'Editar Moneda'}
+        subtitle="Modifica nomenclatura oficial, símbolo o precisión decimal para su comercializadora."
+        icon={<Pencil className="w-4 h-4" strokeWidth={1.75} />}
+        size="md"
+      >
+        {editingCurrency && (
+          <form onSubmit={handleSaveEdit} className="space-y-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label className={UI_LOCK.label}>Código ISO / Siglas *</label>
+                <input
+                  type="text"
+                  value={editCodigo}
+                  onChange={(e) => setEditCodigo(e.target.value)}
+                  placeholder="Ej: USDT"
+                  className={`${UI_LOCK.input} font-mono font-semibold uppercase`}
+                  required
+                />
+              </div>
+
+              <div>
+                <label className={UI_LOCK.label}>Nombre Oficial</label>
+                <input
+                  type="text"
+                  value={editNombre}
+                  onChange={(e) => setEditNombre(e.target.value)}
+                  placeholder="Ej: Tether USD"
+                  className={UI_LOCK.input}
+                />
+              </div>
+
+              <div>
+                <label className={UI_LOCK.label}>Símbolo / Prefijo</label>
+                <input
+                  type="text"
+                  value={editSimbolo}
+                  onChange={(e) => setEditSimbolo(e.target.value)}
+                  placeholder="Ej: ₮, $, Bs."
+                  className={`${UI_LOCK.input} font-mono`}
+                />
+              </div>
+
+              <div>
+                <label className={UI_LOCK.label}>Decimales</label>
+                <select
+                  value={editDecimales}
+                  onChange={(e) => setEditDecimales(e.target.value)}
+                  className={UI_LOCK.select}
+                >
+                  <option value="2">2 decimales (Estándar)</option>
+                  <option value="0">0 decimales (Sin centavos)</option>
+                  <option value="4">4 decimales (Precisión extendida)</option>
+                </select>
+              </div>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              Modifica la nomenclatura oficial, símbolo representativo o precisión decimal de esta moneda para su comercializadora.
-            </p>
-
-            <form onSubmit={handleSaveEdit} className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400 mb-1">
-                    Código ISO / Siglas *
-                  </label>
-                  <input
-                    type="text"
-                    value={editCodigo}
-                    onChange={(e) => setEditCodigo(e.target.value)}
-                    placeholder="Ej: USDT"
-                    className="w-full bg-white dark:bg-[#071217] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white uppercase focus:outline-hidden focus:border-emerald-500 font-black tracking-wider"
-                    required
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400 mb-1">
-                    Nombre Oficial
-                  </label>
-                  <input
-                    type="text"
-                    value={editNombre}
-                    onChange={(e) => setEditNombre(e.target.value)}
-                    placeholder="Ej: Tether USD"
-                    className="w-full bg-white dark:bg-[#071217] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:border-emerald-500 font-semibold"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400 mb-1">
-                    Símbolo / Prefijo
-                  </label>
-                  <input
-                    type="text"
-                    value={editSimbolo}
-                    onChange={(e) => setEditSimbolo(e.target.value)}
-                    placeholder="Ej: ₮, $, Bs."
-                    className="w-full bg-white dark:bg-[#071217] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:border-emerald-500 font-bold"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-[11px] font-bold uppercase text-slate-600 dark:text-slate-400 mb-1">
-                    Decimales
-                  </label>
-                  <select
-                    value={editDecimales}
-                    onChange={(e) => setEditDecimales(e.target.value)}
-                    className="w-full bg-white dark:bg-[#071217] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-sm text-slate-900 dark:text-white focus:outline-hidden focus:border-emerald-500 font-bold"
-                  >
-                    <option value="2">2 decimales (Estándar)</option>
-                    <option value="0">0 decimales (Sin centavos)</option>
-                    <option value="4">4 decimales (Precisión extendida)</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="flex justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setEditingCurrency(null)}
-                  className="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs cursor-pointer transition-colors"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className={UI_LOCK.buttonPrimary + ' text-xs'}
-                >
-                  <Save className="w-3.5 h-3.5" />
-                  <span>{saving ? 'Guardando...' : 'GUARDAR CAMBIOS'}</span>
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <div className="flex justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => setEditingCurrency(null)}
+                className={UI_LOCK.buttonSecondary}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className={UI_LOCK.buttonPrimary}
+              >
+                <Save className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>{saving ? 'Guardando...' : 'Guardar Cambios'}</span>
+              </button>
+            </div>
+          </form>
+        )}
+      </ModalDrawer>
     </div>
   );
 };

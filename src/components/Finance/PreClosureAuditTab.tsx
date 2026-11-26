@@ -44,11 +44,13 @@ import {
   Copy,
   Sparkles,
   Printer,
-  X,
   Handshake,
+  Coins,
+  Smartphone,
+  Info,
 } from 'lucide-react';
 import type { Grupo } from '../../types';
-import { loadCurrencies, getCurrencyFlag, type DynamicCurrencyConfig } from '../../utils/currencies';
+import { loadCurrencies, type DynamicCurrencyConfig } from '../../utils/currencies';
 import { loadSaaSGroups } from '../../utils/grupos';
 import { DeliveryReportModal, type PreClosureAgencyRow } from './DeliveryReportModal';
 import { UnifiedAuditDossierModal } from './UnifiedAuditDossierModal';
@@ -1429,21 +1431,21 @@ export const PreClosureAuditTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Top Banner with Quick Actions */}
-      <div className="bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors">
+      <div className={UI_LOCK.card + ' p-5 sm:p-6 flex flex-col md:flex-row md:items-center justify-between gap-4'}>
         <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-extrabold uppercase border border-emerald-200 dark:border-emerald-500/20 flex items-center gap-1.5">
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 text-[10px] font-semibold uppercase border border-emerald-200/80 dark:border-emerald-500/20 flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5" />
               Auditoría en Tiempo Real
             </span>
-            <span className="text-xs font-mono font-bold text-slate-500 dark:text-slate-400">
+            <span className="text-xs font-mono tabular-nums font-semibold text-slate-500 dark:text-zinc-400">
               {systemCycle.tipo === 'SEMANAL' ? `Semana ${systemCycle.semana}` : `Ciclo ${systemCycle.semana}`} ({systemCycle.desde} al {systemCycle.hasta})
             </span>
           </div>
-          <h3 className="text-lg font-bold text-slate-900 dark:text-white">
+          <h3 className="text-lg font-bold text-slate-900 dark:text-zinc-50 tracking-tight">
             Pre-Cierre y Arqueo Integral del Ciclo
           </h3>
-          <p className="text-xs text-slate-500 dark:text-slate-400">
+          <p className="text-xs text-slate-500 dark:text-zinc-400">
             Conciliación de saldos por caja, canales de cobro (Efectivo/Cobradores/Bancos) y reposición de premios antes del cierre.
           </p>
         </div>
@@ -1457,13 +1459,13 @@ export const PreClosureAuditTab: React.FC = () => {
                 title="Abrir e imprimir el Acta Oficial Integral y Dossier Completo en un solo PDF"
               >
                 <FileText className="w-4 h-4" />
-                <span>📄 Acta Oficial Integral (PDF)</span>
+                <span>Acta Oficial Integral (PDF)</span>
               </button>
 
               <button
                 onClick={handleExportCSV}
                 disabled={auditRows.length === 0}
-                className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center gap-1.5 transition-all border border-slate-200 dark:border-slate-700 cursor-pointer disabled:opacity-50"
+                className={UI_LOCK.buttonSecondary + ' text-xs'}
                 title="Exportar archivo CSV de Agencias"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -1481,23 +1483,23 @@ export const PreClosureAuditTab: React.FC = () => {
                 title="Acta Oficial Imprimible en PDF de Casas Operadoras"
               >
                 <Printer className="w-4 h-4" />
-                <span>📄 Acta Operadoras (PDF)</span>
+                <span>Acta Operadoras (PDF)</span>
               </button>
 
               <button
                 onClick={handleCopyOperatorActaWhatsApp}
                 disabled={operatorRows.length === 0}
-                className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-bold flex items-center gap-1.5 transition-all border border-emerald-200 dark:border-emerald-500/30 cursor-pointer disabled:opacity-50"
+                className="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-xs font-semibold flex items-center gap-1.5 transition-all border border-emerald-200/80 dark:border-emerald-500/30 cursor-pointer disabled:opacity-50"
                 title="Copiar Acta Oficial de Casas Operadoras para WhatsApp"
               >
                 <Copy className="w-3.5 h-3.5" />
-                <span>📋 WhatsApp</span>
+                <span>WhatsApp</span>
               </button>
 
               <button
                 onClick={handleExportOperatorCSV}
                 disabled={operatorRows.length === 0}
-                className="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-bold flex items-center gap-1.5 transition-all border border-slate-200 dark:border-slate-700 cursor-pointer disabled:opacity-50"
+                className={UI_LOCK.buttonSecondary + ' text-xs'}
                 title="Exportar archivo CSV de Casas Operadoras"
               >
                 <Download className="w-3.5 h-3.5" />
@@ -1509,24 +1511,24 @@ export const PreClosureAuditTab: React.FC = () => {
           <button
             onClick={loadData}
             disabled={isLoading || isProcessing}
-            className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-all border border-slate-200 dark:border-slate-700 cursor-pointer disabled:opacity-50"
+            className={UI_LOCK.buttonRefresh}
             title="Recalcular arqueo"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-indigo-600 dark:text-indigo-400' : ''}`} />
           </button>
         </div>
       </div>
 
       {/* Alerta de Validación de Pre-Cierre: Movimientos Pendientes */}
       {pendingMovements.totalCount > 0 && (
-        <div className="p-4 rounded-2xl bg-amber-50 border border-amber-300 text-amber-900 dark:bg-amber-950/30 dark:border-amber-700/60 dark:text-amber-200 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm transition-colors">
+        <div className="p-4 rounded-xl bg-rose-50/70 border border-rose-200/80 text-rose-900 dark:bg-rose-950/20 dark:border-rose-500/30 dark:text-rose-200 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs transition-colors">
           <div className="flex items-center gap-3">
-            <AlertTriangle className="w-5 h-5 shrink-0 text-amber-600 dark:text-amber-400" />
+            <AlertTriangle className="w-5 h-5 shrink-0 text-rose-600 dark:text-rose-400" />
             <div>
-              <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-white">
-                ⚠️ Validación de Cuadre: Existen {pendingMovements.totalCount} movimientos sin confirmar en este ciclo
+              <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-zinc-50">
+                Validación de Cuadre: Existen {pendingMovements.totalCount} movimientos sin confirmar en este ciclo
               </div>
-              <div className="text-xs text-amber-800 dark:text-amber-300/90">
+              <div className="text-xs text-rose-700 dark:text-rose-300/90">
                 {pendingMovements.payments.length} pago(s) y {pendingMovements.expenses.length} gasto(s) pendientes de confirmación. Para garantizar cuadre 100% exacto entre la Matriz General y las Actas Oficiales, concílialos antes del Pre-Cierre Seguro.
               </div>
             </div>
@@ -1543,11 +1545,11 @@ export const PreClosureAuditTab: React.FC = () => {
       )}
 
       {/* Barra Permanente de las 7 Actas Oficiales + Snapshot Total */}
-      <div className="bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-sm space-y-3 transition-colors">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800/80 pb-2.5">
+      <div className={UI_LOCK.card + ' p-4 sm:p-5 space-y-3'}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200/80 dark:border-white/10 pb-2.5">
           <div className="flex items-center gap-2">
-            <FileText className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-slate-200">
+            <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <span className="text-xs font-bold uppercase tracking-wider text-slate-800 dark:text-zinc-200">
               Actas Oficiales y Documentación Contable (7 Actas + Snapshot)
             </span>
           </div>
@@ -1558,16 +1560,16 @@ export const PreClosureAuditTab: React.FC = () => {
               title="Abrir dossier oficial unificado en un solo PDF"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>📄 Dossier Completo (PDF)</span>
+              <span>Dossier Completo (PDF)</span>
             </button>
             <button
               onClick={handleRestoreCycleFromS41Acta}
               disabled={isProcessing}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/15 dark:hover:bg-amber-500/25 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30 font-bold text-xs transition-all cursor-pointer"
+              className={UI_LOCK.buttonSecondary + ' text-xs py-1.5 px-3'}
               title="Snapshot Total y Aplicación de Arrastres"
             >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span>⚡ Snapshot Total</span>
+              <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+              <span>Snapshot Total</span>
             </button>
           </div>
         </div>
@@ -1576,11 +1578,12 @@ export const PreClosureAuditTab: React.FC = () => {
           {/* 1. Acta General */}
           <button
             onClick={() => setIsActaModalOpen(true)}
-            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-zinc-950/70 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             title="Acta General de Arqueo y Cierre"
           >
-            <span>📜 Acta General</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-[10px] font-mono font-bold">
+            <FileText className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
+            <span>Acta General</span>
+            <span className="px-1.5 py-0.2 rounded bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-white/10 text-[10px] font-mono tabular-nums font-bold">
               {auditRows.length}
             </span>
           </button>
@@ -1588,11 +1591,12 @@ export const PreClosureAuditTab: React.FC = () => {
           {/* 2. Acta Gastos Agencias */}
           <button
             onClick={() => setIsAgencyExpensesActaOpen(true)}
-            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-zinc-950/70 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             title="Acta de Gastos Operativos de Taquillas"
           >
-            <span>📉 Acta Gastos Agencias</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-rose-100 dark:bg-rose-950/60 text-rose-700 dark:text-rose-300 border border-rose-200 dark:border-rose-800 text-[10px] font-mono font-bold">
+            <Receipt className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
+            <span>Acta Gastos Agencias</span>
+            <span className="px-1.5 py-0.2 rounded bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-white/10 text-[10px] font-mono tabular-nums font-bold">
               {cycleAgencyExpenses.length}
             </span>
           </button>
@@ -1600,11 +1604,12 @@ export const PreClosureAuditTab: React.FC = () => {
           {/* 3. Acta Gastos Comercializadora */}
           <button
             onClick={() => setIsCommercializadoraExpensesActaOpen(true)}
-            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-zinc-950/70 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             title="Acta de Gastos Administrativos de Casa Matriz"
           >
-            <span>🏢 Acta Gastos Comercializadora</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-purple-100 dark:bg-purple-950/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-[10px] font-mono font-bold">
+            <Building2 className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
+            <span>Acta Gastos Comercializadora</span>
+            <span className="px-1.5 py-0.2 rounded bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-white/10 text-[10px] font-mono tabular-nums font-bold">
               {adminExpenses.length}
             </span>
           </button>
@@ -1612,11 +1617,12 @@ export const PreClosureAuditTab: React.FC = () => {
           {/* 4. Acta Bancaria */}
           <button
             onClick={() => setIsBankIncomeActaOpen(true)}
-            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-zinc-950/70 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             title="Acta de Movimientos y Cuentas Bancarias"
           >
-            <span>🏛️ Acta Bancaria</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-cyan-100 dark:bg-cyan-950/60 text-cyan-700 dark:text-cyan-300 border border-cyan-200 dark:border-cyan-800 text-[10px] font-mono font-bold">
+            <Landmark className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
+            <span>Acta Bancaria</span>
+            <span className="px-1.5 py-0.2 rounded bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-white/10 text-[10px] font-mono tabular-nums font-bold">
               {bankTransactionItems.length}
             </span>
           </button>
@@ -1624,11 +1630,12 @@ export const PreClosureAuditTab: React.FC = () => {
           {/* 5. Acta Efectivo */}
           <button
             onClick={() => setIsCashDeliveryActaOpen(true)}
-            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-zinc-950/70 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             title="Acta de Efectivo y Rendición de Caja"
           >
-            <span>💵 Acta Efectivo</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800 text-[10px] font-mono font-bold">
+            <Banknote className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
+            <span>Acta Efectivo</span>
+            <span className="px-1.5 py-0.2 rounded bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-white/10 text-[10px] font-mono tabular-nums font-bold">
               {cashDeliveryItems.length}
             </span>
           </button>
@@ -1636,11 +1643,12 @@ export const PreClosureAuditTab: React.FC = () => {
           {/* 6. Confirmaciones */}
           <button
             onClick={() => setIsConfirmationActaOpen(true)}
-            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-zinc-950/70 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             title="Acta de Movimientos Confirmados"
           >
-            <span>🛡️ Confirmaciones</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-[10px] font-mono font-bold">
+            <ShieldCheck className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
+            <span>Confirmaciones</span>
+            <span className="px-1.5 py-0.2 rounded bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-white/10 text-[10px] font-mono tabular-nums font-bold">
               {confirmationAuditItems.length}
             </span>
           </button>
@@ -1648,74 +1656,65 @@ export const PreClosureAuditTab: React.FC = () => {
           {/* 7. Cobrador */}
           <button
             onClick={() => setIsCollectorActaOpen(true)}
-            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
+            className="px-3 py-1.5 rounded-xl bg-slate-50 hover:bg-slate-100 dark:bg-zinc-950/70 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200/80 dark:border-white/10 text-xs font-semibold flex items-center gap-1.5 transition-all cursor-pointer"
             title="Acta de Recaudación en Ruta"
           >
-            <span>🛵 Cobrador</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-amber-100 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800 text-[10px] font-mono font-bold">
+            <Bike className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
+            <span>Cobrador</span>
+            <span className="px-1.5 py-0.2 rounded bg-white dark:bg-zinc-800 border border-slate-200/80 dark:border-white/10 text-[10px] font-mono tabular-nums font-bold">
               {collectorDailyPayments.length}
             </span>
           </button>
         </div>
       </div>
 
-      {/* Sub-View Switcher: Agencias vs Operadoras vs Consolidado */}
-      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-3">
+      {/* Sub-View Switcher: Agencias vs Operadoras vs Grupos vs Consolidado */}
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200/80 dark:border-white/10 pb-3">
         <button
           onClick={() => setAuditMode('agencias')}
-          className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            auditMode === 'agencias'
-              ? 'bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-800 dark:text-emerald-400 border border-emerald-500/30 dark:border-emerald-500/40 shadow-sm dark:shadow-lg dark:shadow-emerald-500/10'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60'
-          }`}
+          className={auditMode === 'agencias' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
           <Building2 className="w-4 h-4" />
-          <span>🏢 Arqueo Agencias (Taquillas)</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono">
+          <span>Arqueo Agencias (Taquillas)</span>
+          <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono tabular-nums ${
+            auditMode === 'agencias' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
+          }`}>
             {auditRows.length}
           </span>
         </button>
 
         <button
           onClick={() => setAuditMode('operadoras')}
-          className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            auditMode === 'operadoras'
-              ? 'bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-400 border border-amber-500/30 dark:border-amber-500/40 shadow-sm dark:shadow-lg dark:shadow-amber-500/10'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60'
-          }`}
+          className={auditMode === 'operadoras' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
           <Globe className="w-4 h-4" />
-          <span>🌐 Arqueo Casas Operadoras</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 dark:bg-amber-500/20 text-amber-800 dark:text-amber-300 font-mono">
+          <span>Arqueo Casas Operadoras</span>
+          <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono tabular-nums ${
+            auditMode === 'operadoras' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
+          }`}>
             {operatorRows.length}
           </span>
         </button>
 
         <button
           onClick={() => setAuditMode('grupos')}
-          className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            auditMode === 'grupos'
-              ? 'bg-purple-500/15 dark:bg-purple-500/20 text-purple-800 dark:text-purple-400 border border-purple-500/30 dark:border-purple-500/40 shadow-sm dark:shadow-lg dark:shadow-purple-500/10'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60'
-          }`}
+          className={auditMode === 'grupos' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
           <Handshake className="w-4 h-4" />
-          <span>🤝 Arqueo Grupos</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/15 dark:bg-purple-500/20 text-purple-800 dark:text-purple-300 font-mono font-bold">
+          <span>Arqueo Grupos</span>
+          <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono tabular-nums ${
+            auditMode === 'grupos' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
+          }`}>
             {groupRows.length}
           </span>
         </button>
 
         <button
           onClick={() => setAuditMode('consolidado')}
-          className={`px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer ${
-            auditMode === 'consolidado'
-              ? 'bg-sky-500/15 dark:bg-sky-500/20 text-sky-800 dark:text-sky-400 border border-sky-500/30 dark:border-sky-500/40 shadow-sm dark:shadow-lg dark:shadow-sky-500/10'
-              : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100 dark:text-slate-400 dark:hover:text-white dark:hover:bg-slate-800/60'
-          }`}
+          className={auditMode === 'consolidado' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
           <Scale className="w-4 h-4" />
-          <span>⚖️ Balance Consolidado Global</span>
+          <span>Balance Consolidado Global</span>
         </button>
       </div>
 
@@ -1729,57 +1728,63 @@ export const PreClosureAuditTab: React.FC = () => {
 
           const isSelected = selectedCurrency === mon;
           const currConfig = dynamicCurrencies.find((c) => c.codigo === mon);
-          const flag = getCurrencyFlag(mon);
           const currencyName = currConfig?.nombre ? `${currConfig.nombre} (${mon})` : mon;
 
           return (
             <div
               key={mon}
               onClick={() => setSelectedCurrency(mon as any)}
-              className={`p-5 rounded-3xl border transition-all cursor-pointer flex flex-col justify-between relative overflow-hidden ${
+              className={`p-5 rounded-xl border transition-all cursor-pointer flex flex-col justify-between relative overflow-hidden shadow-xs ${
                 isSelected
-                  ? 'bg-gradient-to-b from-[#0F2633] to-[#0A1A23] border-emerald-500/50 shadow-2xl shadow-emerald-500/15 ring-2 ring-emerald-500/30'
-                  : 'bg-[#0D1B22] border-slate-800 hover:border-slate-700 hover:bg-[#0f1f28]'
+                  ? 'bg-white dark:bg-zinc-900 border-indigo-600 dark:border-indigo-500 ring-2 ring-indigo-600/20'
+                  : 'bg-white dark:bg-zinc-900/70 border-slate-200/80 dark:border-white/10 hover:border-slate-300 dark:hover:border-white/20'
               }`}
             >
               {/* Card Header */}
-              <div className="flex items-center justify-between pb-3 border-b border-slate-800/80 mb-3.5">
+              <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/10 mb-3.5">
                 <div className="flex items-center gap-2.5">
-                  <span className="text-xl">{flag}</span>
+                  <div className="p-2 rounded-lg bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10">
+                    <Coins className="w-4 h-4" />
+                  </div>
                   <div>
-                    <h4 className="text-xs font-black uppercase text-amber-400 font-mono tracking-wider">
+                    <h4 className="text-xs font-bold uppercase text-slate-900 dark:text-zinc-50 font-mono tracking-wider">
                       Caja {currencyName}
                     </h4>
-                    <span className="text-[11px] text-slate-400">
+                    <span className="text-[11px] text-slate-500 dark:text-zinc-400">
                       {tot.count} {tot.count === 1 ? 'agencia' : 'agencias registradas'}
                     </span>
                   </div>
                 </div>
 
                 <span
-                  className={`text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full border transition-all ${
+                  className={`text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full border transition-all ${
                     isSelected
-                      ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/40 shadow-sm shadow-emerald-500/20'
-                      : 'bg-slate-800/80 text-slate-400 border-slate-700'
+                      ? 'bg-indigo-600 text-white border-indigo-600'
+                      : 'bg-slate-100 dark:bg-zinc-800 text-slate-500 dark:text-zinc-400 border-slate-200/80 dark:border-white/10'
                   }`}
                 >
-                  {isSelected ? '● Filtrado' : 'Filtrar'}
+                  {isSelected ? 'Filtrado' : 'Filtrar'}
                 </span>
               </div>
 
-              {/* Big Hero: Saldo Final Consolidado */}
+              {/* Hero Balance: Midnight Indigo */}
               {(() => {
                 const admG = adminExpenses.filter((g) => g.moneda === mon).reduce((a, b) => a + b.monto, 0);
                 const saldoFinalConsolidado = Math.round((tot.saldoFinal - admG) * 100) / 100;
                 return (
-                  <div className="bg-[#071318] border border-slate-800/90 rounded-2xl p-3.5 mb-3.5 text-center shadow-inner">
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block mb-1">
+                  <div className="relative overflow-hidden bg-slate-950 text-white border border-slate-800/80 rounded-xl p-3.5 mb-3.5 text-center">
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-0 opacity-60"
+                      style={{ backgroundImage: 'radial-gradient(circle at top right, rgba(79, 70, 229, 0.25), transparent 60%)' }}
+                    />
+                    <span className="relative z-10 text-[10px] font-semibold text-slate-300 uppercase tracking-wider block mb-1">
                       Saldo Final Consolidado
                     </span>
                     <div
-                      className={`text-2xl sm:text-3xl font-black font-mono tracking-tight ${
+                      className={`relative z-10 text-2xl sm:text-3xl font-bold font-mono tabular-nums tracking-tight ${
                         saldoFinalConsolidado > 0
-                          ? 'text-amber-400'
+                          ? 'text-white'
                           : saldoFinalConsolidado < 0
                           ? 'text-rose-400'
                           : 'text-emerald-400'
@@ -1792,34 +1797,34 @@ export const PreClosureAuditTab: React.FC = () => {
               })()}
 
               {/* Two Clean Sections: Operativo + Canales */}
-              <div className="space-y-3 font-mono text-xs">
+              <div className="space-y-3 font-mono tabular-nums text-xs">
                 {/* Sección 1: Balance Operativo */}
-                <div className="bg-[#08151D] border border-slate-800/70 rounded-2xl p-3 space-y-2">
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider border-b border-slate-800/80 pb-1.5 flex items-center justify-between">
-                    <span>📊 Movimiento Operativo</span>
-                    <span className="text-[9px] text-slate-500 font-sans font-normal">Semana {systemCycle.semana}</span>
+                <div className="bg-slate-50 dark:bg-zinc-950/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-3 space-y-2">
+                  <div className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider border-b border-slate-200/80 dark:border-white/10 pb-1.5 flex items-center justify-between font-sans">
+                    <span>Movimiento Operativo</span>
+                    <span className="text-[9px] text-slate-400 font-normal">Semana {systemCycle.semana}</span>
                   </div>
 
                   <div className="space-y-1.5 text-[11px]">
                     <div className="flex justify-between items-center">
-                      <span className="text-slate-400">Arrastre Inicial:</span>
-                      <span className="font-semibold text-slate-200">
+                      <span className="text-slate-500 dark:text-zinc-400">Arrastre Inicial:</span>
+                      <span className="font-semibold text-slate-900 dark:text-zinc-50">
                         {formatCurrency(tot.saldoAnterior, mon as any)}
                       </span>
                     </div>
                     <div className="flex justify-between items-center">
-                      <span className="text-slate-400">Venta Neta:</span>
-                      <span className={`font-semibold ${tot.ventaNeta >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      <span className="text-slate-500 dark:text-zinc-400">Venta Neta:</span>
+                      <span className={`font-semibold ${tot.ventaNeta < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                         {formatCurrency(tot.ventaNeta, mon as any)}
                       </span>
                     </div>
                     <div
-                      onClick={() => setIsAgencyExpensesActaOpen(true)}
-                      className="flex justify-between items-center cursor-pointer hover:bg-slate-800/40 p-1 -m-1 rounded-lg transition-colors group"
+                      onClick={(e) => { e.stopPropagation(); setIsAgencyExpensesActaOpen(true); }}
+                      className="flex justify-between items-center cursor-pointer hover:bg-slate-100 dark:hover:bg-zinc-800/60 p-1 -m-1 rounded-lg transition-colors group"
                       title="Click para ver Acta Oficial de Gastos de Agencias"
                     >
-                      <span className="text-slate-400 group-hover:text-rose-300 transition-colors">Gastos Agencias:</span>
-                      <span className={`font-semibold ${tot.gastos > 0 ? 'text-rose-400 group-hover:underline' : 'text-slate-500'}`}>
+                      <span className="text-slate-500 dark:text-zinc-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Gastos Agencias:</span>
+                      <span className={`font-semibold ${tot.gastos > 0 ? 'text-slate-900 dark:text-zinc-50 group-hover:underline' : 'text-slate-400 dark:text-zinc-500'}`}>
                         {tot.gastos > 0 ? `-${formatCurrency(tot.gastos, mon as any)}` : formatCurrency(0, mon as any)}
                       </span>
                     </div>
@@ -1827,12 +1832,12 @@ export const PreClosureAuditTab: React.FC = () => {
                       const admG = adminExpenses.filter((g) => g.moneda === mon).reduce((a, b) => a + b.monto, 0);
                       return (
                         <div
-                          onClick={() => setIsCommercializadoraExpensesActaOpen(true)}
-                          className="flex justify-between items-center cursor-pointer hover:bg-slate-800/40 p-1 -m-1 rounded-lg transition-colors group"
+                          onClick={(e) => { e.stopPropagation(); setIsCommercializadoraExpensesActaOpen(true); }}
+                          className="flex justify-between items-center cursor-pointer hover:bg-slate-100 dark:hover:bg-zinc-800/60 p-1 -m-1 rounded-lg transition-colors group"
                           title="Click para ver Acta Oficial de Gastos de Comercializadora"
                         >
-                          <span className="text-slate-400 group-hover:text-purple-300 transition-colors">Gastos Comercializadora:</span>
-                          <span className={`font-semibold ${admG > 0 ? 'text-rose-400 group-hover:underline' : 'text-slate-500'}`}>
+                          <span className="text-slate-500 dark:text-zinc-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors">Gastos Comercializadora:</span>
+                          <span className={`font-semibold ${admG > 0 ? 'text-slate-900 dark:text-zinc-50 group-hover:underline' : 'text-slate-400 dark:text-zinc-500'}`}>
                             {admG > 0 ? `-${formatCurrency(admG, mon as any)}` : formatCurrency(0, mon as any)}
                           </span>
                         </div>
@@ -1842,83 +1847,71 @@ export const PreClosureAuditTab: React.FC = () => {
                 </div>
 
                 {/* Sección 2: Canales de Cobro y Fondos */}
-                <div className="bg-[#08151D] border border-slate-800/70 rounded-2xl p-3 space-y-2">
-                  <div className="text-[10px] font-black text-slate-400 uppercase tracking-wider border-b border-slate-800/80 pb-1.5 flex items-center justify-between">
-                    <span>💼 Canales de Cobro & Fondos</span>
-                    <span className="text-[9px] text-slate-500 font-sans font-normal">Arqueo Real</span>
+                <div className="bg-slate-50 dark:bg-zinc-950/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-3 space-y-2">
+                  <div className="text-[10px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider border-b border-slate-200/80 dark:border-white/10 pb-1.5 flex items-center justify-between font-sans">
+                    <span>Canales de Cobro y Fondos</span>
+                    <span className="text-[9px] text-slate-400 font-normal">Arqueo Real</span>
                   </div>
 
                   <div className="space-y-1.5 text-[11px]">
                     <div className="flex justify-between items-center">
-                      <span className="text-slate-400 flex items-center gap-1.5">
-                        <span>🛵</span> Cobrador En Ruta:
+                      <span className="text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
+                        <Bike className="w-3 h-3 text-slate-400" /> Cobrador En Ruta:
                       </span>
-                      <span
-                        className={`font-semibold ${
-                          tot.cobradorEnRuta > 0
-                            ? 'text-amber-400 bg-amber-500/10 px-1.5 py-0.2 rounded border border-amber-500/20 font-bold'
-                            : 'text-slate-500'
-                        }`}
-                      >
+                      <span className={`font-semibold ${tot.cobradorEnRuta > 0 ? 'text-slate-900 dark:text-zinc-50' : 'text-slate-400 dark:text-zinc-500'}`}>
                         {formatCurrency(tot.cobradorEnRuta, mon as any)}
                       </span>
                     </div>
 
                     <div
-                      onClick={() => setIsCashDeliveryActaOpen(true)}
-                      className="flex justify-between items-center cursor-pointer hover:bg-slate-800/40 p-1 -m-1 rounded-lg transition-colors group"
+                      onClick={(e) => { e.stopPropagation(); setIsCashDeliveryActaOpen(true); }}
+                      className="flex justify-between items-center cursor-pointer hover:bg-slate-100 dark:hover:bg-zinc-800/60 p-1 -m-1 rounded-lg transition-colors group"
                       title="Ver Acta de Entrega de Efectivo"
                     >
-                      <span className="text-slate-400 group-hover:text-white flex items-center gap-1.5 transition-colors">
-                        <span>🏛️</span> Liquidado a Admin:
+                      <span className="text-slate-500 dark:text-zinc-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 flex items-center gap-1.5 transition-colors">
+                        <Landmark className="w-3 h-3 text-slate-400" /> Liquidado a Admin:
                       </span>
-                      <span
-                        className={`font-semibold ${
-                          tot.cobradorLiquidado > 0
-                            ? 'text-emerald-400 bg-emerald-500/10 px-1.5 py-0.2 rounded border border-emerald-500/20 font-bold'
-                            : 'text-slate-500'
-                        }`}
-                      >
+                      <span className={`font-semibold ${tot.cobradorLiquidado > 0 ? 'text-emerald-600 dark:text-emerald-400 group-hover:underline' : 'text-slate-400 dark:text-zinc-500'}`}>
                         {formatCurrency(tot.cobradorLiquidado, mon as any)}
                       </span>
                     </div>
 
                     <div
-                      onClick={() => setIsCashDeliveryActaOpen(true)}
-                      className="flex justify-between items-center cursor-pointer hover:bg-slate-800/40 p-1 -m-1 rounded-lg transition-colors group"
+                      onClick={(e) => { e.stopPropagation(); setIsCashDeliveryActaOpen(true); }}
+                      className="flex justify-between items-center cursor-pointer hover:bg-slate-100 dark:hover:bg-zinc-800/60 p-1 -m-1 rounded-lg transition-colors group"
                       title="Ver Acta de Entrega de Efectivo"
                     >
-                      <span className="text-slate-400 group-hover:text-white flex items-center gap-1.5 transition-colors">
-                        <span>💵</span> Efectivo Administración:
+                      <span className="text-slate-500 dark:text-zinc-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 flex items-center gap-1.5 transition-colors">
+                        <Banknote className="w-3 h-3 text-slate-400" /> Efectivo Administración:
                       </span>
-                      <span className={`font-semibold ${tot.efectivoTaquilla > 0 ? 'text-sky-300' : 'text-slate-500'}`}>
+                      <span className={`font-semibold ${tot.efectivoTaquilla > 0 ? 'text-slate-900 dark:text-zinc-50 group-hover:underline' : 'text-slate-400 dark:text-zinc-500'}`}>
                         {formatCurrency(tot.efectivoTaquilla, mon as any)}
                       </span>
                     </div>
 
                     <div
-                      onClick={() => setIsBankIncomeActaOpen(true)}
-                      className="flex justify-between items-center cursor-pointer hover:bg-slate-800/40 p-1 -m-1 rounded-lg transition-colors group"
+                      onClick={(e) => { e.stopPropagation(); setIsBankIncomeActaOpen(true); }}
+                      className="flex justify-between items-center cursor-pointer hover:bg-slate-100 dark:hover:bg-zinc-800/60 p-1 -m-1 rounded-lg transition-colors group"
                       title="Ver Acta de Cuentas Bancarias (Entradas, Salidas y Total por Banco)"
                     >
-                      <span className="text-slate-400 group-hover:text-cyan-300 flex items-center gap-1.5 transition-colors">
-                        <span>🏛️</span> Bancos / Cobros:
+                      <span className="text-slate-500 dark:text-zinc-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 flex items-center gap-1.5 transition-colors">
+                        <Landmark className="w-3 h-3 text-slate-400" /> Bancos / Cobros:
                       </span>
-                      <span className={`font-semibold ${tot.bancos > 0 ? 'text-cyan-400' : 'text-slate-500'}`}>
+                      <span className={`font-semibold ${tot.bancos > 0 ? 'text-slate-900 dark:text-zinc-50 group-hover:underline' : 'text-slate-400 dark:text-zinc-500'}`}>
                         {formatCurrency(tot.bancos, mon as any)}
                       </span>
                     </div>
 
                     {tot.reposicionPremios > 0 && (
                       <div
-                        onClick={() => setIsBankIncomeActaOpen(true)}
-                        className="flex justify-between items-center pt-1.5 border-t border-slate-800/80 cursor-pointer hover:bg-slate-800/40 p-1 -m-1 rounded-lg transition-colors group"
+                        onClick={(e) => { e.stopPropagation(); setIsBankIncomeActaOpen(true); }}
+                        className="flex justify-between items-center pt-1.5 border-t border-slate-200/80 dark:border-white/10 cursor-pointer hover:bg-slate-100 dark:hover:bg-zinc-800/60 p-1 -m-1 rounded-lg transition-colors group"
                         title="Ver Reposiciones en Acta de Cuentas Bancarias"
                       >
-                        <span className="text-amber-400 font-bold flex items-center gap-1.5">
-                          <span>🏆</span> Reposición Premios:
+                        <span className="text-slate-700 dark:text-zinc-300 font-semibold flex items-center gap-1.5">
+                          <Award className="w-3 h-3 text-slate-400" /> Reposición Premios:
                         </span>
-                        <span className="font-black text-amber-400">
+                        <span className="font-bold text-slate-900 dark:text-zinc-50">
                           +{formatCurrency(tot.reposicionPremios, mon as any)}
                         </span>
                       </div>
@@ -1932,16 +1925,12 @@ export const PreClosureAuditTab: React.FC = () => {
       </div>
 
       {/* Filter and Search Bar */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-[#0D1B22] border border-slate-800 rounded-2xl p-4">
+      <div className={UI_LOCK.card + ' p-4 flex flex-col sm:flex-row items-center justify-between gap-4'}>
         {/* Currency Switcher Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
           <button
             onClick={() => setSelectedCurrency('ALL')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              selectedCurrency === 'ALL'
-                ? 'bg-emerald-500 text-slate-950 font-black'
-                : 'text-slate-400 hover:text-white bg-slate-800/60'
-            }`}
+            className={selectedCurrency === 'ALL' ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
           >
             Todas ({auditRows.length})
           </button>
@@ -1949,11 +1938,7 @@ export const PreClosureAuditTab: React.FC = () => {
             <button
               key={mon}
               onClick={() => setSelectedCurrency(mon as any)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                selectedCurrency === mon
-                  ? 'bg-emerald-500 text-slate-950 font-black'
-                  : 'text-slate-400 hover:text-white bg-slate-800/60'
-              }`}
+              className={selectedCurrency === mon ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
             >
               {mon} ({auditRows.filter((r) => r.moneda === mon).length})
             </button>
@@ -1963,65 +1948,65 @@ export const PreClosureAuditTab: React.FC = () => {
         {/* Search & Status Filter */}
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-64">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
             <input
               type="text"
               placeholder="Buscar agencia..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full bg-[#071217] border border-slate-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+              className={UI_LOCK.input + ' pl-8 py-1.5 text-xs'}
             />
           </div>
 
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value as any)}
-            className="bg-[#071217] border border-slate-700 rounded-xl px-3 py-1.5 text-xs text-white focus:outline-none focus:border-emerald-500"
+            className={UI_LOCK.select + ' py-1.5 text-xs'}
           >
             <option value="all">Todos los Estados</option>
-            <option value="pagado">🟢 Cuadrado / Pagado</option>
-            <option value="pendiente">🟡 Saldo Operadora</option>
-            <option value="favor">🔴 Saldo Agencia</option>
+            <option value="pagado">Cuadrado / Pagado</option>
+            <option value="pendiente">Saldo Operadora</option>
+            <option value="favor">Saldo Agencia</option>
           </select>
         </div>
       </div>
 
       {/* Main Audit Matrix Table */}
-      <div className="bg-[#0D1B22] border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
-        <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between">
+      <div className={UI_LOCK.tableContainer}>
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-slate-50 dark:bg-zinc-950/60">
           <div>
-            <h4 className="text-xs font-bold text-white uppercase tracking-wider flex items-center gap-2">
-              <Layers className="w-4 h-4 text-emerald-400" />
+            <h4 className="text-xs font-bold text-slate-900 dark:text-zinc-50 uppercase tracking-wider flex items-center gap-2">
+              <Layers className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               Matriz de Arqueo Detallada por Caja y Agencia ({filteredRows.length})
             </h4>
-            <p className="text-[11px] text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
               Fórmula: Saldo Anterior + Venta Neta - Gastos Agencias - Cobros (Efectivo/Cobradores/Bancos) + Reposición de Premios = Saldo Final
             </p>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#071217] text-slate-400 border-b border-slate-800 font-bold uppercase tracking-wider text-[11px]">
+          <table className={UI_LOCK.table}>
+            <thead className={UI_LOCK.tableThead}>
               <tr className="whitespace-nowrap">
                 <th className="py-3 px-3.5">Agencia</th>
                 <th className="py-3 px-2 text-center">Moneda</th>
                 <th className="py-3 px-3 text-right">Arrastre Inicial</th>
                 <th className="py-3 px-3 text-right">Venta Neta</th>
                 <th className="py-3 px-3 text-right">Gastos Agencias</th>
-                <th className="py-3 px-3 text-right text-amber-400">🛵 En Ruta</th>
-                <th className="py-3 px-3 text-right text-emerald-400">🏛️ Liquidado Admin</th>
-                <th className="py-3 px-3 text-right text-sky-300">💵 Efec Admin</th>
-                <th className="py-3 px-3 text-right text-cyan-400">🏛️ Bancos</th>
-                <th className="py-3 px-3 text-right text-amber-400">🏆 Reposición (+)</th>
-                <th className="py-3 px-3 text-right font-black">Saldo Final</th>
+                <th className="py-3 px-3 text-right">En Ruta</th>
+                <th className="py-3 px-3 text-right">Liquidado Admin</th>
+                <th className="py-3 px-3 text-right">Efec Admin</th>
+                <th className="py-3 px-3 text-right">Bancos</th>
+                <th className="py-3 px-3 text-right">Reposición (+)</th>
+                <th className="py-3 px-3 text-right">Saldo Final</th>
                 <th className="py-3 px-3 text-center">Estado</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70 font-mono text-xs">
+            <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 font-mono tabular-nums text-xs">
               {filteredRows.length === 0 ? (
                 <tr>
-                  <td colSpan={12} className="py-8 text-center text-slate-500 font-sans">
+                  <td colSpan={12} className="py-8 text-center text-slate-500 dark:text-zinc-400 font-sans">
                     No se encontraron registros de arqueo para los filtros aplicados.
                   </td>
                 </tr>
@@ -2040,43 +2025,43 @@ export const PreClosureAuditTab: React.FC = () => {
                       <tr
                         onClick={() => handleToggleRow(rowKey)}
                         className={`transition-colors whitespace-nowrap cursor-pointer select-none ${
-                          isExpanded ? 'bg-slate-800/60 border-l-4 border-l-emerald-400' : 'hover:bg-slate-800/30'
+                          isExpanded ? 'bg-indigo-50/60 dark:bg-indigo-500/10 border-l-4 border-l-indigo-600 dark:border-l-indigo-400' : 'hover:bg-slate-50/80 dark:hover:bg-zinc-800/40'
                         }`}
                       >
-                        <td className="py-3 px-3.5 font-sans font-bold text-white flex items-center gap-2">
+                        <td className="py-3 px-3.5 font-sans font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
                           <button
                             type="button"
                             onClick={(e) => {
                               e.stopPropagation();
                               handleToggleRow(rowKey);
                             }}
-                            className="p-1 rounded-md hover:bg-slate-700/60 text-slate-400 hover:text-white transition-colors cursor-pointer"
+                            className="p-1 rounded-md hover:bg-slate-200/70 dark:hover:bg-zinc-800 text-slate-400 hover:text-slate-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
                             title="Expandir movimientos de cobradores y confirmaciones"
                           >
                             {isExpanded ? (
-                              <ChevronDown className="w-3.5 h-3.5 text-emerald-400" />
+                              <ChevronDown className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                             ) : (
                               <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
                             )}
                           </button>
                           <Building2 className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                          <span className="hover:text-emerald-300 transition-colors">{row.entidad}</span>
+                          <span className="hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors">{row.entidad}</span>
                           {(row.cobrador_ruta > 0 || row.bancos > 0 || row.reposicion_premios > 0) && (
-                            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 shrink-0" title="Contiene movimientos auditados" />
+                            <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 shrink-0" title="Contiene movimientos auditados" />
                           )}
                         </td>
 
                         <td className="py-3 px-2 text-center">
-                          <span className="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 font-bold text-[10px]">
+                          <span className="px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-semibold text-[10px] border border-slate-200/80 dark:border-white/10">
                             {row.moneda}
                           </span>
                         </td>
 
-                        <td className="py-3 px-3 text-right text-slate-400">
+                        <td className="py-3 px-3 text-right text-slate-600 dark:text-zinc-400">
                           {formatCurrency(row.saldo_anterior, row.moneda)}
                         </td>
 
-                        <td className={`py-3 px-3 text-right font-semibold ${row.venta_neta >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        <td className={`py-3 px-3 text-right font-semibold ${row.venta_neta < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                           {formatCurrency(row.venta_neta, row.moneda)}
                         </td>
 
@@ -2085,13 +2070,13 @@ export const PreClosureAuditTab: React.FC = () => {
                             e.stopPropagation();
                             handleToggleRow(rowKey, 'gastos');
                           }}
-                          className="py-3 px-3 text-right text-rose-400 hover:underline hover:text-rose-300 transition-all cursor-pointer"
+                          className="py-3 px-3 text-right text-slate-700 dark:text-zinc-300 hover:underline transition-all cursor-pointer"
                           title="Click para ver gastos operativos"
                         >
                           {row.gastos > 0 ? formatCurrency(row.gastos, row.moneda) : '-'}
                         </td>
 
-                        {/* 🛵 Cobrador En Ruta */}
+                        {/* Cobrador En Ruta */}
                         <td
                           onClick={(e) => {
                             e.stopPropagation();
@@ -2101,15 +2086,15 @@ export const PreClosureAuditTab: React.FC = () => {
                           title="Click para ver cobranzas en ruta"
                         >
                           {row.cobrador_en_ruta && row.cobrador_en_ruta > 0 ? (
-                            <span className="font-semibold text-amber-400 bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 px-2 py-0.5 rounded-lg inline-block transition-all hover:scale-105">
+                            <span className="font-semibold text-slate-900 dark:text-zinc-50 bg-slate-100 dark:bg-zinc-800 hover:bg-slate-200 dark:hover:bg-zinc-700 border border-slate-200/80 dark:border-white/10 px-2 py-0.5 rounded-md inline-block transition-all">
                               {formatCurrency(row.cobrador_en_ruta, row.moneda)}
                             </span>
                           ) : (
-                            <span className="text-slate-600">-</span>
+                            <span className="text-slate-400 dark:text-zinc-600">-</span>
                           )}
                         </td>
 
-                        {/* 🏛️ Liquidado Admin */}
+                        {/* Liquidado Admin */}
                         <td
                           onClick={(e) => {
                             e.stopPropagation();
@@ -2119,68 +2104,68 @@ export const PreClosureAuditTab: React.FC = () => {
                           title="Click para ver cobranzas liquidadas"
                         >
                           {row.cobrador_liquidado && row.cobrador_liquidado > 0 ? (
-                            <span className="font-semibold text-emerald-400 bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/30 px-2 py-0.5 rounded-lg inline-block transition-all hover:scale-105">
+                            <span className="font-semibold text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/15 hover:bg-emerald-100 border border-emerald-200/80 dark:border-emerald-500/30 px-2 py-0.5 rounded-md inline-block transition-all">
                               {formatCurrency(row.cobrador_liquidado, row.moneda)}
                             </span>
                           ) : (
-                            <span className="text-slate-600">-</span>
+                            <span className="text-slate-400 dark:text-zinc-600">-</span>
                           )}
                         </td>
 
-                        {/* 💵 Efectivo Taquilla */}
+                        {/* Efectivo Taquilla */}
                         <td
                           onClick={(e) => {
                             e.stopPropagation();
                             handleToggleRow(rowKey, 'efectivo');
                           }}
-                          className="py-3 px-3 text-right text-sky-300 hover:underline hover:text-sky-200 transition-all cursor-pointer"
+                          className="py-3 px-3 text-right text-slate-700 dark:text-zinc-300 hover:underline transition-all cursor-pointer"
                           title="Click para ver entregas de efectivo a administración"
                         >
                           {row.efectivo_taquilla > 0 ? formatCurrency(row.efectivo_taquilla, row.moneda) : '-'}
                         </td>
 
-                        {/* 🏛️ Bancos */}
+                        {/* Bancos */}
                         <td
                           onClick={(e) => {
                             e.stopPropagation();
                             handleToggleRow(rowKey, 'confirmaciones');
                           }}
-                          className="py-3 px-3 text-right text-cyan-400 hover:underline hover:text-cyan-300 transition-all cursor-pointer"
+                          className="py-3 px-3 text-right text-slate-700 dark:text-zinc-300 hover:underline transition-all cursor-pointer"
                           title="Click para ver transferencias bancarias verificadas"
                         >
                           {row.bancos > 0 ? formatCurrency(row.bancos, row.moneda) : '-'}
                         </td>
 
-                        {/* 🏆 Reposición Premios */}
+                        {/* Reposición Premios */}
                         <td
                           onClick={(e) => {
                             e.stopPropagation();
                             handleToggleRow(rowKey, 'confirmaciones');
                           }}
-                          className="py-3 px-3 text-right text-amber-400 font-bold hover:underline hover:text-amber-300 transition-all cursor-pointer"
+                          className="py-3 px-3 text-right text-slate-900 dark:text-zinc-50 font-semibold hover:underline transition-all cursor-pointer"
                           title="Click para ver reposición de premios"
                         >
                           {row.reposicion_premios > 0 ? `+${formatCurrency(row.reposicion_premios, row.moneda)}` : '-'}
                         </td>
 
                         {/* Saldo Final */}
-                        <td className={`py-3 px-3 text-right font-black text-sm ${row.saldo_final > 0 ? 'text-amber-400' : row.saldo_final < 0 ? 'text-rose-400' : 'text-emerald-400'}`}>
+                        <td className={`py-3 px-3 text-right font-bold text-sm ${row.saldo_final > 0 ? 'text-slate-900 dark:text-zinc-50' : row.saldo_final < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'}`}>
                           {formatCurrency(row.saldo_final, row.moneda)}
                         </td>
 
                         {/* Estado */}
                         <td className="py-3 px-3 text-center font-sans">
                           {row.status === 'pagado' ? (
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/30 inline-flex items-center gap-1">
                               <CheckCircle2 className="w-3 h-3" />
                               Pagado
                             </span>
                           ) : row.status === 'pendiente' ? (
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/30">
                               Operadora
                             </span>
                           ) : (
-                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-bold uppercase bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                            <span className="px-2.5 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-200/80 dark:border-rose-500/30">
                               Agencia
                             </span>
                           )}
@@ -2189,22 +2174,22 @@ export const PreClosureAuditTab: React.FC = () => {
 
                       {/* INLINE EXPANDED DRAWER FOR COBRADORES & CONFIRMACIONES */}
                       {isExpanded && (
-                        <tr className="bg-[#08151D] border-y-2 border-emerald-500/40 animate-fade-in">
+                        <tr className="bg-slate-50/70 dark:bg-zinc-950/70 border-y border-indigo-200/80 dark:border-indigo-500/30 animate-fade-in">
                           <td colSpan={12} className="p-4 sm:p-6 space-y-4">
                             {/* Drawer Header & Equation Bar */}
-                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-800">
+                            <div className="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-3 border-b border-slate-200/80 dark:border-white/10">
                               <div className="flex items-center gap-2.5">
-                                <span className="p-2 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                                <span className={UI_LOCK.headerIconWrap}>
                                   <Building2 className="w-4 h-4" />
                                 </span>
                                 <div>
-                                  <h5 className="text-sm font-black text-white flex items-center gap-2">
+                                  <h5 className="text-sm font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
                                     <span>{row.entidad}</span>
-                                    <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-mono">
+                                    <span className="px-2 py-0.5 rounded bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10 text-[10px] font-mono">
                                       {row.moneda}
                                     </span>
                                   </h5>
-                                  <span className="text-[11px] text-slate-400">
+                                  <span className="text-[11px] text-slate-500 dark:text-zinc-400">
                                     Auditoría detallada de recaudaciones por cobrador y confirmaciones de tesorería del ciclo activo
                                   </span>
                                 </div>
@@ -2217,9 +2202,9 @@ export const PreClosureAuditTab: React.FC = () => {
                                     e.stopPropagation();
                                     setIsCollectorActaOpen(true);
                                   }}
-                                  className="px-3 py-1.5 rounded-xl bg-purple-500/15 hover:bg-purple-500/25 text-purple-300 border border-purple-500/30 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-all"
+                                  className={UI_LOCK.buttonSecondary + ' px-3 py-1.5 text-[11px]'}
                                 >
-                                  <Bike className="w-3.5 h-3.5" />
+                                  <Bike className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                                   <span>Acta Cobrador</span>
                                 </button>
                                 <button
@@ -2228,9 +2213,9 @@ export const PreClosureAuditTab: React.FC = () => {
                                     e.stopPropagation();
                                     setIsConfirmationActaOpen(true);
                                   }}
-                                  className="px-3 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 border border-sky-500/30 text-[11px] font-bold flex items-center gap-1.5 cursor-pointer transition-all"
+                                  className={UI_LOCK.buttonSecondary + ' px-3 py-1.5 text-[11px]'}
                                 >
-                                  <ShieldCheck className="w-3.5 h-3.5" />
+                                  <ShieldCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                                   <span>Acta Confirmaciones</span>
                                 </button>
                                 <button
@@ -2239,7 +2224,7 @@ export const PreClosureAuditTab: React.FC = () => {
                                     e.stopPropagation();
                                     handleToggleRow(rowKey);
                                   }}
-                                  className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-bold flex items-center gap-1 cursor-pointer transition-all"
+                                  className={UI_LOCK.buttonSecondary + ' px-3 py-1.5 text-[11px]'}
                                 >
                                   <span>Cerrar Detalle</span>
                                   <ChevronUp className="w-3 h-3" />
@@ -2248,33 +2233,33 @@ export const PreClosureAuditTab: React.FC = () => {
                             </div>
 
                             {/* Mathematical Equation Verification Card */}
-                            <div className="p-3.5 rounded-2xl bg-[#061015] border border-slate-800 font-mono text-[11px] flex flex-wrap items-center justify-between gap-3 shadow-inner">
+                            <div className="p-3.5 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 font-mono tabular-nums text-[11px] flex flex-wrap items-center justify-between gap-3 shadow-xs">
                               <div className="flex flex-wrap items-center gap-2">
-                                <span className="text-slate-400">Arrastre:</span>
-                                <span className="text-slate-200 font-bold">{formatCurrency(row.saldo_anterior, row.moneda)}</span>
-                                <span className="text-slate-500">+</span>
-                                <span className="text-slate-400">Venta Neta:</span>
-                                <span className="text-emerald-400 font-bold">{formatCurrency(row.venta_neta, row.moneda)}</span>
-                                <span className="text-slate-500">-</span>
-                                <span className="text-slate-400">Gastos Agencias:</span>
-                                <span className="text-rose-400 font-bold">{formatCurrency(row.gastos, row.moneda)}</span>
-                                <span className="text-slate-500">-</span>
-                                <span className="text-slate-400">Cobros Totales:</span>
-                                <span className="text-cyan-400 font-bold">{formatCurrency(totalCobros, row.moneda)}</span>
-                                <span className="text-slate-500">+</span>
-                                <span className="text-slate-400">Reposición:</span>
-                                <span className="text-amber-400 font-bold">+{formatCurrency(row.reposicion_premios, row.moneda)}</span>
-                                <span className="text-slate-500">=</span>
+                                <span className="text-slate-500 dark:text-zinc-400">Arrastre:</span>
+                                <span className="text-slate-900 dark:text-zinc-50 font-bold">{formatCurrency(row.saldo_anterior, row.moneda)}</span>
+                                <span className="text-slate-400">+</span>
+                                <span className="text-slate-500 dark:text-zinc-400">Venta Neta:</span>
+                                <span className="text-slate-900 dark:text-zinc-50 font-bold">{formatCurrency(row.venta_neta, row.moneda)}</span>
+                                <span className="text-slate-400">-</span>
+                                <span className="text-slate-500 dark:text-zinc-400">Gastos Agencias:</span>
+                                <span className="text-slate-900 dark:text-zinc-50 font-bold">{formatCurrency(row.gastos, row.moneda)}</span>
+                                <span className="text-slate-400">-</span>
+                                <span className="text-slate-500 dark:text-zinc-400">Cobros Totales:</span>
+                                <span className="text-slate-900 dark:text-zinc-50 font-bold">{formatCurrency(totalCobros, row.moneda)}</span>
+                                <span className="text-slate-400">+</span>
+                                <span className="text-slate-500 dark:text-zinc-400">Reposición:</span>
+                                <span className="text-slate-900 dark:text-zinc-50 font-bold">+{formatCurrency(row.reposicion_premios, row.moneda)}</span>
+                                <span className="text-slate-400">=</span>
                               </div>
                               <div className="flex items-center gap-2">
-                                <span className="text-slate-400 uppercase text-[10px]">Saldo Final:</span>
+                                <span className="text-slate-500 dark:text-zinc-400 uppercase text-[10px]">Saldo Final:</span>
                                 <span
-                                  className={`text-sm font-black px-2 py-0.5 rounded-lg ${
+                                  className={`text-sm font-bold px-2.5 py-0.5 rounded-lg border ${
                                     row.saldo_final > 0
-                                      ? 'text-amber-400 bg-amber-500/10 border border-amber-500/20'
+                                      ? 'text-slate-900 dark:text-zinc-50 bg-slate-100 dark:bg-zinc-800 border-slate-200/80 dark:border-white/10'
                                       : row.saldo_final < 0
-                                      ? 'text-rose-400 bg-rose-500/10 border border-rose-500/20'
-                                      : 'text-emerald-400 bg-emerald-500/10 border border-emerald-500/20'
+                                      ? 'text-rose-600 dark:text-rose-400 bg-rose-50 dark:bg-rose-500/10 border-rose-200/80 dark:border-rose-500/20'
+                                      : 'text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-500/10 border-emerald-200/80 dark:border-emerald-500/20'
                                   }`}
                                 >
                                   {formatCurrency(row.saldo_final, row.moneda)}
@@ -2283,106 +2268,87 @@ export const PreClosureAuditTab: React.FC = () => {
                             </div>
 
                             {/* Drawer Sub-tabs */}
-                            <div className="flex flex-wrap items-center gap-2 border-b border-slate-800/80 pb-2.5">
+                            <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200/80 dark:border-white/10 pb-2.5">
                               <button
                                 type="button"
                                 onClick={() => setDrawerTab('all')}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                                  drawerTab === 'all'
-                                    ? 'bg-slate-700 text-white'
-                                    : 'text-slate-400 hover:text-white bg-slate-900/60'
-                                }`}
+                                className={drawerTab === 'all' ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
                               >
-                                📋 Todos los Movimientos ({agencyCollectors.length + agencyConfirmations.length + agencyExpensesList.length + agencyCashList.length})
+                                Todos los Movimientos ({agencyCollectors.length + agencyConfirmations.length + agencyExpensesList.length + agencyCashList.length})
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => setDrawerTab('cobradores')}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                                  drawerTab === 'cobradores'
-                                    ? 'bg-purple-500 text-white shadow-lg shadow-purple-500/20'
-                                    : 'text-purple-300 hover:text-white bg-purple-500/10 border border-purple-500/20'
-                                }`}
+                                className={drawerTab === 'cobradores' ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
                               >
                                 <Bike className="w-3.5 h-3.5" />
-                                <span>🛵 Cobradores de Ruta ({agencyCollectors.length})</span>
+                                <span>Cobradores de Ruta ({agencyCollectors.length})</span>
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => setDrawerTab('confirmaciones')}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                                  drawerTab === 'confirmaciones'
-                                    ? 'bg-sky-500 text-slate-950 font-black shadow-lg shadow-sky-500/20'
-                                    : 'text-sky-300 hover:text-white bg-sky-500/10 border border-sky-500/20'
-                                }`}
+                                className={drawerTab === 'confirmaciones' ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
                               >
                                 <ShieldCheck className="w-3.5 h-3.5" />
-                                <span>🛡️ Confirmaciones & Bancos ({agencyConfirmations.length})</span>
+                                <span>Confirmaciones & Bancos ({agencyConfirmations.length})</span>
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => setDrawerTab('gastos')}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                                  drawerTab === 'gastos'
-                                    ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/20'
-                                    : 'text-rose-300 hover:text-white bg-rose-500/10 border border-rose-500/20'
-                                }`}
+                                className={drawerTab === 'gastos' ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
                               >
                                 <Receipt className="w-3.5 h-3.5" />
-                                <span>📉 Gastos Agencias ({agencyExpensesList.length})</span>
+                                <span>Gastos Agencias ({agencyExpensesList.length})</span>
                               </button>
 
                               <button
                                 type="button"
                                 onClick={() => setDrawerTab('efectivo')}
-                                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer ${
-                                  drawerTab === 'efectivo'
-                                    ? 'bg-emerald-500 text-slate-950 font-black shadow-lg shadow-emerald-500/20'
-                                    : 'text-emerald-300 hover:text-white bg-emerald-500/10 border border-emerald-500/20'
-                                }`}
+                                className={drawerTab === 'efectivo' ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
                               >
                                 <DollarSign className="w-3.5 h-3.5" />
-                                <span>💵 Efectivo en Taquilla ({agencyCashList.length})</span>
+                                <span>Efectivo en Taquilla ({agencyCashList.length})</span>
                               </button>
                             </div>
 
                             {/* Section 1: Cobradores de Ruta Table */}
                             {(drawerTab === 'all' || drawerTab === 'cobradores') && (
                               <div className="space-y-2">
-                                <div className="p-3 rounded-xl bg-purple-500/10 border border-purple-500/20 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                                <div className="p-3 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                                   <div className="space-y-0.5">
-                                    <h6 className="text-xs font-black uppercase text-purple-400 flex items-center gap-1.5">
-                                      <Bike className="w-4 h-4" />
+                                    <h6 className="text-xs font-bold uppercase text-slate-900 dark:text-zinc-50 flex items-center gap-1.5">
+                                      <Bike className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                                       <span>Recaudaciones del Cobrador de Ruta ({agencyCollectors.length})</span>
                                     </h6>
-                                    <p className="text-[11px] text-purple-300/80 font-sans">
-                                      ℹ️ Entrega de efectivo a Caja Central (traslado físico de fondos). No se vincula al saldo de la agencia ya que fue procesado en el momento que se le entregó al cobrador.
+                                    <p className="text-[11px] text-slate-500 dark:text-zinc-400 font-sans flex items-center gap-1.5">
+                                      <Info className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                                      <span>Entrega de efectivo a Caja Central (traslado físico de fondos). No se vincula al saldo de la agencia ya que fue procesado en el momento que se le entregó al cobrador.</span>
                                     </p>
                                   </div>
-                                  <div className="flex items-center gap-3 text-xs font-mono shrink-0">
+                                  <div className="flex items-center gap-3 text-xs font-mono tabular-nums shrink-0">
                                     <div>
-                                      <span className="text-slate-400">En Ruta:</span>{' '}
-                                      <span className="text-amber-400 font-bold">{formatCurrency(row.cobrador_en_ruta || 0, row.moneda)}</span>
+                                      <span className="text-slate-500 dark:text-zinc-400">En Ruta:</span>{' '}
+                                      <span className="text-slate-900 dark:text-zinc-50 font-bold">{formatCurrency(row.cobrador_en_ruta || 0, row.moneda)}</span>
                                     </div>
-                                    <span className="text-slate-600">|</span>
+                                    <span className="text-slate-300 dark:text-zinc-700">|</span>
                                     <div>
-                                      <span className="text-slate-400">Liquidado Admin:</span>{' '}
-                                      <span className="text-emerald-400 font-bold">{formatCurrency(row.cobrador_liquidado || 0, row.moneda)}</span>
+                                      <span className="text-slate-500 dark:text-zinc-400">Liquidado Admin:</span>{' '}
+                                      <span className="text-emerald-600 dark:text-emerald-400 font-bold">{formatCurrency(row.cobrador_liquidado || 0, row.moneda)}</span>
                                     </div>
                                   </div>
                                 </div>
 
                                 {agencyCollectors.length === 0 ? (
-                                  <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800 text-center text-slate-500 text-xs font-sans">
+                                  <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 text-center text-slate-500 dark:text-zinc-400 text-xs font-sans">
                                     No se registraron recaudaciones QR de cobrador para esta agencia en el ciclo activo.
                                   </div>
                                 ) : (
-                                  <div className="overflow-x-auto rounded-xl border border-slate-800">
-                                    <table className="w-full text-left text-xs border-collapse">
-                                      <thead className="bg-[#050D11] text-slate-400 font-bold uppercase text-[10px]">
+                                  <div className={UI_LOCK.tableContainer}>
+                                    <table className={UI_LOCK.table}>
+                                      <thead className={UI_LOCK.tableThead}>
                                         <tr>
                                           <th className="py-2 px-3">Fecha / Escaneo</th>
                                           <th className="py-2 px-3">Fecha Entrega Admin</th>
@@ -2393,53 +2359,64 @@ export const PreClosureAuditTab: React.FC = () => {
                                           <th className="py-2 px-3 text-center">Validación</th>
                                         </tr>
                                       </thead>
-                                      <tbody className="divide-y divide-slate-800/60 font-mono text-[11px] bg-slate-950/40">
+                                      <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 font-mono tabular-nums text-[11px]">
                                         {agencyCollectors.map((p) => {
                                           const fStr = String(p.fecha_escaneo_cobrador || p.fecha || p.created_at || '').slice(0, 16).replace('T', ' ');
                                           const isLiq = Boolean(p.liquidado_admin);
                                           return (
-                                            <tr key={p.id} className="hover:bg-slate-800/40 transition-colors">
-                                              <td className="py-2 px-3 text-slate-300 font-sans">
+                                            <tr key={p.id} className={UI_LOCK.tableTr}>
+                                              <td className="py-2 px-3 text-slate-700 dark:text-zinc-300 font-sans">
                                                 <div>{fStr || '-'}</div>
                                                 {p.fecha && p.fecha_escaneo_cobrador && (
-                                                  <div className="text-[10px] text-slate-500 font-mono">Taq: {p.fecha}</div>
+                                                  <div className="text-[10px] text-slate-400 font-mono">Taq: {p.fecha}</div>
                                                 )}
                                               </td>
                                               <td className="py-2 px-3 font-sans">
                                                 {p.fecha_liquidacion_admin ? (
-                                                  <div className="text-emerald-400 font-bold text-[11px]">
-                                                    🏛️ {formatDate(p.fecha_liquidacion_admin)}
+                                                  <div className="text-emerald-600 dark:text-emerald-400 font-semibold text-[11px] inline-flex items-center gap-1">
+                                                    <Landmark className="w-3 h-3" />
+                                                    {formatDate(p.fecha_liquidacion_admin)}
                                                   </div>
                                                 ) : (
-                                                  <span className="text-amber-400/80 text-[10px]">🛵 En Ruta</span>
+                                                  <span className="text-slate-500 dark:text-zinc-400 text-[10px] inline-flex items-center gap-1">
+                                                    <Bike className="w-3 h-3" /> En Ruta
+                                                  </span>
                                                 )}
                                               </td>
-                                              <td className="py-2 px-3 font-sans font-semibold text-white">
+                                              <td className="py-2 px-3 font-sans font-semibold text-slate-900 dark:text-zinc-50">
                                                 {p.cobrador_nombre || (p.cobrador_id ? `Cobrador #${p.cobrador_id}` : 'Cobrador de Ruta')}
                                               </td>
-                                              <td className="py-2 px-3 text-slate-400">
-                                                <span className="bg-slate-900 px-1.5 py-0.5 rounded border border-slate-800 font-mono text-[10px]">
+                                              <td className="py-2 px-3 text-slate-500 dark:text-zinc-400">
+                                                <span className="bg-slate-100 dark:bg-zinc-800 px-1.5 py-0.5 rounded border border-slate-200/80 dark:border-white/10 font-mono text-[10px]">
                                                   {p.qr_token || p.referencia || `REC-${p.id}`}
                                                 </span>
                                               </td>
-                                              <td className="py-2 px-3 text-right font-black text-emerald-400">
+                                              <td className="py-2 px-3 text-right font-bold text-slate-900 dark:text-zinc-50">
                                                 {formatCurrency(Number(p.monto) || 0, row.moneda)}
                                               </td>
                                               <td className="py-2 px-3 text-center font-sans">
                                                 {isLiq ? (
-                                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 inline-flex items-center gap-1">
+                                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/30 inline-flex items-center gap-1">
                                                     <CheckCircle2 className="w-3 h-3" />
-                                                    🏛️ Liquidado Admin
+                                                    Liquidado Admin
                                                   </span>
                                                 ) : (
-                                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase bg-amber-500/15 text-amber-400 border border-amber-500/30 inline-flex items-center gap-1">
+                                                  <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10 inline-flex items-center gap-1">
                                                     <Clock className="w-3 h-3" />
-                                                    🛵 En Ruta
+                                                    En Ruta
                                                   </span>
                                                 )}
                                               </td>
-                                              <td className="py-2 px-3 text-center font-sans text-[10px] text-slate-400">
-                                                {p.confirmado_supervisor ? '✅ Supervisor' : p.fecha_escaneo_cobrador ? '📲 QR Escaneado' : 'Pendiente'}
+                                              <td className="py-2 px-3 text-center font-sans text-[10px] text-slate-500 dark:text-zinc-400">
+                                                {p.confirmado_supervisor ? (
+                                                  <span className="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-semibold">
+                                                    <CheckCircle2 className="w-3 h-3" /> Supervisor
+                                                  </span>
+                                                ) : p.fecha_escaneo_cobrador ? (
+                                                  <span className="inline-flex items-center gap-1 text-indigo-600 dark:text-indigo-400 font-semibold">
+                                                    <Smartphone className="w-3 h-3" /> QR Escaneado
+                                                  </span>
+                                                ) : 'Pendiente'}
                                               </td>
                                             </tr>
                                           );
@@ -2454,40 +2431,40 @@ export const PreClosureAuditTab: React.FC = () => {
                             {/* Section 2: Confirmaciones y Bancos Table */}
                             {(drawerTab === 'all' || drawerTab === 'confirmaciones') && (
                               <div className="space-y-2 pt-2">
-                                <div className="flex items-center justify-between">
-                                  <h6 className="text-xs font-black uppercase text-sky-400 flex items-center gap-1.5">
-                                    <ShieldCheck className="w-4 h-4" />
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <h6 className="text-xs font-bold uppercase text-slate-900 dark:text-zinc-50 flex items-center gap-1.5">
+                                    <ShieldCheck className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                                     <span>Movimientos Verificados por Confirmaciones ({agencyConfirmations.length})</span>
                                   </h6>
-                                  <div className="flex items-center gap-2 text-[11px] font-mono">
+                                  <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums">
                                     <button
                                       type="button"
                                       onClick={() => setIsBankIncomeActaOpen(true)}
-                                      className="px-2 py-0.5 rounded-lg bg-sky-500/15 hover:bg-sky-500/25 text-sky-300 font-bold text-[10px] flex items-center gap-1 border border-sky-500/30 transition-colors cursor-pointer"
+                                      className={UI_LOCK.buttonSecondary + ' px-2 py-0.5 text-[10px]'}
                                       title="Abrir Acta Oficial de Cuentas Bancarias"
                                     >
-                                      <Landmark className="w-3 h-3" />
+                                      <Landmark className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
                                       <span>Acta Bancaria</span>
                                     </button>
-                                    <span className="text-slate-400">Bancos:</span>
-                                    <span className="text-cyan-400 font-bold">{formatCurrency(row.bancos, row.moneda)}</span>
+                                    <span className="text-slate-500 dark:text-zinc-400">Bancos:</span>
+                                    <span className="text-slate-900 dark:text-zinc-50 font-bold">{formatCurrency(row.bancos, row.moneda)}</span>
                                     {row.reposicion_premios > 0 && (
                                       <>
-                                        <span className="text-slate-500">|</span>
-                                        <span className="text-amber-400 font-bold">+{formatCurrency(row.reposicion_premios, row.moneda)} (Reposición)</span>
+                                        <span className="text-slate-300 dark:text-zinc-700">|</span>
+                                        <span className="text-slate-900 dark:text-zinc-50 font-bold">+{formatCurrency(row.reposicion_premios, row.moneda)} (Reposición)</span>
                                       </>
                                     )}
                                   </div>
                                 </div>
 
                                 {agencyConfirmations.length === 0 ? (
-                                  <div className="p-4 rounded-xl bg-slate-900/40 border border-slate-800 text-center text-slate-500 text-xs font-sans">
+                                  <div className="p-4 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 text-center text-slate-500 dark:text-zinc-400 text-xs font-sans">
                                     No se registraron confirmaciones bancarias o reposiciones para esta agencia en el ciclo activo.
                                   </div>
                                 ) : (
-                                  <div className="overflow-x-auto rounded-xl border border-slate-800">
-                                    <table className="w-full text-left text-xs border-collapse">
-                                      <thead className="bg-[#050D11] text-slate-400 font-bold uppercase text-[10px]">
+                                  <div className={UI_LOCK.tableContainer}>
+                                    <table className={UI_LOCK.table}>
+                                      <thead className={UI_LOCK.tableThead}>
                                         <tr>
                                           <th className="py-2 px-3">Fecha</th>
                                           <th className="py-2 px-3 text-center">Categoría</th>
@@ -2498,44 +2475,36 @@ export const PreClosureAuditTab: React.FC = () => {
                                           <th className="py-2 px-3 text-center">Estatus</th>
                                         </tr>
                                       </thead>
-                                      <tbody className="divide-y divide-slate-800/60 font-mono text-[11px] bg-slate-950/40">
+                                      <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 font-mono tabular-nums text-[11px]">
                                         {agencyConfirmations.map((item) => (
-                                          <tr key={item.id} className="hover:bg-slate-800/40 transition-colors">
-                                            <td className="py-2 px-3 text-slate-300 font-sans">{item.fecha}</td>
+                                          <tr key={item.id} className={UI_LOCK.tableTr}>
+                                            <td className="py-2 px-3 text-slate-700 dark:text-zinc-300 font-sans">{item.fecha}</td>
                                             <td className="py-2 px-3 text-center font-sans">
                                               <span
-                                                className={`px-2 py-0.5 rounded-full text-[9px] font-extrabold uppercase border ${
+                                                className={`px-2 py-0.5 rounded-full text-[9px] font-semibold uppercase border ${
                                                   item.categoria === 'BANCO'
-                                                    ? 'bg-sky-500/15 text-sky-400 border-sky-500/30'
+                                                    ? 'bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border-indigo-200/80 dark:border-indigo-500/30'
                                                     : item.categoria === 'REPOSICION'
-                                                    ? 'bg-amber-500/15 text-amber-400 border-amber-500/30'
+                                                    ? 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200/80 dark:border-white/10'
                                                     : item.categoria === 'GASTO'
-                                                    ? 'bg-rose-500/15 text-rose-400 border-rose-500/30'
-                                                    : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30'
+                                                    ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-200/80 dark:border-rose-500/30'
+                                                    : 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-500/30'
                                                 }`}
                                               >
-                                                {item.categoria === 'BANCO' ? '🏛️ BANCO' : item.categoria === 'REPOSICION' ? '🏆 REPOSICIÓN' : item.categoria === 'GASTO' ? '📉 GASTO' : '💵 EFECTIVO'}
+                                                {item.categoria}
                                               </span>
                                             </td>
-                                            <td className="py-2 px-3 font-sans text-slate-300">{item.banco || '-'}</td>
-                                            <td className="py-2 px-3 text-slate-400 font-mono text-[10px]">
+                                            <td className="py-2 px-3 font-sans text-slate-700 dark:text-zinc-300">{item.banco || '-'}</td>
+                                            <td className="py-2 px-3 text-slate-500 dark:text-zinc-400 font-mono text-[10px]">
                                               {item.referencia || '-'}
                                             </td>
-                                            <td
-                                              className={`py-2 px-3 text-right font-black ${
-                                                item.categoria === 'GASTO'
-                                                  ? 'text-rose-400'
-                                                  : item.categoria === 'REPOSICION'
-                                                  ? 'text-amber-400'
-                                                  : 'text-emerald-400'
-                                              }`}
-                                            >
+                                            <td className="py-2 px-3 text-right font-bold text-slate-900 dark:text-zinc-50">
                                               {item.categoria === 'REPOSICION' ? '+' : ''}{formatCurrency(item.monto, row.moneda)}
                                             </td>
-                                            <td className="py-2 px-3 font-sans text-slate-400 text-[10px]">
+                                            <td className="py-2 px-3 font-sans text-slate-500 dark:text-zinc-400 text-[10px]">
                                               {item.confirmado_por || 'Operador de Confirmaciones'}
                                             </td>
-                                            <td className="py-2 px-3 text-center font-sans font-bold text-emerald-400 text-[10px]">
+                                            <td className="py-2 px-3 text-center font-sans font-semibold text-emerald-600 dark:text-emerald-400 text-[10px]">
                                               VERIFICADO
                                             </td>
                                           </tr>
@@ -2551,17 +2520,17 @@ export const PreClosureAuditTab: React.FC = () => {
                             {(drawerTab === 'all' || drawerTab === 'gastos') && agencyExpensesList.length > 0 && (
                               <div className="space-y-2 pt-2">
                                 <div className="flex items-center justify-between">
-                                  <h6 className="text-xs font-black uppercase text-rose-400 flex items-center gap-1.5">
-                                    <Receipt className="w-4 h-4" />
+                                  <h6 className="text-xs font-bold uppercase text-slate-900 dark:text-zinc-50 flex items-center gap-1.5">
+                                    <Receipt className="w-4 h-4 text-rose-600 dark:text-rose-400" />
                                     <span>Gastos Agencias Confirmados ({agencyExpensesList.length})</span>
                                   </h6>
-                                  <span className="text-rose-400 font-bold font-mono text-xs">
+                                  <span className="text-slate-900 dark:text-zinc-50 font-bold font-mono tabular-nums text-xs">
                                     -{formatCurrency(row.gastos, row.moneda)}
                                   </span>
                                 </div>
-                                <div className="overflow-x-auto rounded-xl border border-slate-800">
-                                  <table className="w-full text-left text-xs border-collapse">
-                                    <thead className="bg-[#050D11] text-slate-400 font-bold uppercase text-[10px]">
+                                <div className={UI_LOCK.tableContainer}>
+                                  <table className={UI_LOCK.table}>
+                                    <thead className={UI_LOCK.tableThead}>
                                       <tr>
                                         <th className="py-2 px-3">Fecha</th>
                                         <th className="py-2 px-3">Tipo</th>
@@ -2570,16 +2539,16 @@ export const PreClosureAuditTab: React.FC = () => {
                                         <th className="py-2 px-3 text-center">Estado</th>
                                       </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-800/60 font-mono text-[11px] bg-slate-950/40">
+                                    <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 font-mono tabular-nums text-[11px]">
                                       {agencyExpensesList.map((g) => (
-                                        <tr key={g.id} className="hover:bg-slate-800/40 transition-colors">
-                                          <td className="py-2 px-3 text-slate-300 font-sans">{String(g.fecha || g.created_at || '').slice(0, 10)}</td>
-                                          <td className="py-2 px-3 text-slate-300 font-sans">{g.tipo || 'Operativo'}</td>
-                                          <td className="py-2 px-3 text-slate-400 font-sans">{g.concepto || '-'}</td>
-                                          <td className="py-2 px-3 text-right font-black text-rose-400">
+                                        <tr key={g.id} className={UI_LOCK.tableTr}>
+                                          <td className="py-2 px-3 text-slate-700 dark:text-zinc-300 font-sans">{String(g.fecha || g.created_at || '').slice(0, 10)}</td>
+                                          <td className="py-2 px-3 text-slate-700 dark:text-zinc-300 font-sans">{g.tipo || 'Operativo'}</td>
+                                          <td className="py-2 px-3 text-slate-500 dark:text-zinc-400 font-sans">{g.concepto || '-'}</td>
+                                          <td className="py-2 px-3 text-right font-bold text-slate-900 dark:text-zinc-50">
                                             -{formatCurrency(Number(g.monto) || 0, row.moneda)}
                                           </td>
-                                          <td className="py-2 px-3 text-center text-emerald-400 font-sans font-bold text-[10px]">CONFIRMADO</td>
+                                          <td className="py-2 px-3 text-center text-emerald-600 dark:text-emerald-400 font-sans font-semibold text-[10px]">CONFIRMADO</td>
                                         </tr>
                                       ))}
                                     </tbody>
@@ -2592,28 +2561,28 @@ export const PreClosureAuditTab: React.FC = () => {
                             {(drawerTab === 'all' || drawerTab === 'efectivo') && agencyCashList.length > 0 && (
                               <div className="space-y-2 pt-2">
                                 <div className="flex items-center justify-between">
-                                  <h6 className="text-xs font-black uppercase text-sky-400 flex items-center gap-1.5">
-                                    <DollarSign className="w-4 h-4" />
+                                  <h6 className="text-xs font-bold uppercase text-slate-900 dark:text-zinc-50 flex items-center gap-1.5">
+                                    <DollarSign className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                                     <span>Efectivo en Taquilla Directo ({agencyCashList.length})</span>
                                   </h6>
-                                  <div className="flex items-center gap-2 text-[11px] font-mono">
+                                  <div className="flex items-center gap-2 text-[11px] font-mono tabular-nums">
                                     <button
                                       type="button"
                                       onClick={() => setIsCashDeliveryActaOpen(true)}
-                                      className="px-2 py-0.5 rounded-lg bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 font-bold text-[10px] flex items-center gap-1 border border-emerald-500/30 transition-colors cursor-pointer"
+                                      className={UI_LOCK.buttonSecondary + ' px-2 py-0.5 text-[10px]'}
                                       title="Abrir Acta Oficial de Entrega de Efectivo"
                                     >
-                                      <Banknote className="w-3 h-3" />
+                                      <Banknote className="w-3 h-3 text-indigo-600 dark:text-indigo-400" />
                                       <span>Acta Efectivo</span>
                                     </button>
-                                    <span className="text-sky-300 font-bold font-mono text-xs">
+                                    <span className="text-slate-900 dark:text-zinc-50 font-bold text-xs">
                                       {formatCurrency(row.efectivo_taquilla, row.moneda)}
                                     </span>
                                   </div>
                                 </div>
-                                <div className="overflow-x-auto rounded-xl border border-slate-800">
-                                  <table className="w-full text-left text-xs border-collapse">
-                                    <thead className="bg-[#050D11] text-slate-400 font-bold uppercase text-[10px]">
+                                <div className={UI_LOCK.tableContainer}>
+                                  <table className={UI_LOCK.table}>
+                                    <thead className={UI_LOCK.tableThead}>
                                       <tr>
                                         <th className="py-2 px-3">Fecha</th>
                                         <th className="py-2 px-3">Concepto</th>
@@ -2621,15 +2590,15 @@ export const PreClosureAuditTab: React.FC = () => {
                                         <th className="py-2 px-3 text-center">Confirmado</th>
                                       </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-800/60 font-mono text-[11px] bg-slate-950/40">
+                                    <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 font-mono tabular-nums text-[11px]">
                                       {agencyCashList.map((c) => (
-                                        <tr key={c.id} className="hover:bg-slate-800/40 transition-colors">
-                                          <td className="py-2 px-3 text-slate-300 font-sans">{String(c.fecha || c.created_at || '').slice(0, 10)}</td>
-                                          <td className="py-2 px-3 text-slate-400 font-sans">{c.concepto || c.referencia || 'Entrega en Taquilla'}</td>
-                                          <td className="py-2 px-3 text-right font-black text-sky-300">
+                                        <tr key={c.id} className={UI_LOCK.tableTr}>
+                                          <td className="py-2 px-3 text-slate-700 dark:text-zinc-300 font-sans">{String(c.fecha || c.created_at || '').slice(0, 10)}</td>
+                                          <td className="py-2 px-3 text-slate-500 dark:text-zinc-400 font-sans">{c.concepto || c.referencia || 'Entrega en Taquilla'}</td>
+                                          <td className="py-2 px-3 text-right font-bold text-slate-900 dark:text-zinc-50">
                                             {formatCurrency(Number(c.monto) || 0, row.moneda)}
                                           </td>
-                                          <td className="py-2 px-3 text-center text-emerald-400 font-sans font-bold text-[10px]">
+                                          <td className="py-2 px-3 text-center text-emerald-600 dark:text-emerald-400 font-sans font-semibold text-[10px]">
                                             {c.confirmado_supervisor ? 'Supervisor' : 'Confirmado'}
                                           </td>
                                         </tr>
@@ -2656,18 +2625,18 @@ export const PreClosureAuditTab: React.FC = () => {
   {auditMode === 'operadoras' && (
     <div className="space-y-6">
       {/* 1. Macro Resumen de Tesorería Global por Moneda */}
-      <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm dark:shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 gap-2 mb-4">
+      <div className={UI_LOCK.card + ' p-5'}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-white/10 gap-2 mb-4">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-amber-600 dark:text-amber-400 font-mono">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-mono">
               Posición Financiera Consolidada
             </span>
-            <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Scale className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+            <h3 className="text-base font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+              <Scale className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               Resumen Global de Liquidación a Casas Operadoras
             </h3>
           </div>
-          <span className="text-xs font-mono font-bold text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-[#071217] px-3 py-1 rounded-xl border border-slate-200 dark:border-slate-800 w-fit">
+          <span className="text-xs font-mono font-semibold text-slate-600 dark:text-zinc-400 bg-slate-100 dark:bg-zinc-950 px-3 py-1 rounded-xl border border-slate-200/80 dark:border-white/10 w-fit">
             Semana {systemCycle.semana}
           </span>
         </div>
@@ -2676,7 +2645,6 @@ export const PreClosureAuditTab: React.FC = () => {
           {activeCurrencyCodes.map((mon) => {
             const tot = operatorTotalsByCurrency[mon];
             if (!tot) return null;
-            const flag = getCurrencyFlag(mon);
             const currencyName = mon;
             const isDeuda = tot.balanceFinal > 0.01;
             const isFavor = tot.balanceFinal < -0.01;
@@ -2684,31 +2652,32 @@ export const PreClosureAuditTab: React.FC = () => {
             return (
               <div
                 key={`macro_${mon}`}
-                className="bg-slate-50/90 dark:bg-[#071318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-4 flex flex-col justify-between"
+                className="bg-slate-50 dark:bg-zinc-950/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-4 flex flex-col justify-between"
               >
-                <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800/60 pb-2 mb-2.5">
-                  <span className="text-xs font-bold text-slate-800 dark:text-slate-300 flex items-center gap-1.5 font-mono">
-                    <span className="font-sans">{flag}</span> {currencyName}
+                <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-2 mb-2.5">
+                  <span className="text-xs font-bold text-slate-800 dark:text-zinc-200 flex items-center gap-1.5 font-mono">
+                    <Coins className="w-3.5 h-3.5 text-slate-400" />
+                    {currencyName}
                   </span>
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                  <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">
                     {tot.count} {tot.count === 1 ? 'operadora' : 'operadoras'}
                   </span>
                 </div>
 
-                <div className="space-y-1 mb-3 font-mono">
-                  <span className="text-[10px] uppercase text-slate-500 dark:text-slate-400 block font-sans font-medium">Balance Final a Proveedores:</span>
-                  <div className={`text-xl sm:text-2xl font-black ${isDeuda ? 'text-rose-600 dark:text-rose-400' : isFavor ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-300'}`}>
+                <div className="space-y-1 mb-3 font-mono tabular-nums">
+                  <span className="text-[10px] uppercase text-slate-500 dark:text-zinc-400 block font-sans font-semibold">Balance Final a Proveedores:</span>
+                  <div className={`text-xl sm:text-2xl font-bold ${isDeuda ? 'text-rose-600 dark:text-rose-400' : isFavor ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                     {formatCurrency(tot.balanceFinal, mon as any)}
                   </div>
-                  <span className="text-[10px] text-slate-500 dark:text-slate-400 block font-sans">
-                    {isDeuda ? '🔴 Deuda neta a pagar' : isFavor ? '🟢 Saldo a favor comercializador' : '⚪ Al día'}
+                  <span className="text-[10px] text-slate-500 dark:text-zinc-400 block font-sans">
+                    {isDeuda ? 'Deuda neta a pagar' : isFavor ? 'Saldo a favor comercializador' : 'Al día'}
                   </span>
                 </div>
 
-                <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800/60 text-[11px] font-mono space-y-1 text-slate-600 dark:text-slate-400">
+                <div className="pt-2 border-t border-slate-200/80 dark:border-white/10 text-[11px] font-mono tabular-nums space-y-1 text-slate-600 dark:text-zinc-400">
                   <div className="flex justify-between">
                     <span>Venta Bruta:</span>
-                    <span className="text-slate-900 dark:text-slate-200 font-semibold">{formatCurrency(tot.venta, mon as any)}</span>
+                    <span className="text-slate-900 dark:text-zinc-50 font-semibold">{formatCurrency(tot.venta, mon as any)}</span>
                   </div>
                   <div className="flex justify-between">
                     <span>Ganancia Comercializador:</span>
@@ -2716,7 +2685,7 @@ export const PreClosureAuditTab: React.FC = () => {
                   </div>
                   <div className="flex justify-between">
                     <span>Utilidad Casa (60%):</span>
-                    <span className={`font-semibold ${tot.netoOperadora >= 0 ? 'text-amber-600 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                    <span className={`font-semibold ${tot.netoOperadora < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                       {formatCurrency(tot.netoOperadora, mon as any)}
                     </span>
                   </div>
@@ -2731,19 +2700,19 @@ export const PreClosureAuditTab: React.FC = () => {
       <div className="space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
           <div className="flex items-center gap-2">
-            <Globe className="w-4 h-4 text-amber-500 dark:text-amber-400" />
-            <h4 className="text-xs font-black uppercase tracking-wider text-slate-900 dark:text-white">
+            <Globe className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+            <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-zinc-50">
               Balances por Casa Operadora ({operatorGroups.length})
             </h4>
           </div>
-          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+          <span className="text-[11px] text-slate-500 dark:text-zinc-400">
             Tarjetas lineales horizontales por proveedor y moneda activa
           </span>
         </div>
 
         {operatorGroups.length === 0 ? (
-          <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl p-8 text-center text-slate-500 font-sans">
-            <Globe className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-400" />
+          <div className={UI_LOCK.card + ' p-8 text-center text-slate-500 dark:text-zinc-400 font-sans text-xs'}>
+            <Globe className="w-8 h-8 mx-auto mb-2 text-slate-400 dark:text-zinc-500" strokeWidth={1.5} />
             No se encontraron casas operadoras con los filtros seleccionados.
           </div>
         ) : (
@@ -2752,33 +2721,27 @@ export const PreClosureAuditTab: React.FC = () => {
               return (
                 <div
                   key={`card_group_${group.sistema}`}
-                  className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm dark:shadow-xl space-y-3.5 hover:border-slate-300 dark:hover:border-slate-700 transition-all"
+                  className={UI_LOCK.card + ' p-5 space-y-3.5 hover:border-slate-300 dark:hover:border-white/20 transition-all'}
                 >
                   {/* Header de la Casa Operadora */}
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+                  <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/10">
                     <div className="flex items-center gap-3">
-                      <div className="w-10 h-10 rounded-2xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-center text-amber-500 dark:text-amber-400 text-lg font-black shrink-0">
-                        🌐
+                      <div className="w-10 h-10 rounded-xl bg-slate-100 dark:bg-zinc-800 border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-indigo-600 dark:text-indigo-400 shrink-0">
+                        <Globe className="w-5 h-5" />
                       </div>
                       <div>
-                        <h4 className="text-base font-black text-slate-900 dark:text-white font-mono tracking-tight flex items-center gap-2">
+                        <h4 className="text-base font-bold text-slate-900 dark:text-zinc-50 font-mono tracking-tight flex items-center gap-2">
                           {group.sistema}
                         </h4>
                         <div className="flex items-center gap-2 mt-0.5">
-                          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">
+                          <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono">
                             {group.rows.length} {group.rows.length === 1 ? 'Moneda activa' : 'Monedas activas'}:
                           </span>
                           <div className="flex items-center gap-1">
                             {group.rows.map((r) => (
                               <span
                                 key={`badge_${r.sistema}_${r.moneda}`}
-                                className={`text-[9px] font-bold px-1.5 py-0.5 rounded ${
-                                  r.moneda === 'BS'
-                                    ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20'
-                                    : r.moneda === 'USD'
-                                    ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20'
-                                    : 'bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-500/20'
-                                }`}
+                                className="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10 font-mono"
                               >
                                 {r.moneda}
                               </span>
@@ -2791,15 +2754,15 @@ export const PreClosureAuditTab: React.FC = () => {
                     {/* Estado global de la Operadora */}
                     <div className="text-right">
                       <span
-                        className={`text-[10px] font-extrabold uppercase px-2.5 py-1 rounded-full border ${
+                        className={`text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full border ${
                           group.hasDeuda
-                            ? 'bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30'
+                            ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-200/80 dark:border-rose-500/30'
                             : group.hasFavor
-                            ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
-                            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                            ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-500/30'
+                            : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border-slate-200/80 dark:border-white/10'
                         }`}
                       >
-                        {group.hasDeuda ? '🔴 Con Deuda Pendiente' : group.hasFavor ? '🟢 Saldo a Favor' : '⚪ Solvente'}
+                        {group.hasDeuda ? 'Con Deuda Pendiente' : group.hasFavor ? 'Saldo a Favor' : 'Solvente'}
                       </span>
                     </div>
                   </div>
@@ -2807,7 +2770,6 @@ export const PreClosureAuditTab: React.FC = () => {
                   {/* Tarjetas Lineales Horizontales de Monedas */}
                   <div className="space-y-3">
                     {group.rows.map((r) => {
-                      const flag = r.moneda === 'BS' ? '🇻🇪' : r.moneda === 'USD' ? '🇺🇸' : '🇨🇴';
                       const monLabel = r.moneda === 'BS' ? 'Bolívares (BS)' : r.moneda === 'USD' ? 'Dólares (USD)' : 'Pesos (COP)';
                       const isDeuda = r.balanceFinal > 0.01;
                       const isFavor = r.balanceFinal < -0.01;
@@ -2815,98 +2777,98 @@ export const PreClosureAuditTab: React.FC = () => {
                       return (
                         <div
                           key={`row_curr_${group.sistema}_${r.moneda}`}
-                          className="bg-slate-50/80 dark:bg-[#071318] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-3.5 hover:border-slate-300 dark:hover:border-slate-700/80 transition-colors"
+                          className="bg-slate-50/80 dark:bg-zinc-950/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-3.5 transition-colors"
                         >
                           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-3.5 items-center">
                             {/* 1. Moneda (xl:col-span-2) */}
                             <div className="xl:col-span-2 flex items-center gap-2.5">
-                              <div className="w-9 h-9 rounded-xl bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 flex items-center justify-center text-lg font-sans select-none shadow-xs shrink-0">
-                                {flag}
+                              <div className="w-9 h-9 rounded-lg bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 flex items-center justify-center text-slate-600 dark:text-zinc-300 shrink-0 shadow-xs">
+                                <Coins className="w-4 h-4" />
                               </div>
                               <div className="min-w-0">
-                                <div className="text-xs font-bold text-slate-900 dark:text-white font-mono tracking-tight truncate">
+                                <div className="text-xs font-bold text-slate-900 dark:text-zinc-50 font-mono tracking-tight truncate">
                                   {monLabel}
                                 </div>
-                                <div className="text-[10px] text-slate-500 font-mono">
+                                <div className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono">
                                   Moneda Activa
                                 </div>
                               </div>
                             </div>
 
                             {/* 2. Movimiento Operativo (xl:col-span-4) */}
-                            <div className="xl:col-span-4 bg-white dark:bg-[#050D11] rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800/50 shadow-xs text-[11px] font-mono space-y-1">
-                              <div className="text-[9.5px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800/50 pb-0.5 font-sans flex items-center justify-between">
-                                <span>📊 Movimiento</span>
+                            <div className="xl:col-span-4 bg-white dark:bg-zinc-900 rounded-xl p-2.5 border border-slate-200/80 dark:border-white/10 shadow-xs text-[11px] font-mono tabular-nums space-y-1">
+                              <div className="text-[9.5px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider border-b border-slate-200/80 dark:border-white/10 pb-0.5 font-sans flex items-center justify-between">
+                                <span>Movimiento</span>
                                 <span className="text-[9px] text-slate-400 font-normal">Operación</span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-slate-500 dark:text-slate-400">Venta:</span>
-                                <span className="text-slate-900 dark:text-slate-200 font-semibold">{formatCurrency(r.venta, r.moneda as any)}</span>
+                                <span className="text-slate-500 dark:text-zinc-400">Venta:</span>
+                                <span className="text-slate-900 dark:text-zinc-50 font-semibold">{formatCurrency(r.venta, r.moneda as any)}</span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-slate-500 dark:text-slate-400">Premios:</span>
-                                <span className="text-amber-700 dark:text-amber-400 font-semibold">
+                                <span className="text-slate-500 dark:text-zinc-400">Premios:</span>
+                                <span className="text-slate-700 dark:text-zinc-300 font-semibold">
                                   {r.premio > 0 ? `-${formatCurrency(r.premio, r.moneda as any)}` : formatCurrency(0, r.moneda as any)}
                                 </span>
                               </div>
-                              <div className="flex justify-between pt-0.5 border-t border-slate-100 dark:border-slate-800/40">
-                                <span className="text-slate-700 dark:text-slate-300 font-bold">GGR:</span>
-                                <span className={`font-bold ${r.utilidadBruta >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                              <div className="flex justify-between pt-0.5 border-t border-slate-200/60 dark:border-white/5">
+                                <span className="text-slate-700 dark:text-zinc-300 font-bold">GGR:</span>
+                                <span className={`font-bold ${r.utilidadBruta < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                                   {formatCurrency(r.utilidadBruta, r.moneda as any)}
                                 </span>
                               </div>
                             </div>
 
                             {/* 3. Posición Casa Matriz (60%) (xl:col-span-4) */}
-                            <div className="xl:col-span-4 bg-white dark:bg-[#050D11] rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800/50 shadow-xs text-[11px] font-mono space-y-1">
-                              <div className="text-[9.5px] font-bold text-slate-600 dark:text-slate-400 uppercase tracking-wider border-b border-slate-100 dark:border-slate-800/50 pb-0.5 font-sans flex items-center justify-between">
-                                <span>🏛️ Casa Matriz (60%)</span>
+                            <div className="xl:col-span-4 bg-white dark:bg-zinc-900 rounded-xl p-2.5 border border-slate-200/80 dark:border-white/10 shadow-xs text-[11px] font-mono tabular-nums space-y-1">
+                              <div className="text-[9.5px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider border-b border-slate-200/80 dark:border-white/10 pb-0.5 font-sans flex items-center justify-between">
+                                <span>Casa Matriz (60%)</span>
                                 <span className="text-[9px] text-slate-400 font-normal">Liquidación</span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-slate-500 dark:text-slate-400">Arrastre Inicial:</span>
-                                <span className="text-slate-800 dark:text-slate-300 font-semibold">{formatCurrency(r.saldoInit, r.moneda as any)}</span>
+                                <span className="text-slate-500 dark:text-zinc-400">Arrastre Inicial:</span>
+                                <span className="text-slate-900 dark:text-zinc-50 font-semibold">{formatCurrency(r.saldoInit, r.moneda as any)}</span>
                               </div>
                               <div className="flex justify-between">
-                                <span className="text-slate-500 dark:text-slate-400">Utilidad Casa:</span>
-                                <span className={`font-semibold ${r.netoOperadora >= 0 ? 'text-amber-700 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                                <span className="text-slate-500 dark:text-zinc-400">Utilidad Casa:</span>
+                                <span className={`font-semibold ${r.netoOperadora < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                                   {formatCurrency(r.netoOperadora, r.moneda as any)}
                                 </span>
                               </div>
-                              <div className="flex justify-between pt-0.5 border-t border-slate-100 dark:border-slate-800/40">
-                                <span className="text-slate-500 dark:text-slate-400">Pagos Netos:</span>
-                                <span className="text-cyan-700 dark:text-cyan-400 font-semibold">
+                              <div className="flex justify-between pt-0.5 border-t border-slate-200/60 dark:border-white/5">
+                                <span className="text-slate-500 dark:text-zinc-400">Pagos Netos:</span>
+                                <span className="text-slate-900 dark:text-zinc-50 font-semibold">
                                   {r.pagosNetos !== 0 ? `-${formatCurrency(r.pagosNetos, r.moneda as any)}` : formatCurrency(0, r.moneda as any)}
                                 </span>
                               </div>
                             </div>
 
                             {/* 4. Balance Final (xl:col-span-2) */}
-                            <div className="xl:col-span-2 bg-white dark:bg-[#050D11] rounded-xl p-2.5 border border-slate-200/80 dark:border-slate-800/50 shadow-xs flex flex-col justify-center items-center text-center font-mono">
-                              <span className="text-[9.5px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider font-sans block mb-1">
+                            <div className="xl:col-span-2 bg-white dark:bg-zinc-900 rounded-xl p-2.5 border border-slate-200/80 dark:border-white/10 shadow-xs flex flex-col justify-center items-center text-center font-mono tabular-nums">
+                              <span className="text-[9.5px] font-semibold text-slate-500 dark:text-zinc-400 uppercase tracking-wider font-sans block mb-1">
                                 Balance Final
                               </span>
                               <div
-                                className={`text-sm font-black px-2 py-0.5 rounded-lg border w-full text-center ${
+                                className={`text-sm font-bold px-2 py-0.5 rounded-lg border w-full text-center ${
                                   isDeuda
-                                    ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/20'
+                                    ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200/80 dark:border-rose-500/20'
                                     : isFavor
-                                    ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
-                                    : 'bg-slate-100 dark:bg-slate-800/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700'
+                                    ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-500/20'
+                                    : 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200/80 dark:border-white/10'
                                 }`}
                               >
                                 {formatCurrency(r.balanceFinal, r.moneda as any)}
                               </div>
                               <span
-                                className={`text-[9px] font-black uppercase px-2.5 py-0.5 rounded-full mt-1.5 inline-block ${
+                                className={`text-[9px] font-semibold uppercase px-2.5 py-0.5 rounded-full mt-1.5 inline-block ${
                                   isDeuda
-                                    ? 'bg-rose-100 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400'
+                                    ? 'bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400'
                                     : isFavor
-                                    ? 'bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400'
-                                    : 'bg-slate-200 dark:bg-slate-800 text-slate-600 dark:text-slate-400'
+                                    ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400'
+                                    : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400'
                                 }`}
                               >
-                                {isDeuda ? '🔴 A Pagar' : isFavor ? '🟢 A Favor' : '⚪ Al Día'}
+                                {isDeuda ? 'A Pagar' : isFavor ? 'A Favor' : 'Al Día'}
                               </span>
                             </div>
                           </div>
@@ -2922,16 +2884,12 @@ export const PreClosureAuditTab: React.FC = () => {
       </div>
 
       {/* 3. Barra de Filtros y Búsqueda */}
-      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 shadow-sm">
+      <div className={UI_LOCK.card + ' flex flex-col sm:flex-row items-center justify-between gap-4 p-4'}>
         {/* Currency Switcher Tabs */}
         <div className="flex items-center gap-1.5 overflow-x-auto w-full sm:w-auto">
           <button
             onClick={() => setSelectedCurrency('ALL')}
-            className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-              selectedCurrency === 'ALL'
-                ? 'bg-amber-500 text-slate-950 font-black shadow-sm'
-                : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800/60'
-            }`}
+            className={selectedCurrency === 'ALL' ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
           >
             Todas ({operatorRows.length})
           </button>
@@ -2939,11 +2897,7 @@ export const PreClosureAuditTab: React.FC = () => {
             <button
               key={mon}
               onClick={() => setSelectedCurrency(mon as any)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                selectedCurrency === mon
-                  ? 'bg-amber-500 text-slate-950 font-black shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800/60'
-              }`}
+              className={selectedCurrency === mon ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
             >
               {mon} ({operatorRows.filter((r) => r.moneda === mon).length})
             </button>
@@ -2953,46 +2907,46 @@ export const PreClosureAuditTab: React.FC = () => {
         {/* Search & Status Filter */}
         <div className="flex items-center gap-2 w-full sm:w-auto">
           <div className="relative flex-1 sm:w-64">
-            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
             <input
               type="text"
               placeholder="Buscar operadora o sistema..."
               value={operatorSearchQuery}
               onChange={(e) => setOperatorSearchQuery(e.target.value)}
-              className="w-full bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-700 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-amber-500"
+              className={UI_LOCK.input + ' pl-8 py-1.5 text-xs'}
             />
           </div>
 
           <select
             value={operatorStatusFilter}
             onChange={(e) => setOperatorStatusFilter(e.target.value as any)}
-            className="bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-amber-500 cursor-pointer"
+            className={UI_LOCK.select + ' py-1.5 text-xs'}
           >
             <option value="all">Todos los Estados</option>
-            <option value="pagar">🔴 Deuda a Pagar</option>
-            <option value="cobrar">🟢 Saldo a Favor</option>
-            <option value="solvente">⚪ Al Día / Solvente</option>
+            <option value="pagar">Deuda a Pagar</option>
+            <option value="cobrar">Saldo a Favor</option>
+            <option value="solvente">Al Día / Solvente</option>
           </select>
         </div>
       </div>
 
-      {/* 4. Matriz / Tabla Detallada agrupada por Casa Operadora con Monedas una debajo de la otra */}
-      <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm dark:shadow-xl">
-        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      {/* 4. Matriz / Tabla Detallada agrupada por Casa Operadora */}
+      <div className={UI_LOCK.tableContainer}>
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-slate-50 dark:bg-zinc-950/60">
           <div>
-            <h4 className="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
-              <Globe className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+            <h4 className="text-xs font-bold text-slate-900 dark:text-zinc-50 uppercase tracking-wider flex items-center gap-2">
+              <Globe className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               Matriz de Arqueo y Pre-Cierre de Casas Operadoras ({filteredOperatorRows.length} registros en {operatorGroups.length} operadoras)
             </h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
               Modelo Opción B: Diferencial Comisión + Participación (40%) = Comercializador • Base Neta restante (60%) = Casa Operadora
             </p>
           </div>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-slate-50 dark:bg-[#071217] text-slate-600 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-bold uppercase tracking-wider text-[11px]">
+          <table className={UI_LOCK.table}>
+            <thead className={UI_LOCK.tableThead}>
               <tr className="whitespace-nowrap">
                 <th className="py-3 px-3.5">Casa Operadora</th>
                 <th className="py-3 px-2 text-center">Moneda</th>
@@ -3003,19 +2957,19 @@ export const PreClosureAuditTab: React.FC = () => {
                 <th className="py-3 px-3 text-right">Dif. Com</th>
                 <th className="py-3 px-3 text-right">Base Neta</th>
                 <th className="py-3 px-3 text-right">Part. 40%</th>
-                <th className="py-3 px-3 text-right text-emerald-700 dark:text-emerald-400">Total Comercializador</th>
+                <th className="py-3 px-3 text-right">Total Comercializador</th>
                 <th className="py-3 px-3 text-right">Util. Operadora (60%)</th>
                 <th className="py-3 px-3 text-right">Arrastre</th>
                 <th className="py-3 px-3 text-right">Pagos Netos</th>
-                <th className="py-3 px-3.5 text-right font-black">Balance Final</th>
+                <th className="py-3 px-3.5 text-right">Balance Final</th>
                 <th className="py-3 px-3 text-center">Estado</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800/80 font-mono text-slate-700 dark:text-slate-300">
+            <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 font-mono tabular-nums text-slate-700 dark:text-zinc-300">
               {operatorGroups.length === 0 ? (
                 <tr>
-                  <td colSpan={15} className="py-12 text-center text-slate-500 font-sans">
-                    <Globe className="w-8 h-8 mx-auto mb-2 opacity-40 text-slate-400" />
+                  <td colSpan={15} className="py-12 text-center text-slate-500 dark:text-zinc-400 font-sans">
+                    <Globe className="w-8 h-8 mx-auto mb-2 text-slate-400 dark:text-zinc-500" strokeWidth={1.5} />
                     No se encontraron casas operadoras con los filtros seleccionados.
                   </td>
                 </tr>
@@ -3024,28 +2978,28 @@ export const PreClosureAuditTab: React.FC = () => {
                   return (
                     <React.Fragment key={`table_group_${group.sistema}`}>
                       {/* Fila Encabezado de la Casa Operadora */}
-                      <tr className="bg-slate-100/90 dark:bg-[#050E13] border-t-2 border-slate-300 dark:border-slate-700/80">
+                      <tr className="bg-slate-50 dark:bg-zinc-950/60 border-t border-slate-200 dark:border-white/10">
                         <td colSpan={15} className="py-2.5 px-3.5">
                           <div className="flex items-center justify-between">
                             <div className="flex items-center gap-2">
-                              <span className="p-1 rounded bg-amber-500/15 text-amber-500 dark:text-amber-400 text-xs">🌐</span>
-                              <span className="font-sans font-black text-slate-900 dark:text-white text-sm tracking-wide">
+                              <Globe className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
+                              <span className="font-sans font-bold text-slate-900 dark:text-zinc-50 text-sm tracking-wide">
                                 {group.sistema}
                               </span>
-                              <span className="text-[10px] text-slate-600 dark:text-slate-400 font-mono bg-white dark:bg-slate-800/80 px-2 py-0.5 rounded-full border border-slate-200 dark:border-slate-700">
+                              <span className="text-[10px] text-slate-600 dark:text-zinc-400 font-mono bg-white dark:bg-zinc-800 px-2 py-0.5 rounded-md border border-slate-200/80 dark:border-white/10">
                                 {group.rows.length} {group.rows.length === 1 ? 'Moneda' : 'Monedas'}
                               </span>
                             </div>
                             <span
-                              className={`text-[10px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${
+                              className={`text-[10px] font-semibold uppercase px-2.5 py-0.5 rounded-full border ${
                                 group.hasDeuda
-                                  ? 'bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30'
+                                  ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 border-rose-200/80 dark:border-rose-500/30'
                                   : group.hasFavor
-                                  ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
-                                  : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                                  ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-200/80 dark:border-emerald-500/30'
+                                  : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border-slate-200/80 dark:border-white/10'
                               }`}
                             >
-                              {group.hasDeuda ? '🔴 Deuda Pendiente' : group.hasFavor ? '🟢 Saldo a Favor' : '⚪ Solvente'}
+                              {group.hasDeuda ? 'Deuda Pendiente' : group.hasFavor ? 'Saldo a Favor' : 'Solvente'}
                             </span>
                           </div>
                         </td>
@@ -3055,82 +3009,72 @@ export const PreClosureAuditTab: React.FC = () => {
                       {group.rows.map((r) => {
                         const isDeuda = r.balanceFinal > 0.01;
                         const isFavor = r.balanceFinal < -0.01;
-                        const flag = r.moneda === 'BS' ? '🇻🇪' : r.moneda === 'USD' ? '🇺🇸' : '🇨🇴';
 
                         return (
-                          <tr key={`${r.sistema}_${r.moneda}`} className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-                            <td className="py-3 px-3.5 font-sans font-medium text-slate-700 dark:text-slate-300 pl-8 whitespace-nowrap">
+                          <tr key={`${r.sistema}_${r.moneda}`} className={UI_LOCK.tableTr}>
+                            <td className="py-3 px-3.5 font-sans font-medium text-slate-700 dark:text-zinc-300 pl-8 whitespace-nowrap">
                               <div className="flex items-center gap-2">
-                                <span className="text-slate-400 dark:text-slate-500">↳</span>
-                                <span className="text-xs font-semibold text-slate-900 dark:text-slate-200">{r.sistema}</span>
+                                <span className="text-slate-400 dark:text-zinc-500">↳</span>
+                                <span className="text-xs font-semibold text-slate-900 dark:text-zinc-100">{r.sistema}</span>
                               </div>
                             </td>
                             <td className="py-3 px-2 text-center">
-                              <span
-                                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-bold ${
-                                  r.moneda === 'BS'
-                                    ? 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20'
-                                    : r.moneda === 'USD'
-                                    ? 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20'
-                                    : 'bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-sky-500/20'
-                                }`}
-                              >
-                                <span className="font-sans">{flag}</span>
-                                <span>{r.moneda}</span>
+                              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10">
+                                {r.moneda}
                               </span>
                             </td>
-                            <td className="py-3 px-3 text-right font-semibold text-slate-900 dark:text-slate-200">
+                            <td className="py-3 px-3 text-right font-semibold text-slate-900 dark:text-zinc-50">
                               {formatCurrency(r.venta, r.moneda as any)}
                             </td>
-                            <td className="py-3 px-3 text-right text-amber-700 dark:text-amber-400">
+                            <td className="py-3 px-3 text-right text-slate-700 dark:text-zinc-300">
                               {r.premio > 0 ? `-${formatCurrency(r.premio, r.moneda as any)}` : formatCurrency(0, r.moneda as any)}
                             </td>
-                            <td className={`py-3 px-3 text-right font-bold ${r.utilidadBruta >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                            <td className={`py-3 px-3 text-right font-bold ${r.utilidadBruta < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                               {formatCurrency(r.utilidadBruta, r.moneda as any)}
                             </td>
-                            <td className="py-3 px-3 text-right text-slate-600 dark:text-slate-400">
-                              <div className="text-[11px] font-bold text-slate-800 dark:text-slate-300">{formatCurrency(r.comCompletaProv, r.moneda as any)}</div>
-                              <div className="text-[9px] text-slate-500">{r.comisionPct}% Otorgado</div>
+                            <td className="py-3 px-3 text-right text-slate-600 dark:text-zinc-400">
+                              <div className="text-[11px] font-semibold text-slate-800 dark:text-zinc-200">{formatCurrency(r.comCompletaProv, r.moneda as any)}</div>
+                              <div className="text-[9px] text-slate-500 dark:text-zinc-500">{r.comisionPct}% Otorgado</div>
                             </td>
-                            <td className="py-3 px-3 text-right font-semibold text-cyan-700 dark:text-cyan-400">
+                            <td className="py-3 px-3 text-right font-semibold text-slate-700 dark:text-zinc-300">
                               {formatCurrency(r.difCom, r.moneda as any)}
                             </td>
-                            <td className="py-3 px-3 text-right text-slate-800 dark:text-slate-300">
+                            <td className="py-3 px-3 text-right text-slate-800 dark:text-zinc-200">
                               {formatCurrency(r.baseUtil, r.moneda as any)}
                             </td>
-                            <td className="py-3 px-3 text-right text-slate-600 dark:text-slate-400">
-                              <div className={`text-[11px] font-bold ${r.partCom >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                            <td className="py-3 px-3 text-right text-slate-600 dark:text-zinc-400">
+                              <div className={`text-[11px] font-semibold ${r.partCom < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                                 {formatCurrency(r.partCom, r.moneda as any)}
                               </div>
-                              <div className="text-[9px] text-slate-500">{r.participacionPct}% Part.</div>
+                              <div className="text-[9px] text-slate-500 dark:text-zinc-500">{r.participacionPct}% Part.</div>
                             </td>
-                            <td className="py-3 px-3 text-right font-black text-emerald-700 dark:text-emerald-400 bg-emerald-50/60 dark:bg-emerald-500/5">
+                            <td className="py-3 px-3 text-right font-bold text-emerald-700 dark:text-emerald-400 bg-emerald-50/40 dark:bg-emerald-500/5">
                               {formatCurrency(r.totalCom, r.moneda as any)}
                             </td>
-                            <td className={`py-3 px-3 text-right font-bold ${r.netoOperadora >= 0 ? 'text-amber-700 dark:text-amber-400' : 'text-rose-600 dark:text-rose-400'}`}>
+                            <td className={`py-3 px-3 text-right font-semibold ${r.netoOperadora < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                               {formatCurrency(r.netoOperadora, r.moneda as any)}
                             </td>
-                            <td className="py-3 px-3 text-right text-slate-600 dark:text-slate-400">
+                            <td className="py-3 px-3 text-right text-slate-600 dark:text-zinc-400">
                               {formatCurrency(r.saldoInit, r.moneda as any)}
                             </td>
-                            <td className="py-3 px-3 text-right text-cyan-700 dark:text-cyan-400 font-semibold">
+                            <td className="py-3 px-3 text-right text-slate-700 dark:text-zinc-300 font-semibold">
                               {r.pagosNetos !== 0 ? `-${formatCurrency(r.pagosNetos, r.moneda as any)}` : formatCurrency(0, r.moneda as any)}
                             </td>
                             <td
-                              className={`py-3 px-3.5 text-right font-black text-sm ${
-                                isDeuda ? 'text-rose-600 dark:text-rose-400' : isFavor ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-800 dark:text-slate-300'
+                              className={`py-3 px-3.5 text-right font-bold text-sm ${
+                                isDeuda ? 'text-rose-600 dark:text-rose-400' : isFavor ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-zinc-50'
                               }`}
                             >
                               {formatCurrency(r.balanceFinal, r.moneda as any)}
                             </td>
-                            <td className="py-3 px-3 text-center">
+                            <td className="py-3 px-3 text-center font-sans">
                               <span
-                                className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold uppercase ${
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase ${
                                   isDeuda
-                                    ? 'bg-rose-50 dark:bg-rose-500/20 text-rose-700 dark:text-rose-400 border border-rose-200 dark:border-rose-500/30'
+                                    ? 'bg-rose-50 dark:bg-rose-500/15 text-rose-700 dark:text-rose-400 border border-rose-200/80 dark:border-rose-500/30'
                                     : isFavor
-                                    ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30'
-                                    : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700'
+                                    ? 'bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-200/80 dark:border-emerald-500/30'
+                                    : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-400 border border-slate-200/80 dark:border-white/10'
                                 }`}
                               >
                                 {isDeuda ? 'A Pagar' : isFavor ? 'A Favor' : 'Solvente'}
@@ -3154,56 +3098,55 @@ export const PreClosureAuditTab: React.FC = () => {
   {auditMode === 'grupos' && (
     <div className="space-y-6">
       {/* 1. Macro Resumen de Grupos por Moneda */}
-      <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 shadow-sm dark:shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-100 dark:border-slate-800 gap-2 mb-4">
+      <div className={UI_LOCK.card + ' p-5'}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3.5 border-b border-slate-200/80 dark:border-white/10 gap-2 mb-4">
           <div>
-            <span className="text-[10px] font-black uppercase tracking-wider text-purple-600 dark:text-purple-400 font-mono">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400 font-mono">
               Intermediarios y Sub-Comercializadores
             </span>
-            <h3 className="text-base font-black text-slate-900 dark:text-white flex items-center gap-2">
-              <Handshake className="w-4 h-4 text-purple-500 dark:text-purple-400" />
+            <h3 className="text-base font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+              <Handshake className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               Resumen Global de Liquidación a Grupos
             </h3>
           </div>
-          <span className="text-xs text-slate-500 dark:text-slate-400 font-mono">
+          <span className="text-xs text-slate-500 dark:text-zinc-400 font-mono tabular-nums">
             {groupGroups.length} grupos registrados • {groupRows.length} cuentas por divisa
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {Object.entries(groupTotalsByCurrency).map(([mon, t]) => {
-            const flag = mon === 'BS' ? '🇻🇪' : mon === 'USD' ? '🇺🇸' : mon === 'COP' ? '🇨🇴' : '🌐';
             return (
               <div
                 key={mon}
-                className="bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-800/80 rounded-2xl p-4 space-y-2.5"
+                className="bg-slate-50 dark:bg-zinc-950/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-4 space-y-2.5"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-black text-slate-800 dark:text-white flex items-center gap-1.5 font-mono">
-                    <span>{flag}</span>
+                  <span className="text-xs font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-1.5 font-mono">
+                    <Coins className="w-3.5 h-3.5 text-slate-400" />
                     <span>{mon}</span>
                   </span>
-                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/10 text-purple-600 dark:text-purple-300 font-bold border border-purple-500/20 font-mono">
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 font-semibold border border-indigo-200/80 dark:border-indigo-500/20 font-mono tabular-nums">
                     {t.count} grupos activos
                   </span>
                 </div>
 
-                <div className="space-y-1 text-xs font-mono pt-1">
-                  <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                <div className="space-y-1 text-xs font-mono tabular-nums pt-1">
+                  <div className="flex justify-between text-slate-500 dark:text-zinc-400">
                     <span>Venta Red:</span>
-                    <span className="text-slate-900 dark:text-white font-bold">{formatCurrency(t.venta, mon)}</span>
+                    <span className="text-slate-900 dark:text-zinc-50 font-bold">{formatCurrency(t.venta, mon)}</span>
                   </div>
-                  <div className="flex justify-between text-slate-500 dark:text-slate-400">
+                  <div className="flex justify-between text-slate-500 dark:text-zinc-400">
                     <span>Com. Agencias Hijas:</span>
-                    <span className="text-rose-600 dark:text-rose-400">-{formatCurrency(t.comAgencias, mon)}</span>
+                    <span className="text-slate-700 dark:text-zinc-300">-{formatCurrency(t.comAgencias, mon)}</span>
                   </div>
-                  <div className="flex justify-between text-purple-600 dark:text-purple-300 font-bold border-t border-slate-200 dark:border-slate-800 pt-1">
+                  <div className="flex justify-between text-slate-900 dark:text-zinc-50 font-semibold border-t border-slate-200/80 dark:border-white/10 pt-1">
                     <span>Ganancia Grupos:</span>
                     <span>+{formatCurrency(t.ganancia, mon)}</span>
                   </div>
-                  <div className="flex justify-between items-center text-sm font-black pt-1 border-t border-slate-300 dark:border-slate-700">
-                    <span className="text-slate-800 dark:text-slate-200">Saldo a Liquidar:</span>
-                    <span className={t.saldoFinal > 0 ? 'text-rose-500' : t.saldoFinal < 0 ? 'text-emerald-500' : 'text-slate-400'}>
+                  <div className="flex justify-between items-center text-sm font-bold pt-1 border-t border-slate-200 dark:border-white/15">
+                    <span className="text-slate-800 dark:text-zinc-200 font-sans">Saldo a Liquidar:</span>
+                    <span className={t.saldoFinal > 0 ? 'text-rose-600 dark:text-rose-400' : t.saldoFinal < 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-500 dark:text-zinc-400'}>
                       {formatCurrency(t.saldoFinal, mon)}
                     </span>
                   </div>
@@ -3215,15 +3158,15 @@ export const PreClosureAuditTab: React.FC = () => {
       </div>
 
       {/* 2. Filtros y Búsqueda */}
-      <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl p-4 sm:p-5 shadow-sm dark:shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-3">
+      <div className={UI_LOCK.card + ' p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-3'}>
         <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Buscar por grupo o agencia hija..."
             value={groupSearchQuery}
             onChange={(e) => setGroupSearchQuery(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 rounded-xl bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:border-purple-500"
+            className={UI_LOCK.input + ' pl-9 text-xs'}
           />
         </div>
 
@@ -3231,23 +3174,23 @@ export const PreClosureAuditTab: React.FC = () => {
           <select
             value={groupStatusFilter}
             onChange={(e) => setGroupStatusFilter(e.target.value as any)}
-            className="px-3 py-2 rounded-xl bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-white focus:outline-none focus:border-purple-500 font-medium cursor-pointer"
+            className={UI_LOCK.select + ' text-xs font-medium'}
           >
             <option value="all">Todos los Estados</option>
-            <option value="pagar">🔴 Saldo a Pagar al Grupo</option>
-            <option value="cobrar">🟢 Saldo a Favor Comercializadora</option>
-            <option value="solvente">⚪ Solventes / Al Día (0.00)</option>
+            <option value="pagar">Saldo a Pagar al Grupo</option>
+            <option value="cobrar">Saldo a Favor Comercializadora</option>
+            <option value="solvente">Solventes / Al Día (0.00)</option>
           </select>
         </div>
       </div>
 
       {/* 3. Tabla Detallada de Grupos con Divisas Apiladas */}
-      <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl overflow-hidden shadow-sm dark:shadow-xl">
-        <div className="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+      <div className={UI_LOCK.tableContainer}>
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-slate-50 dark:bg-zinc-950/60">
           <div>
-            <h4 className="text-sm font-black text-slate-900 dark:text-white flex items-center gap-2">
+            <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
               <span>Matriz de Arqueo Detallada por Grupo</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-mono font-normal">
+              <span className="text-xs px-2.5 py-0.5 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-mono tabular-nums font-semibold border border-indigo-200/80 dark:border-indigo-500/30">
                 {filteredGroupRows.length} registros en {groupGroups.length} grupos
               </span>
             </h4>
@@ -3255,27 +3198,27 @@ export const PreClosureAuditTab: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto custom-scrollbar">
-          <table className="w-full text-xs font-mono">
+          <table className={UI_LOCK.table + ' font-mono tabular-nums'}>
             <thead>
-              <tr className="bg-slate-50 dark:bg-[#071217] text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider">
+              <tr className={UI_LOCK.tableThead}>
                 <th className="py-3 px-4 text-left font-sans">Grupo / Intermediario</th>
                 <th className="py-3 px-3 text-center font-sans">Divisa</th>
                 <th className="py-3 px-3 text-right">Venta Red</th>
                 <th className="py-3 px-3 text-right">Premios</th>
                 <th className="py-3 px-3 text-right">Com. Hijas</th>
-                <th className="py-3 px-3 text-right text-purple-600 dark:text-purple-400">Dif. Com.</th>
-                <th className="py-3 px-3 text-right text-purple-600 dark:text-purple-400">Dif. Part.</th>
-                <th className="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400 font-bold">Ganancia Total</th>
+                <th className="py-3 px-3 text-right">Dif. Com.</th>
+                <th className="py-3 px-3 text-right">Dif. Part.</th>
+                <th className="py-3 px-3 text-right">Ganancia Total</th>
                 <th className="py-3 px-3 text-right">Saldo Ant.</th>
                 <th className="py-3 px-3 text-right">Pagos (-)</th>
-                <th className="py-3 px-3 text-right font-black">Saldo Final</th>
+                <th className="py-3 px-3 text-right">Saldo Final</th>
                 <th className="py-3 px-4 text-center font-sans">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+            <tbody className="divide-y divide-slate-200/80 dark:divide-white/5">
               {groupGroups.length === 0 ? (
                 <tr>
-                  <td colSpan={12} className="py-12 text-center text-slate-400 font-sans">
+                  <td colSpan={12} className="py-12 text-center text-slate-400 dark:text-zinc-500 font-sans">
                     No hay registros de grupos o agencias asignadas a grupos en este ciclo.
                   </td>
                 </tr>
@@ -3290,26 +3233,26 @@ export const PreClosureAuditTab: React.FC = () => {
                         return (
                           <tr
                             key={`${row.grupoNombre}_${row.moneda}`}
-                            className="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors"
+                            className={UI_LOCK.tableTr}
                           >
                             {isFirst && (
                               <td
                                 rowSpan={rowCount}
-                                className="py-3 px-4 align-top border-r border-slate-100 dark:border-slate-800/60 bg-white dark:bg-[#0D1B22]"
+                                className="py-3 px-4 align-top border-r border-slate-200/80 dark:border-white/10 bg-white dark:bg-zinc-900"
                               >
                                 <div className="space-y-1 font-sans">
-                                  <div className="font-extrabold text-slate-900 dark:text-white text-xs flex items-center gap-1.5">
-                                    <span className="text-purple-500">🤝</span>
+                                  <div className="font-bold text-slate-900 dark:text-zinc-50 text-xs flex items-center gap-1.5">
+                                    <Handshake className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                                     <span>{row.grupoNombre}</span>
                                   </div>
-                                  <div className="text-[10px] text-slate-500 dark:text-slate-400">
+                                  <div className="text-[10px] text-slate-500 dark:text-zinc-400">
                                     Red: {(row.agenciasHijas || []).length} agencias
                                   </div>
                                   <div className="flex flex-wrap gap-1 max-w-[200px] pt-0.5">
                                     {(row.agenciasHijas || []).slice(0, 3).map((ag: string) => (
                                       <span
                                         key={ag}
-                                        className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[9px]"
+                                        className="px-1.5 py-0.2 rounded bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 text-[9px]"
                                       >
                                         {ag}
                                       </span>
@@ -3325,53 +3268,53 @@ export const PreClosureAuditTab: React.FC = () => {
                             )}
 
                             <td className="py-3 px-3 text-center">
-                              <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                              <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10">
                                 {row.moneda}
                               </span>
                             </td>
 
-                            <td className="py-3 px-3 text-right text-slate-700 dark:text-slate-200">
+                            <td className="py-3 px-3 text-right text-slate-900 dark:text-zinc-50 font-semibold">
                               {formatCurrency(row.ventaBrutaArbol, row.moneda)}
                             </td>
 
-                            <td className="py-3 px-3 text-right text-rose-600 dark:text-rose-400">
+                            <td className="py-3 px-3 text-right text-slate-700 dark:text-zinc-300">
                               -{formatCurrency(row.premiosArbol, row.moneda)}
                             </td>
 
-                            <td className="py-3 px-3 text-right text-slate-500 dark:text-slate-400">
+                            <td className="py-3 px-3 text-right text-slate-500 dark:text-zinc-400">
                               -{formatCurrency(row.comisionAgenciasHijas, row.moneda)}
                             </td>
 
-                            <td className="py-3 px-3 text-right text-purple-600 dark:text-purple-400 font-bold">
+                            <td className="py-3 px-3 text-right text-slate-900 dark:text-zinc-50 font-semibold">
                               +{formatCurrency(row.diferencialComisionGrupo, row.moneda)}
                             </td>
 
-                            <td className="py-3 px-3 text-right text-purple-600 dark:text-purple-400">
+                            <td className="py-3 px-3 text-right text-slate-700 dark:text-zinc-300">
                               {row.diferencialParticipacionGrupo > 0
                                 ? `+${formatCurrency(row.diferencialParticipacionGrupo, row.moneda)}`
                                 : '-'}
                             </td>
 
-                            <td className="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400 font-black">
+                            <td className="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400 font-bold">
                               +{formatCurrency(row.gananciaTotalGrupo, row.moneda)}
                             </td>
 
-                            <td className="py-3 px-3 text-right text-slate-500 dark:text-slate-400">
+                            <td className="py-3 px-3 text-right text-slate-500 dark:text-zinc-400">
                               {formatCurrency(row.saldoInicial, row.moneda)}
                             </td>
 
-                            <td className="py-3 px-3 text-right text-sky-600 dark:text-sky-400">
+                            <td className="py-3 px-3 text-right text-slate-700 dark:text-zinc-300">
                               {row.pagosLiquidados > 0 ? `-${formatCurrency(row.pagosLiquidados, row.moneda)}` : '-'}
                             </td>
 
-                            <td className="py-3 px-3 text-right font-black">
+                            <td className="py-3 px-3 text-right font-bold">
                               <span
                                 className={
                                   row.saldoFinal > 0
                                     ? 'text-rose-600 dark:text-rose-400'
                                     : row.saldoFinal < 0
                                     ? 'text-emerald-600 dark:text-emerald-400'
-                                    : 'text-slate-400'
+                                    : 'text-slate-500 dark:text-zinc-400'
                                 }
                               >
                                 {formatCurrency(row.saldoFinal, row.moneda)}
@@ -3383,10 +3326,10 @@ export const PreClosureAuditTab: React.FC = () => {
                                 <button
                                   type="button"
                                   onClick={() => setSelectedGroupActa(row)}
-                                  className="px-2.5 py-1 rounded-lg bg-purple-500/10 hover:bg-purple-500/20 text-purple-600 dark:text-purple-300 font-bold text-[10px] border border-purple-500/30 transition-all flex items-center gap-1 cursor-pointer"
+                                  className={UI_LOCK.buttonSecondary + ' px-2.5 py-1 text-[10px]'}
                                   title="Ver e Imprimir Acta Oficial de Liquidación"
                                 >
-                                  <FileText className="w-3.5 h-3.5" />
+                                  <FileText className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                                   <span>Acta</span>
                                 </button>
                               </div>
@@ -3407,12 +3350,12 @@ export const PreClosureAuditTab: React.FC = () => {
 
   {auditMode === 'consolidado' && (
     <div className="space-y-6">
-      <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm dark:shadow-xl">
-        <h4 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2 mb-2">
-          <Scale className="w-5 h-5 text-sky-500 dark:text-sky-400" />
+      <div className={UI_LOCK.card + ' p-5 sm:p-6'}>
+        <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-50 uppercase tracking-wider flex items-center gap-2 mb-2">
+          <Scale className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
           Conciliación Integral del Negocio: Taquillas vs Comercializador vs Operadoras
         </h4>
-        <p className="text-xs text-slate-600 dark:text-slate-400">
+        <p className="text-xs text-slate-500 dark:text-zinc-400">
           Compara en tiempo real la cartera por cobrar a las taquillas, la ganancia líquida del comercializador y los compromisos a liquidar con las casas matrices para cada moneda.
         </p>
       </div>
@@ -3424,62 +3367,63 @@ export const PreClosureAuditTab: React.FC = () => {
           if (!agTot && !opTot) return null;
           if ((!agTot || agTot.count === 0) && (!opTot || (opTot.venta === 0 && Math.abs(opTot.balanceFinal) < 0.01))) return null;
 
-          const flag = getCurrencyFlag(mon);
           const currencyName = mon;
 
           const gananciaComercializador = opTot?.totalComercializador || 0;
           const posicionNetaCartera = (agTot?.saldoFinal || 0) - (opTot?.balanceFinal || 0);
 
           return (
-            <div key={mon} className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl p-5 sm:p-6 shadow-sm dark:shadow-xl space-y-5">
-              <div className="flex items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800">
+            <div key={mon} className={UI_LOCK.card + ' p-5 sm:p-6 space-y-5'}>
+              <div className="flex items-center justify-between pb-3 border-b border-slate-200/80 dark:border-white/10">
                 <div className="flex items-center gap-3">
-                  <span className="text-2xl font-sans select-none">{flag}</span>
+                  <div className={UI_LOCK.headerIconWrap}>
+                    <Coins className="w-5 h-5" />
+                  </div>
                   <div>
-                    <h4 className="text-sm font-black text-slate-900 dark:text-white uppercase font-mono tracking-wider">
+                    <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-50 uppercase font-mono tracking-wider">
                       Balance Maestro de Ciclo {currencyName}
                     </h4>
-                    <span className="text-xs text-slate-500 dark:text-slate-400">
+                    <span className="text-xs text-slate-500 dark:text-zinc-400">
                       {agTot?.count || 0} agencias auditadas • {opTot?.count || 0} sistemas operadoras
                     </span>
                   </div>
                 </div>
-                <span className="text-xs font-mono font-bold bg-slate-100 dark:bg-slate-800 px-3 py-1 rounded-xl text-amber-700 dark:text-amber-400 border border-slate-200 dark:border-slate-700">
+                <span className="text-xs font-mono font-semibold bg-slate-100 dark:bg-zinc-800 px-3 py-1 rounded-xl text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10">
                   Semana {systemCycle.semana}
                 </span>
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 {/* Columna 1: Cartera Taquillas */}
-                <div className="bg-slate-50/90 dark:bg-[#071318] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 font-mono">
-                  <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-2">
-                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                      <Building2 className="w-4 h-4" /> 1. Cartera Taquillas
+                <div className="bg-slate-50 dark:bg-zinc-950/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-4 space-y-3 font-mono tabular-nums">
+                  <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-2">
+                    <span className="text-xs font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-1.5 font-sans">
+                      <Building2 className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> 1. Cartera Taquillas
                     </span>
                     <span className="text-[10px] text-slate-500 font-sans font-medium">Cobranza</span>
                   </div>
                   <div className="space-y-1.5 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">Arrastre Inicial:</span>
-                      <span className="text-slate-900 dark:text-slate-200 font-semibold">{formatCurrency(agTot?.saldoAnterior || 0, mon as any)}</span>
+                      <span className="text-slate-500 dark:text-zinc-400">Arrastre Inicial:</span>
+                      <span className="text-slate-900 dark:text-zinc-50 font-semibold">{formatCurrency(agTot?.saldoAnterior || 0, mon as any)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">Venta Neta Taquillas:</span>
-                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold">+{formatCurrency(agTot?.ventaNeta || 0, mon as any)}</span>
+                      <span className="text-slate-500 dark:text-zinc-400">Venta Neta Taquillas:</span>
+                      <span className="text-slate-900 dark:text-zinc-50 font-semibold">+{formatCurrency(agTot?.ventaNeta || 0, mon as any)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">Gastos Agencias:</span>
-                      <span className="text-rose-600 dark:text-rose-400 font-semibold">-{formatCurrency(agTot?.gastos || 0, mon as any)}</span>
+                      <span className="text-slate-500 dark:text-zinc-400">Gastos Agencias:</span>
+                      <span className="text-slate-700 dark:text-zinc-300 font-semibold">-{formatCurrency(agTot?.gastos || 0, mon as any)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">Cobros (Efectivo/Bancos):</span>
-                      <span className="text-cyan-700 dark:text-cyan-400 font-semibold">-{formatCurrency((agTot?.efectivoTaquilla || 0) + (agTot?.bancos || 0), mon as any)}</span>
+                      <span className="text-slate-500 dark:text-zinc-400">Cobros (Efectivo/Bancos):</span>
+                      <span className="text-slate-700 dark:text-zinc-300 font-semibold">-{formatCurrency((agTot?.efectivoTaquilla || 0) + (agTot?.bancos || 0), mon as any)}</span>
                     </div>
                   </div>
-                  <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 text-center">
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase block font-sans">Saldo Cartera Agencias</span>
-                    <span className={`text-lg font-black ${
-                      (agTot?.saldoFinal || 0) > 0 ? 'text-amber-700 dark:text-amber-400' : (agTot?.saldoFinal || 0) < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-700 dark:text-emerald-400'
+                  <div className="pt-2 border-t border-slate-200/80 dark:border-white/10 text-center">
+                    <span className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase block font-sans">Saldo Cartera Agencias</span>
+                    <span className={`text-lg font-bold ${
+                      (agTot?.saldoFinal || 0) > 0 ? 'text-slate-900 dark:text-zinc-50' : (agTot?.saldoFinal || 0) < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-emerald-600 dark:text-emerald-400'
                     }`}>
                       {formatCurrency(agTot?.saldoFinal || 0, mon as any)}
                     </span>
@@ -3487,35 +3431,35 @@ export const PreClosureAuditTab: React.FC = () => {
                 </div>
 
                 {/* Columna 2: Cartera Casas Operadoras */}
-                <div className="bg-slate-50/90 dark:bg-[#071318] border border-slate-200 dark:border-slate-800 rounded-2xl p-4 space-y-3 font-mono">
-                  <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-2">
-                    <span className="text-xs font-bold text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
-                      <Globe className="w-4 h-4" /> 2. Casas Operadoras
+                <div className="bg-slate-50 dark:bg-zinc-950/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-4 space-y-3 font-mono tabular-nums">
+                  <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-2">
+                    <span className="text-xs font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-1.5 font-sans">
+                      <Globe className="w-4 h-4 text-indigo-600 dark:text-indigo-400" /> 2. Casas Operadoras
                     </span>
                     <span className="text-[10px] text-slate-500 font-sans font-medium">Liquidación</span>
                   </div>
                   <div className="space-y-1.5 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">Arrastre Inicial:</span>
-                      <span className="text-slate-900 dark:text-slate-200 font-semibold">{formatCurrency(opTot?.saldoInit || 0, mon as any)}</span>
+                      <span className="text-slate-500 dark:text-zinc-400">Arrastre Inicial:</span>
+                      <span className="text-slate-900 dark:text-zinc-50 font-semibold">{formatCurrency(opTot?.saldoInit || 0, mon as any)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">Utilidad Casa (60%):</span>
-                      <span className="text-amber-700 dark:text-amber-400 font-semibold">+{formatCurrency(opTot?.netoOperadora || 0, mon as any)}</span>
+                      <span className="text-slate-500 dark:text-zinc-400">Utilidad Casa (60%):</span>
+                      <span className="text-slate-900 dark:text-zinc-50 font-semibold">+{formatCurrency(opTot?.netoOperadora || 0, mon as any)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">Pagos Netos Realizados:</span>
-                      <span className="text-cyan-700 dark:text-cyan-400 font-semibold">-{formatCurrency(opTot?.pagosNetos || 0, mon as any)}</span>
+                      <span className="text-slate-500 dark:text-zinc-400">Pagos Netos Realizados:</span>
+                      <span className="text-slate-700 dark:text-zinc-300 font-semibold">-{formatCurrency(opTot?.pagosNetos || 0, mon as any)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">Venta Bruta Global:</span>
-                      <span className="text-slate-700 dark:text-slate-400">{formatCurrency(opTot?.venta || 0, mon as any)}</span>
+                      <span className="text-slate-500 dark:text-zinc-400">Venta Bruta Global:</span>
+                      <span className="text-slate-700 dark:text-zinc-300">{formatCurrency(opTot?.venta || 0, mon as any)}</span>
                     </div>
                   </div>
-                  <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 text-center">
-                    <span className="text-[10px] text-slate-500 dark:text-slate-400 uppercase block font-sans">Balance Casas Operadoras</span>
-                    <span className={`text-lg font-black ${
-                      (opTot?.balanceFinal || 0) > 0.01 ? 'text-rose-600 dark:text-rose-400' : (opTot?.balanceFinal || 0) < -0.01 ? 'text-emerald-700 dark:text-emerald-400' : 'text-slate-700 dark:text-slate-300'
+                  <div className="pt-2 border-t border-slate-200/80 dark:border-white/10 text-center">
+                    <span className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase block font-sans">Balance Casas Operadoras</span>
+                    <span className={`text-lg font-bold ${
+                      (opTot?.balanceFinal || 0) > 0.01 ? 'text-rose-600 dark:text-rose-400' : (opTot?.balanceFinal || 0) < -0.01 ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-900 dark:text-zinc-50'
                     }`}>
                       {formatCurrency(opTot?.balanceFinal || 0, mon as any)}
                     </span>
@@ -3523,25 +3467,25 @@ export const PreClosureAuditTab: React.FC = () => {
                 </div>
 
                 {/* Columna 3: Resultado Comercializador */}
-                <div className="bg-slate-50/90 dark:bg-[#071318] border border-emerald-300 dark:border-emerald-500/30 rounded-2xl p-4 space-y-3 font-mono">
-                  <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-slate-800 pb-2">
-                    <span className="text-xs font-bold text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
+                <div className="bg-slate-50 dark:bg-zinc-950/70 border border-indigo-200/80 dark:border-indigo-500/30 rounded-xl p-4 space-y-3 font-mono tabular-nums">
+                  <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 pb-2">
+                    <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 flex items-center gap-1.5 font-sans">
                       <Sparkles className="w-4 h-4" /> 3. Ganancia Comercializador
                     </span>
-                    <span className="text-[10px] text-emerald-700 dark:text-emerald-400/80 font-sans font-bold">Semanal</span>
+                    <span className="text-[10px] text-emerald-600 dark:text-emerald-400 font-sans font-semibold">Semanal</span>
                   </div>
                   <div className="space-y-1.5 text-xs">
                     <div className="flex justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">Diferencial Comisión:</span>
-                      <span className="text-cyan-700 dark:text-cyan-400 font-semibold">+{formatCurrency(opTot?.difCom || 0, mon as any)}</span>
+                      <span className="text-slate-500 dark:text-zinc-400">Diferencial Comisión:</span>
+                      <span className="text-slate-900 dark:text-zinc-50 font-semibold">+{formatCurrency(opTot?.difCom || 0, mon as any)}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-slate-500 dark:text-slate-400">Participación (40%):</span>
-                      <span className="text-emerald-700 dark:text-emerald-400 font-semibold">+{formatCurrency(opTot?.partCom || 0, mon as any)}</span>
+                      <span className="text-slate-500 dark:text-zinc-400">Participación (40%):</span>
+                      <span className="text-slate-900 dark:text-zinc-50 font-semibold">+{formatCurrency(opTot?.partCom || 0, mon as any)}</span>
                     </div>
-                    <div className="flex justify-between pt-1 border-t border-slate-200/80 dark:border-slate-800">
-                      <span className="text-slate-800 dark:text-slate-300 font-bold">Ganancia Bruta:</span>
-                      <span className="text-emerald-700 dark:text-emerald-400 font-bold">{formatCurrency(gananciaComercializador, mon as any)}</span>
+                    <div className="flex justify-between pt-1 border-t border-slate-200/80 dark:border-white/10">
+                      <span className="text-slate-800 dark:text-zinc-200 font-bold">Ganancia Bruta:</span>
+                      <span className="text-slate-900 dark:text-zinc-50 font-bold">{formatCurrency(gananciaComercializador, mon as any)}</span>
                     </div>
                     <div className="flex justify-between text-rose-600 dark:text-rose-400 text-xs">
                       <span>Gastos Comercializadora (-):</span>
@@ -3549,11 +3493,11 @@ export const PreClosureAuditTab: React.FC = () => {
                         -{formatCurrency(adminExpenses.filter((g) => g.moneda === mon).reduce((a, b) => a + b.monto, 0), mon as any)}
                       </span>
                     </div>
-                    <div className="flex justify-between pt-1 border-t border-slate-200/80 dark:border-slate-800 bg-slate-100 dark:bg-slate-900/70 p-1.5 rounded-lg">
-                      <span className="text-slate-900 dark:text-white font-black text-xs">Utilidad Neta Real:</span>
-                      <span className={`font-black text-xs ${
+                    <div className="flex justify-between pt-1 border-t border-slate-200/80 dark:border-white/10 bg-white dark:bg-zinc-900 p-2 rounded-lg">
+                      <span className="text-slate-900 dark:text-zinc-50 font-bold text-xs font-sans">Utilidad Neta Real:</span>
+                      <span className={`font-bold text-xs ${
                         gananciaComercializador - adminExpenses.filter((g) => g.moneda === mon).reduce((a, b) => a + b.monto, 0) >= 0
-                          ? 'text-emerald-700 dark:text-emerald-400'
+                          ? 'text-emerald-600 dark:text-emerald-400'
                           : 'text-rose-600 dark:text-rose-400'
                       }`}>
                         {formatCurrency(
@@ -3563,10 +3507,10 @@ export const PreClosureAuditTab: React.FC = () => {
                       </span>
                     </div>
                   </div>
-                  <div className="pt-2 border-t border-slate-200/80 dark:border-slate-800 text-center bg-emerald-50 dark:bg-emerald-950/20 rounded-xl p-2 border border-emerald-200 dark:border-emerald-500/20">
-                    <span className="text-[10px] text-emerald-800 dark:text-emerald-300 uppercase block font-bold font-sans">Posición Neta (Agencias - Operadoras)</span>
-                    <span className={`text-lg font-black ${
-                      posicionNetaCartera >= 0 ? 'text-emerald-700 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+                  <div className="pt-2 border-t border-slate-200/80 dark:border-white/10 text-center bg-slate-950 text-white rounded-xl p-2.5">
+                    <span className="text-[10px] text-slate-300 uppercase block font-semibold font-sans">Posición Neta (Agencias - Operadoras)</span>
+                    <span className={`text-lg font-bold ${
+                      posicionNetaCartera >= 0 ? 'text-emerald-400' : 'text-rose-400'
                     }`}>
                       {formatCurrency(posicionNetaCartera, mon as any)}
                     </span>

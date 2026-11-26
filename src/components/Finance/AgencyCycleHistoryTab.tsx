@@ -20,7 +20,6 @@ import {
   Download,
   FileSpreadsheet,
   FileText,
-  X,
   ChevronRight,
   CheckCircle2,
   AlertTriangle,
@@ -30,8 +29,13 @@ import {
   QrCode,
   Layers,
   Clock,
-  Printer
+  Printer,
+  Coins,
+  History,
+  CalendarDays,
 } from 'lucide-react';
+import { UI_LOCK } from '../../styles/uiDesignLock';
+import { ModalDrawer } from '../Common/ModalDrawer';
 
 interface CycleHistoryRow {
   id: string;
@@ -557,16 +561,16 @@ export const AgencyCycleHistoryTab: React.FC<{ initialAgency?: string }> = ({ in
   return (
     <div className="space-y-6 max-w-7xl mx-auto">
       {/* Header & Controls Card */}
-      <div className="bg-[#0D1B22] border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
+      <div className={UI_LOCK.card + ' p-5 sm:p-6 space-y-5'}>
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
-            <h2 className="text-xl sm:text-2xl font-black text-white flex items-center gap-2.5">
-              <span className="p-2 rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+            <h2 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2.5 tracking-tight">
+              <span className={UI_LOCK.headerIconWrap}>
                 <Layers className="w-5 h-5" />
               </span>
               Histórico Individual por Taquilla
             </h2>
-            <p className="text-xs sm:text-sm text-slate-400 mt-1">
+            <p className="text-xs sm:text-sm text-slate-500 dark:text-zinc-400 mt-1">
               Kardex y estado de cuenta cronológico de ganancias, recaudaciones de efectivo, bancos y reposición de premios.
             </p>
           </div>
@@ -575,7 +579,7 @@ export const AgencyCycleHistoryTab: React.FC<{ initialAgency?: string }> = ({ in
             <button
               onClick={handleExportCSV}
               disabled={activeRows.length === 0}
-              className="px-3.5 py-2 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-semibold flex items-center gap-1.5 transition-all border border-emerald-500/30 cursor-pointer disabled:opacity-50"
+              className={UI_LOCK.buttonPrimary + ' text-xs'}
             >
               <Download className="w-3.5 h-3.5" />
               Exportar CSV
@@ -583,7 +587,7 @@ export const AgencyCycleHistoryTab: React.FC<{ initialAgency?: string }> = ({ in
 
             <button
               onClick={() => window.print()}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-all border border-slate-700 cursor-pointer"
+              className={UI_LOCK.buttonSecondary + ' text-xs'}
             >
               <Printer className="w-3.5 h-3.5" />
               Imprimir
@@ -592,7 +596,7 @@ export const AgencyCycleHistoryTab: React.FC<{ initialAgency?: string }> = ({ in
             <button
               onClick={loadAllHistoryData}
               disabled={isLoading}
-              className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-semibold flex items-center gap-1.5 transition-all border border-slate-700 cursor-pointer disabled:opacity-50"
+              className={UI_LOCK.buttonSecondary + ' text-xs'}
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isLoading ? 'animate-spin' : ''}`} />
               Actualizar
@@ -601,16 +605,17 @@ export const AgencyCycleHistoryTab: React.FC<{ initialAgency?: string }> = ({ in
         </div>
 
         {/* Filter Controls Row */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t border-slate-800/80">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-3 border-t border-slate-200/80 dark:border-white/10">
           {/* 1. Agency Selector */}
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-              🏢 Seleccionar Taquilla / Agencia:
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5 mb-1.5">
+              <Building2 className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
+              <span>Seleccionar Taquilla / Agencia</span>
             </label>
             <select
               value={selectedAgencyName}
               onChange={(e) => setSelectedAgencyName(e.target.value)}
-              className="w-full bg-[#071217] border border-slate-700 rounded-xl px-3.5 py-2 text-xs font-bold text-white focus:outline-none focus:border-emerald-500 cursor-pointer"
+              className={UI_LOCK.select + ' font-semibold'}
             >
               {agencies.map((ag) => (
                 <option key={ag.id} value={ag.nombre_agencia.toUpperCase()}>
@@ -622,21 +627,22 @@ export const AgencyCycleHistoryTab: React.FC<{ initialAgency?: string }> = ({ in
 
           {/* 2. Currency Selector */}
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-              💰 Moneda:
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5 mb-1.5">
+              <Coins className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
+              <span>Moneda</span>
             </label>
-            <div className="flex items-center bg-[#071217] p-1 rounded-xl border border-slate-700">
+            <div className="flex items-center bg-slate-100 dark:bg-zinc-950 p-1 rounded-xl border border-slate-200/80 dark:border-white/10">
               {(['BS', 'USD', 'COP'] as const).map((m) => (
                 <button
                   key={m}
                   onClick={() => setSelectedCurrency(m)}
-                  className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer font-mono ${
                     selectedCurrency === m
-                      ? 'bg-emerald-500 text-slate-950 shadow-md font-black'
-                      : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                   }`}
                 >
-                  {m === 'BS' ? '🔵 BS' : m === 'USD' ? '🟢 USD' : '🟡 COP'}
+                  {m}
                 </button>
               ))}
             </div>
@@ -644,125 +650,140 @@ export const AgencyCycleHistoryTab: React.FC<{ initialAgency?: string }> = ({ in
 
           {/* 3. Periodicity Switch (Semanal / Mensual) */}
           <div>
-            <label className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-              📅 Periodicidad:
+            <label className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5 mb-1.5">
+              <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
+              <span>Periodicidad</span>
             </label>
-            <div className="flex items-center bg-[#071217] p-1 rounded-xl border border-slate-700">
+            <div className="flex items-center bg-slate-100 dark:bg-zinc-950 p-1 rounded-xl border border-slate-200/80 dark:border-white/10">
               <button
                 onClick={() => setPeriodicity('semanal')}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                   periodicity === 'semanal'
-                    ? 'bg-emerald-500 text-slate-950 shadow-md font-black'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                 }`}
               >
-                📅 Semanal (Ciclos)
+                <Calendar className="w-3.5 h-3.5" />
+                <span>Semanal (Ciclos)</span>
               </button>
               <button
                 onClick={() => setPeriodicity('mensual')}
-                className={`flex-1 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`flex-1 py-1.5 rounded-lg text-xs font-semibold transition-all cursor-pointer inline-flex items-center justify-center gap-1.5 ${
                   periodicity === 'mensual'
-                    ? 'bg-emerald-500 text-slate-950 shadow-md font-black'
-                    : 'text-slate-400 hover:text-white hover:bg-slate-800/40'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
                 }`}
               >
-                🗓️ Mensual (Consolidado)
+                <CalendarDays className="w-3.5 h-3.5" />
+                <span>Mensual</span>
               </button>
             </div>
           </div>
         </div>
       </div>
 
-      {/* KPI Cards for Selected Agency */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3.5">
-        <div className="bg-[#0D1B22] border border-slate-800 p-4 rounded-2xl shadow-lg">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+      {/* Unified KPI Bar for Selected Agency */}
+      <div className="bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl shadow-xs grid grid-cols-2 md:grid-cols-4 divide-y md:divide-y-0 md:divide-x divide-slate-200/80 dark:divide-white/10">
+        <div className="p-4 sm:p-5">
+          <span className={UI_LOCK.kpiLabel + ' block mb-1.5'}>
             Saldo Actual Acumulado
           </span>
           <div
-            className={`text-lg sm:text-xl font-black font-mono ${
+            className={`text-lg sm:text-xl font-bold font-mono tabular-nums tracking-tight ${
               kpis.saldoActual > 0
-                ? 'text-rose-400'
+                ? 'text-rose-600 dark:text-rose-400'
                 : kpis.saldoActual < 0
-                ? 'text-cyan-400'
-                : 'text-emerald-400'
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : 'text-slate-900 dark:text-zinc-50'
             }`}
           >
             {formatCurrency(kpis.saldoActual, selectedCurrency)}
           </div>
-          <span className="text-[10px] text-slate-500 block mt-1">
-            {kpis.saldoActual > 0
-              ? '⚠️ Saldo pendiente por cobrar'
-              : kpis.saldoActual < 0
-              ? '🎁 Saldo a favor de la agencia'
-              : '✅ Taquilla al día'}
+          <span className="text-[10px] text-slate-500 dark:text-zinc-400 flex items-center gap-1 mt-1">
+            {kpis.saldoActual > 0 ? (
+              <>
+                <AlertTriangle className="w-3 h-3 text-rose-500" />
+                <span>Saldo pendiente por cobrar</span>
+              </>
+            ) : kpis.saldoActual < 0 ? (
+              <>
+                <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                <span>Saldo a favor de la agencia</span>
+              </>
+            ) : (
+              <>
+                <CheckCircle2 className="w-3 h-3 text-emerald-500" />
+                <span>Taquilla al día</span>
+              </>
+            )}
           </span>
         </div>
 
-        <div className="bg-[#0D1B22] border border-slate-800 p-4 rounded-2xl shadow-lg">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+        <div className="p-4 sm:p-5">
+          <span className={UI_LOCK.kpiLabel + ' block mb-1.5'}>
             Utilidad Neta Total
           </span>
           <div
-            className={`text-lg sm:text-xl font-black font-mono ${
-              kpis.ventaNetaTotal >= 0 ? 'text-emerald-400' : 'text-rose-400'
+            className={`text-lg sm:text-xl font-bold font-mono tabular-nums tracking-tight ${
+              kpis.ventaNetaTotal < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'
             }`}
           >
             {formatCurrency(kpis.ventaNetaTotal, selectedCurrency)}
           </div>
-          <span className="text-[10px] text-slate-500 block mt-1">
+          <span className="text-[10px] text-slate-500 dark:text-zinc-400 block mt-1">
             Ganancia / Pérdida en ventas
           </span>
         </div>
 
-        <div className="bg-[#0D1B22] border border-slate-800 p-4 rounded-2xl shadow-lg">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+        <div className="p-4 sm:p-5">
+          <span className={UI_LOCK.kpiLabel + ' block mb-1.5'}>
             Total Cobros Recaudados
           </span>
-          <div className="text-lg sm:text-xl font-black font-mono text-sky-400">
+          <div className="text-lg sm:text-xl font-bold font-mono tabular-nums tracking-tight text-slate-900 dark:text-zinc-50">
             {formatCurrency(kpis.cobrosTotal, selectedCurrency)}
           </div>
-          <span className="text-[10px] text-slate-500 block mt-1">
+          <span className="text-[10px] text-slate-500 dark:text-zinc-400 block mt-1">
             Efectivo QR + Transferencias
           </span>
         </div>
 
-        <div className="bg-[#0D1B22] border border-slate-800 p-4 rounded-2xl shadow-lg">
-          <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
+        <div className="p-4 sm:p-5">
+          <span className={UI_LOCK.kpiLabel + ' block mb-1.5'}>
             Premios Repuestos
           </span>
-          <div className="text-lg sm:text-xl font-black font-mono text-amber-400">
+          <div className="text-lg sm:text-xl font-bold font-mono tabular-nums tracking-tight text-slate-900 dark:text-zinc-50">
             {formatCurrency(kpis.premiosTotal, selectedCurrency)}
           </div>
-          <span className="text-[10px] text-slate-500 block mt-1">
+          <span className="text-[10px] text-slate-500 dark:text-zinc-400 block mt-1">
             Abonos de la Operadora
           </span>
         </div>
       </div>
 
       {/* Main Historical Table */}
-      <div className="bg-[#0D1B22] border border-slate-800 rounded-3xl overflow-hidden shadow-xl">
-        <div className="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/30">
+      <div className={UI_LOCK.tableContainer}>
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 dark:bg-zinc-950/60">
           <div>
-            <h3 className="text-sm font-bold text-white uppercase tracking-wider flex items-center gap-2">
+            <h3 className="text-sm font-bold text-slate-900 dark:text-zinc-50 uppercase tracking-wider flex items-center gap-2">
+              <History className="w-4 h-4 text-slate-400 dark:text-zinc-400" />
               <span>
-                {periodicity === 'semanal' ? '📜 Historial Cronológico de Ciclos' : '🗓️ Historial Consolidado Mensual'}
+                {periodicity === 'semanal' ? 'Historial Cronológico de Ciclos' : 'Historial Consolidado Mensual'}
               </span>
-              <span className="text-emerald-400 font-black">({selectedAgencyName})</span>
+              <span className="text-indigo-600 dark:text-indigo-400">({selectedAgencyName})</span>
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
               Haga clic en cualquier fila para desplegar el desglose de comprobantes, tokens QR y transferencias.
             </p>
           </div>
 
-          <span className="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700 self-start sm:self-auto">
+          <span className="px-2.5 py-1 rounded-md text-[11px] font-semibold font-mono tabular-nums bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10 self-start sm:self-auto">
             {activeRows.length} {periodicity === 'semanal' ? 'períodos' : 'meses'} registrados
           </span>
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs border-collapse">
-            <thead className="bg-[#071217] text-slate-400 border-b border-slate-800 font-bold uppercase tracking-wider">
+          <table className={UI_LOCK.table}>
+            <thead className={UI_LOCK.tableThead}>
               <tr>
                 <th className="py-3 px-4">Período / Ciclo</th>
                 <th className="py-3 px-4 text-right">Arrastre Inicial</th>
@@ -776,10 +797,10 @@ export const AgencyCycleHistoryTab: React.FC<{ initialAgency?: string }> = ({ in
                 <th className="py-3 px-3 text-center">Detalle</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/80 font-mono">
+            <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 font-mono tabular-nums">
               {activeRows.length === 0 ? (
                 <tr>
-                  <td colSpan={10} className="py-12 text-center text-slate-500 font-sans">
+                  <td colSpan={10} className="py-12 text-center text-slate-500 dark:text-zinc-400 font-sans">
                     No se encontraron registros históricos para esta agencia en {selectedCurrency}.
                   </td>
                 </tr>
@@ -788,62 +809,58 @@ export const AgencyCycleHistoryTab: React.FC<{ initialAgency?: string }> = ({ in
                   <tr
                     key={row.id}
                     onClick={() => setSelectedDrilldownRow(row)}
-                    className="hover:bg-slate-800/40 transition-colors cursor-pointer group"
+                    className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors cursor-pointer group"
                   >
                     <td className="py-3.5 px-4 font-sans">
-                      <div className="font-bold text-white flex items-center gap-1.5">
+                      <div className="font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-1.5">
                         {row.periodo_label}
                         {row.is_active_cycle && (
-                          <span className="px-1.5 py-0.5 rounded text-[9px] font-black uppercase bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                          <span className="px-1.5 py-0.5 rounded text-[9px] font-bold uppercase bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30">
                             Activo
                           </span>
                         )}
                       </div>
-                      <span className="text-[10px] text-slate-500 block">{row.rango_fechas}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-zinc-400 block">{row.rango_fechas}</span>
                     </td>
 
-                    <td className="py-3.5 px-4 text-right text-slate-400">
+                    <td className="py-3.5 px-4 text-right text-slate-600 dark:text-zinc-400">
                       {formatCurrency(row.arrastre_inicial, selectedCurrency)}
                     </td>
 
                     <td
                       className={`py-3.5 px-4 text-right font-semibold ${
-                        row.venta_neta > 0
-                          ? 'text-emerald-400'
-                          : row.venta_neta < 0
-                          ? 'text-rose-400'
-                          : 'text-slate-400'
+                        row.venta_neta < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'
                       }`}
                     >
                       {row.venta_neta > 0 ? '+' : ''}
                       {formatCurrency(row.venta_neta, selectedCurrency)}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right text-rose-400">
+                    <td className="py-3.5 px-4 text-right text-slate-700 dark:text-zinc-300">
                       {row.efectivo_qr > 0 ? `-${formatCurrency(row.efectivo_qr, selectedCurrency)}` : '0.00'}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right text-sky-400">
+                    <td className="py-3.5 px-4 text-right text-slate-700 dark:text-zinc-300">
                       {row.bancos > 0 ? `-${formatCurrency(row.bancos, selectedCurrency)}` : '0.00'}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right text-amber-400">
+                    <td className="py-3.5 px-4 text-right text-slate-700 dark:text-zinc-300">
                       {row.reposicion_premios > 0
                         ? `+${formatCurrency(row.reposicion_premios, selectedCurrency)}`
                         : '0.00'}
                     </td>
 
-                    <td className="py-3.5 px-4 text-right text-rose-400/80">
+                    <td className="py-3.5 px-4 text-right text-slate-700 dark:text-zinc-300">
                       {row.gastos > 0 ? `-${formatCurrency(row.gastos, selectedCurrency)}` : '0.00'}
                     </td>
 
                     <td
-                      className={`py-3.5 px-4 text-right font-black ${
+                      className={`py-3.5 px-4 text-right font-bold ${
                         row.saldo_final > 0
-                          ? 'text-rose-400'
+                          ? 'text-rose-600 dark:text-rose-400'
                           : row.saldo_final < 0
-                          ? 'text-cyan-400'
-                          : 'text-emerald-400'
+                          ? 'text-emerald-600 dark:text-emerald-400'
+                          : 'text-slate-900 dark:text-zinc-50'
                       }`}
                     >
                       {formatCurrency(row.saldo_final, selectedCurrency)}
@@ -851,22 +868,22 @@ export const AgencyCycleHistoryTab: React.FC<{ initialAgency?: string }> = ({ in
 
                     <td className="py-3.5 px-4 text-center font-sans">
                       {row.status === 'pagado' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30">
                           <CheckCircle2 className="w-3 h-3" /> Solvente
                         </span>
                       ) : row.status === 'pendiente' ? (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30">
                           <AlertTriangle className="w-3 h-3" /> Por Cobrar
                         </span>
                       ) : (
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-cyan-500/20 text-cyan-400 border border-cyan-500/30">
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30">
                           A Favor
                         </span>
                       )}
                     </td>
 
                     <td className="py-3.5 px-3 text-center">
-                      <ChevronRight className="w-4 h-4 text-slate-500 group-hover:text-emerald-400 transition-colors mx-auto" />
+                      <ChevronRight className="w-4 h-4 text-slate-400 group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors mx-auto" />
                     </td>
                   </tr>
                 ))
@@ -876,234 +893,213 @@ export const AgencyCycleHistoryTab: React.FC<{ initialAgency?: string }> = ({ in
         </div>
       </div>
 
-      {/* Slide-over Drawer / Modal for Detailed Drilldown */}
-      {selectedDrilldownRow && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/70 backdrop-blur-xs animate-fade-in">
-          <div className="bg-[#0D1B22] border-l border-slate-800 w-full max-w-2xl h-full flex flex-col shadow-2xl overflow-hidden">
-            {/* Drawer Header */}
-            <div className="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/60">
-              <div className="flex items-center gap-3">
-                <div className="p-2.5 rounded-2xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
-                  <Receipt className="w-5 h-5" />
-                </div>
-                <div>
-                  <h3 className="text-base font-black text-white">
-                    Detalle Auditado: {selectedAgencyName}
-                  </h3>
-                  <p className="text-xs text-slate-400">
-                    {selectedDrilldownRow.periodo_label} ({selectedDrilldownRow.rango_fechas})
-                  </p>
-                </div>
+      {/* Slide-over Drawer for Detailed Drilldown */}
+      <ModalDrawer
+        isOpen={Boolean(selectedDrilldownRow)}
+        onClose={() => setSelectedDrilldownRow(null)}
+        title={`Detalle Auditado: ${selectedAgencyName}`}
+        subtitle={selectedDrilldownRow ? `${selectedDrilldownRow.periodo_label} (${selectedDrilldownRow.rango_fechas})` : undefined}
+        icon={<Receipt className="w-4 h-4" />}
+        size="xl"
+      >
+        {selectedDrilldownRow && (
+          <div className="space-y-6 text-xs font-sans">
+            {/* Summary Balance Strip */}
+            <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 grid grid-cols-3 gap-3 text-center">
+              <div>
+                <span className="text-[10px] text-slate-500 dark:text-zinc-400 block uppercase font-semibold">Arrastre Inicial</span>
+                <span className="text-xs font-mono tabular-nums font-bold text-slate-900 dark:text-zinc-50">
+                  {formatCurrency(selectedDrilldownRow.arrastre_inicial, selectedCurrency)}
+                </span>
               </div>
-
-              <button
-                onClick={() => setSelectedDrilldownRow(null)}
-                className="p-2 text-slate-400 hover:text-white rounded-xl hover:bg-slate-800 transition-colors cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
+              <div>
+                <span className="text-[10px] text-slate-500 dark:text-zinc-400 block uppercase font-semibold">Venta Neta Período</span>
+                <span
+                  className={`text-xs font-mono tabular-nums font-bold ${
+                    selectedDrilldownRow.venta_neta >= 0 ? 'text-slate-900 dark:text-zinc-50' : 'text-rose-600 dark:text-rose-400'
+                  }`}
+                >
+                  {formatCurrency(selectedDrilldownRow.venta_neta, selectedCurrency)}
+                </span>
+              </div>
+              <div>
+                <span className="text-[10px] text-slate-500 dark:text-zinc-400 block uppercase font-semibold">Saldo Final</span>
+                <span
+                  className={`text-xs font-mono tabular-nums font-bold ${
+                    selectedDrilldownRow.saldo_final > 0
+                      ? 'text-rose-600 dark:text-rose-400'
+                      : selectedDrilldownRow.saldo_final < 0
+                      ? 'text-emerald-600 dark:text-emerald-400'
+                      : 'text-slate-900 dark:text-zinc-50'
+                  }`}
+                >
+                  {formatCurrency(selectedDrilldownRow.saldo_final, selectedCurrency)}
+                </span>
+              </div>
             </div>
 
-            {/* Drawer Content */}
-            <div className="flex-1 overflow-y-auto p-6 space-y-6 text-xs font-sans">
-              {/* Summary Balance Strip */}
-              <div className="p-4 rounded-2xl bg-[#071217] border border-slate-800 grid grid-cols-3 gap-3 text-center">
-                <div>
-                  <span className="text-[10px] text-slate-500 block uppercase font-bold">Arrastre Inicial</span>
-                  <span className="text-xs font-mono font-bold text-slate-300">
-                    {formatCurrency(selectedDrilldownRow.arrastre_inicial, selectedCurrency)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-500 block uppercase font-bold">Venta Neta Período</span>
-                  <span
-                    className={`text-xs font-mono font-bold ${
-                      selectedDrilldownRow.venta_neta >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                    }`}
-                  >
-                    {formatCurrency(selectedDrilldownRow.venta_neta, selectedCurrency)}
-                  </span>
-                </div>
-                <div>
-                  <span className="text-[10px] text-slate-500 block uppercase font-bold">Saldo Final</span>
-                  <span
-                    className={`text-xs font-mono font-black ${
-                      selectedDrilldownRow.saldo_final > 0
-                        ? 'text-rose-400'
-                        : selectedDrilldownRow.saldo_final < 0
-                        ? 'text-cyan-400'
-                        : 'text-emerald-400'
-                    }`}
-                  >
-                    {formatCurrency(selectedDrilldownRow.saldo_final, selectedCurrency)}
-                  </span>
-                </div>
+            {/* Section 1: Cobradores en Ruta QR */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h4 className="font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                  <QrCode className="w-4 h-4 text-slate-400 dark:text-zinc-400" />
+                  <span>Recaudaciones en Ruta (Cobradores QR)</span>
+                </h4>
+                <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-zinc-50">
+                  -{formatCurrency(selectedDrilldownRow.efectivo_qr, selectedCurrency)}
+                </span>
               </div>
 
-              {/* Section 1: Cobradores en Ruta QR */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-white flex items-center gap-2">
-                    <QrCode className="w-4 h-4 text-emerald-400" />
-                    <span>Recaudaciones en Ruta (Cobradores QR)</span>
-                  </h4>
-                  <span className="font-mono font-bold text-rose-400">
-                    -{formatCurrency(selectedDrilldownRow.efectivo_qr, selectedCurrency)}
-                  </span>
-                </div>
-
-                {selectedDrilldownRow.vouchers.cobradores_qr.length === 0 ? (
-                  <p className="text-slate-500 text-[11px] p-3 rounded-xl bg-slate-900/40 border border-slate-800/60">
-                    No hubo entregas a cobradores QR registradas en este período.
-                  </p>
-                ) : (
-                  <div className="space-y-1.5">
-                    {selectedDrilldownRow.vouchers.cobradores_qr.map((v: any, idx: number) => (
-                      <div
-                        key={idx}
-                        className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between"
-                      >
-                        <div>
-                          <span className="font-bold text-white block">
-                            {v.qr_token || 'Recaudación QR'}
-                          </span>
-                          <span className="text-[10px] text-slate-400">
-                            Fecha: {formatDate(v.fecha || v.created_at)} &bull; Cobrador:{' '}
-                            {v.supervisor_nombre || v.cajero_nombre || 'Asignado'}
-                          </span>
-                        </div>
-                        <span className="font-mono font-bold text-rose-400">
-                          -{formatCurrency(v.monto, selectedCurrency)}
+              {selectedDrilldownRow.vouchers.cobradores_qr.length === 0 ? (
+                <p className="text-slate-500 dark:text-zinc-400 text-[11px] p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/50 border border-slate-200/80 dark:border-white/10">
+                  No hubo entregas a cobradores QR registradas en este período.
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {selectedDrilldownRow.vouchers.cobradores_qr.map((v: any, idx: number) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 flex items-center justify-between"
+                    >
+                      <div>
+                        <span className="font-bold text-slate-900 dark:text-zinc-50 block">
+                          {v.qr_token || 'Recaudación QR'}
+                        </span>
+                        <span className="text-[10px] text-slate-500 dark:text-zinc-400">
+                          Fecha: {formatDate(v.fecha || v.created_at)} &bull; Cobrador:{' '}
+                          {v.supervisor_nombre || v.cajero_nombre || 'Asignado'}
                         </span>
                       </div>
-                    ))}
-                  </div>
-                )}
+                      <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-zinc-50">
+                        -{formatCurrency(v.monto, selectedCurrency)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Section 2: Gestión Bancaria */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h4 className="font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                  <CreditCard className="w-4 h-4 text-slate-400 dark:text-zinc-400" />
+                  <span>Gestión Bancaria (Transferencias y Pago Móvil)</span>
+                </h4>
+                <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-zinc-50">
+                  -{formatCurrency(selectedDrilldownRow.bancos, selectedCurrency)}
+                </span>
               </div>
 
-              {/* Section 2: Gestión Bancaria */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-white flex items-center gap-2">
-                    <CreditCard className="w-4 h-4 text-sky-400" />
-                    <span>Gestión Bancaria (Transferencias y Pago Móvil)</span>
-                  </h4>
-                  <span className="font-mono font-bold text-sky-400">
-                    -{formatCurrency(selectedDrilldownRow.bancos, selectedCurrency)}
-                  </span>
-                </div>
-
-                {selectedDrilldownRow.vouchers.bancos.length === 0 ? (
-                  <p className="text-slate-500 text-[11px] p-3 rounded-xl bg-slate-900/40 border border-slate-800/60">
-                    No hubo transferencias bancarias registradas en este período.
-                  </p>
-                ) : (
-                  <div className="space-y-1.5">
-                    {selectedDrilldownRow.vouchers.bancos.map((v: any, idx: number) => (
-                      <div
-                        key={idx}
-                        className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between"
-                      >
-                        <div>
-                          <span className="font-bold text-white block">
-                            {v.referencia ? `REF: ${v.referencia}` : 'Transferencia Bancaria'}
-                          </span>
-                          <span className="text-[10px] text-slate-400">
-                            Fecha: {formatDate(v.fecha || v.created_at)} &bull; Pagador:{' '}
-                            {v.datos_pagador || v.pagador || 'Agencia'}
-                          </span>
-                        </div>
-                        <span className="font-mono font-bold text-sky-400">
-                          -{formatCurrency(v.monto, selectedCurrency)}
+              {selectedDrilldownRow.vouchers.bancos.length === 0 ? (
+                <p className="text-slate-500 dark:text-zinc-400 text-[11px] p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/50 border border-slate-200/80 dark:border-white/10">
+                  No hubo transferencias bancarias registradas en este período.
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {selectedDrilldownRow.vouchers.bancos.map((v: any, idx: number) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 flex items-center justify-between"
+                    >
+                      <div>
+                        <span className="font-bold text-slate-900 dark:text-zinc-50 block">
+                          {v.referencia ? `REF: ${v.referencia}` : 'Transferencia Bancaria'}
+                        </span>
+                        <span className="text-[10px] text-slate-500 dark:text-zinc-400">
+                          Fecha: {formatDate(v.fecha || v.created_at)} &bull; Pagador:{' '}
+                          {v.datos_pagador || v.pagador || 'Agencia'}
                         </span>
                       </div>
-                    ))}
-                  </div>
-                )}
+                      <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-zinc-50">
+                        -{formatCurrency(v.monto, selectedCurrency)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            {/* Section 3: Reposición de Premios */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h4 className="font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                  <DollarSign className="w-4 h-4 text-slate-400 dark:text-zinc-400" />
+                  <span>Reposición de Premios (Abonos Operadora)</span>
+                </h4>
+                <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-zinc-50">
+                  +{formatCurrency(selectedDrilldownRow.reposicion_premios, selectedCurrency)}
+                </span>
               </div>
 
-              {/* Section 3: Reposición de Premios */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-white flex items-center gap-2">
-                    <DollarSign className="w-4 h-4 text-amber-400" />
-                    <span>Reposición de Premios (Abonos Operadora)</span>
-                  </h4>
-                  <span className="font-mono font-bold text-amber-400">
+              {selectedDrilldownRow.reposicion_premios === 0 ? (
+                <p className="text-slate-500 dark:text-zinc-400 text-[11px] p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/50 border border-slate-200/80 dark:border-white/10">
+                  Sin abonos de reposición de premios en este período.
+                </p>
+              ) : (
+                <div className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 flex items-center justify-between">
+                  <div>
+                    <span className="font-bold text-slate-900 dark:text-zinc-50 block">Reposición de Premios / Abono por Pérdida</span>
+                    <span className="text-[10px] text-slate-500 dark:text-zinc-400">Acreditado por la administración central</span>
+                  </div>
+                  <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-zinc-50">
                     +{formatCurrency(selectedDrilldownRow.reposicion_premios, selectedCurrency)}
                   </span>
                 </div>
-
-                {selectedDrilldownRow.reposicion_premios === 0 ? (
-                  <p className="text-slate-500 text-[11px] p-3 rounded-xl bg-slate-900/40 border border-slate-800/60">
-                    Sin abonos de reposición de premios en este período.
-                  </p>
-                ) : (
-                  <div className="p-3 rounded-xl bg-amber-500/10 border border-amber-500/20 flex items-center justify-between">
-                    <div>
-                      <span className="font-bold text-amber-300 block">Reposición de Premios / Abono por Pérdida</span>
-                      <span className="text-[10px] text-slate-400">Acreditado por la administración central</span>
-                    </div>
-                    <span className="font-mono font-bold text-amber-400">
-                      +{formatCurrency(selectedDrilldownRow.reposicion_premios, selectedCurrency)}
-                    </span>
-                  </div>
-                )}
-              </div>
-
-              {/* Section 4: Gastos */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <h4 className="font-bold text-white flex items-center gap-2">
-                    <Receipt className="w-4 h-4 text-rose-400" />
-                    <span>Gastos Operativos de Taquilla</span>
-                  </h4>
-                  <span className="font-mono font-bold text-rose-400">
-                    -{formatCurrency(selectedDrilldownRow.gastos, selectedCurrency)}
-                  </span>
-                </div>
-
-                {selectedDrilldownRow.vouchers.gastos.length === 0 ? (
-                  <p className="text-slate-500 text-[11px] p-3 rounded-xl bg-slate-900/40 border border-slate-800/60">
-                    Sin gastos reportados en este período.
-                  </p>
-                ) : (
-                  <div className="space-y-1.5">
-                    {selectedDrilldownRow.vouchers.gastos.map((v: any, idx: number) => (
-                      <div
-                        key={idx}
-                        className="p-3 rounded-xl bg-slate-900/60 border border-slate-800 flex items-center justify-between"
-                      >
-                        <div>
-                          <span className="font-bold text-white block">
-                            {v.concepto || v.descripcion || 'Gasto Operativo'}
-                          </span>
-                          <span className="text-[10px] text-slate-400">
-                            Fecha: {formatDate(v.fecha || v.created_at)}
-                          </span>
-                        </div>
-                        <span className="font-mono font-bold text-rose-400">
-                          -{formatCurrency(v.monto, selectedCurrency)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
+              )}
             </div>
 
-            {/* Drawer Footer */}
-            <div className="p-4 border-t border-slate-800 bg-slate-900/80 flex justify-end">
+            {/* Section 4: Gastos */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <h4 className="font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                  <Receipt className="w-4 h-4 text-slate-400 dark:text-zinc-400" />
+                  <span>Gastos Operativos de Taquilla</span>
+                </h4>
+                <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-zinc-50">
+                  -{formatCurrency(selectedDrilldownRow.gastos, selectedCurrency)}
+                </span>
+              </div>
+
+              {selectedDrilldownRow.vouchers.gastos.length === 0 ? (
+                <p className="text-slate-500 dark:text-zinc-400 text-[11px] p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/50 border border-slate-200/80 dark:border-white/10">
+                  Sin gastos reportados en este período.
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {selectedDrilldownRow.vouchers.gastos.map((v: any, idx: number) => (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 flex items-center justify-between"
+                    >
+                      <div>
+                        <span className="font-bold text-slate-900 dark:text-zinc-50 block">
+                          {v.concepto || v.descripcion || 'Gasto Operativo'}
+                        </span>
+                        <span className="text-[10px] text-slate-500 dark:text-zinc-400">
+                          Fecha: {formatDate(v.fecha || v.created_at)}
+                        </span>
+                      </div>
+                      <span className="font-mono tabular-nums font-bold text-slate-900 dark:text-zinc-50">
+                        -{formatCurrency(v.monto, selectedCurrency)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <div className="flex justify-end pt-3 border-t border-slate-200/80 dark:border-white/10">
               <button
                 onClick={() => setSelectedDrilldownRow(null)}
-                className="px-6 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold transition-colors cursor-pointer"
+                className={UI_LOCK.buttonSecondary + ' text-xs'}
               >
                 Cerrar Detalle
               </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalDrawer>
     </div>
   );
 };

@@ -36,6 +36,7 @@ import {
   toggleSystemActiveStatus
 } from '../../utils/sistemas';
 import { UI_LOCK } from '../../styles/uiDesignLock';
+import { ModalDrawer } from '../Common/ModalDrawer';
 
 export const SystemsTab: React.FC = () => {
   const { effectiveUserId } = useAuth();
@@ -306,43 +307,44 @@ export const SystemsTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-4">
-        <div>
-          <h2 className="text-xl font-black text-slate-900 dark:text-white flex items-center gap-2">
-            <Layers className="w-5 h-5 text-emerald-500 dark:text-emerald-400" />
-            <span>Gestión de Sistemas y Proveedores</span>
-          </h2>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-            Configuración de proveedores de apuestas: Comisión Comercializador, Participación Comercializador, Saldos Iniciales y mapeo de columnas para importación.
-          </p>
+      <div className={UI_LOCK.headerCard}>
+        <div className="flex items-center gap-3">
+          <div className={UI_LOCK.headerIconWrap}>
+            <Layers className="w-5 h-5" strokeWidth={1.75} />
+          </div>
+          <div>
+            <h2 className={UI_LOCK.headerTitle}>Gestión de Sistemas y Proveedores</h2>
+            <p className={UI_LOCK.headerSubtitle}>
+              Comisión comercializador, participación, saldos iniciales y mapeo de columnas para importación.
+            </p>
+          </div>
         </div>
         <button
           onClick={fetchSystems}
           disabled={loading}
-          className="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-colors self-start sm:self-auto cursor-pointer"
+          className={UI_LOCK.buttonRefresh}
         >
-          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-emerald-500 dark:text-emerald-400' : ''}`} />
+          <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin text-indigo-600' : ''}`} strokeWidth={1.75} />
         </button>
       </div>
 
-      {/* Form: Add System with Complete Operator/Commercializer Config */}
-      <div id="tour-sistemas-form" className="bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
-        <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-300 flex items-center gap-2">
-          <Plus className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
+      {/* Form: Add System */}
+      <div id="tour-sistemas-form" className={UI_LOCK.formContainer}>
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 flex items-center gap-2">
+          <Plus className="w-4 h-4 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
           <span>Habilitar Sistema / Proveedor desde el Catálogo Padre</span>
         </h3>
 
         <form onSubmit={handleAddSystem} className="space-y-4">
-          {/* Selector de Catálogo Padre y Columnas Certificadas */}
           <div id="tour-sistemas-form-inputs" className="space-y-3">
-            <div className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-800 space-y-2.5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <label className="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1.5">
-                  <Globe className="w-3.5 h-3.5 text-emerald-500" />
+            <div className={UI_LOCK.cardSubtle}>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                <label className="text-xs font-semibold text-slate-900 dark:text-zinc-100 flex items-center gap-1.5">
+                  <Globe className="w-3.5 h-3.5 text-slate-400" strokeWidth={1.75} />
                   <span>Sistemas Disponibles en el Catálogo Padre:</span>
                 </label>
-                <span className="text-[11px] text-slate-400">
-                  Haz clic en un sistema para seleccionarlo y configurar tus condiciones
+                <span className="text-[11px] text-slate-500 dark:text-zinc-400">
+                  Haz clic en un sistema para seleccionarlo y configurar condiciones
                 </span>
               </div>
 
@@ -358,12 +360,12 @@ export const SystemsTab: React.FC = () => {
                         key={m.nombre_sistema}
                         type="button"
                         onClick={() => handleSelectMasterSuggestion(m)}
-                        className={`text-xs px-3 py-1.5 rounded-xl font-mono font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                        className={`text-xs px-3 py-1.5 rounded-lg font-mono font-semibold transition-colors cursor-pointer flex items-center gap-1.5 border ${
                           isSelected
-                            ? 'bg-emerald-500 text-white shadow-md shadow-emerald-500/20 ring-2 ring-emerald-400'
+                            ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
                             : isRegistered
-                            ? 'bg-slate-200 text-slate-700 dark:bg-slate-800 dark:text-slate-300 hover:bg-slate-300'
-                            : 'bg-emerald-50 text-emerald-700 border border-emerald-300 dark:bg-emerald-500/10 dark:text-emerald-400 dark:border-emerald-500/30 hover:bg-emerald-100'
+                            ? 'bg-slate-200/80 text-slate-700 border-slate-300 dark:bg-zinc-800 dark:text-zinc-300 dark:border-white/10'
+                            : 'bg-white text-slate-700 border-slate-200 hover:border-indigo-400 dark:bg-zinc-900 dark:text-zinc-200 dark:border-white/10'
                         }`}
                       >
                         <span>+{m.nombre_sistema}</span>
@@ -373,15 +375,14 @@ export const SystemsTab: React.FC = () => {
                   })}
                 </div>
               ) : (
-                <p className="text-xs text-amber-500">Cargando catálogo padre desde la base de datos...</p>
+                <p className="text-xs text-slate-500 dark:text-zinc-400">Cargando catálogo padre desde la base de datos...</p>
               )}
             </div>
 
-            {/* Cabeceras de Importación Certificadas (Solo Lectura) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
               <div className="space-y-1">
-                <label className="text-xs font-bold text-slate-800 dark:text-white flex items-center gap-1">
-                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300 flex items-center gap-1">
+                  <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
                   <span>Sistema Seleccionado *</span>
                 </label>
                 <input
@@ -389,65 +390,64 @@ export const SystemsTab: React.FC = () => {
                   value={nombre}
                   readOnly
                   placeholder="Elige un sistema arriba"
-                  className="w-full bg-slate-100 dark:bg-[#071217]/60 border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-emerald-600 dark:text-emerald-400 font-mono font-black uppercase focus:outline-hidden cursor-not-allowed"
+                  className={`${UI_LOCK.input} font-mono font-semibold uppercase bg-slate-50 dark:bg-zinc-900 cursor-not-allowed`}
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                  <Tag className="w-3 h-3 text-amber-500 dark:text-amber-400" />
-                  <span>Columna Agencia (Certificada)</span>
+                <label className="text-xs font-medium text-slate-600 dark:text-zinc-400 flex items-center gap-1">
+                  <Tag className="w-3 h-3 text-slate-400" strokeWidth={1.75} />
+                  <span>Columna Agencia</span>
                 </label>
                 <input
                   type="text"
                   value={colAgencia || (nombre ? 'Agencia' : '')}
                   readOnly
                   placeholder="Automática"
-                  className="w-full bg-slate-100 dark:bg-[#071217]/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-600 dark:text-slate-400 font-mono cursor-not-allowed focus:outline-hidden"
+                  className={`${UI_LOCK.input} font-mono bg-slate-50 dark:bg-zinc-900 cursor-not-allowed`}
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                  <Tag className="w-3 h-3 text-cyan-500 dark:text-cyan-400" />
-                  <span>Columna Ventas (Certificada)</span>
+                <label className="text-xs font-medium text-slate-600 dark:text-zinc-400 flex items-center gap-1">
+                  <Tag className="w-3 h-3 text-slate-400" strokeWidth={1.75} />
+                  <span>Columna Ventas</span>
                 </label>
                 <input
                   type="text"
                   value={colVenta || (nombre ? 'Venta' : '')}
                   readOnly
                   placeholder="Automática"
-                  className="w-full bg-slate-100 dark:bg-[#071217]/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-600 dark:text-slate-400 font-mono cursor-not-allowed focus:outline-hidden"
+                  className={`${UI_LOCK.input} font-mono bg-slate-50 dark:bg-zinc-900 cursor-not-allowed`}
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                  <Tag className="w-3 h-3 text-rose-500 dark:text-rose-400" />
-                  <span>Columna Premios (Certificada)</span>
+                <label className="text-xs font-medium text-slate-600 dark:text-zinc-400 flex items-center gap-1">
+                  <Tag className="w-3 h-3 text-slate-400" strokeWidth={1.75} />
+                  <span>Columna Premios</span>
                 </label>
                 <input
                   type="text"
                   value={colPremio || (nombre ? 'Premio' : '')}
                   readOnly
                   placeholder="Automática"
-                  className="w-full bg-slate-100 dark:bg-[#071217]/60 border border-slate-200 dark:border-slate-800 rounded-xl px-3 py-2 text-xs text-slate-600 dark:text-slate-400 font-mono cursor-not-allowed focus:outline-hidden"
+                  className={`${UI_LOCK.input} font-mono bg-slate-50 dark:bg-zinc-900 cursor-not-allowed`}
                 />
               </div>
             </div>
           </div>
 
-          {/* Row 2: Comisión y Participación Comercializador + Saldos Iniciales de Arrastre */}
-          <div id="tour-sistemas-form-conditions" className="p-3.5 rounded-xl bg-slate-50 dark:bg-[#071217]/80 border border-slate-200 dark:border-slate-800/80 space-y-3">
-            <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600 dark:text-slate-400 flex items-center gap-2">
-              <TrendingUp className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-              <span>Condiciones del Comercializador y Saldos Iniciales con el Proveedor</span>
+          <div id="tour-sistemas-form-conditions" className={UI_LOCK.cardSubtle}>
+            <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-2 mb-3">
+              <TrendingUp className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>Condiciones del Comercializador y Saldos Iniciales</span>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-amber-700 dark:text-amber-300 flex items-center gap-1">
-                  <Percent className="w-3 h-3" />
+                <label className="text-[11px] font-medium text-slate-600 dark:text-zinc-300 flex items-center gap-1">
+                  <Percent className="w-3 h-3 text-slate-400" strokeWidth={1.75} />
                   <span>% Comisión Comercializador</span>
                 </label>
                 <input
@@ -458,13 +458,13 @@ export const SystemsTab: React.FC = () => {
                   value={comisionComercializador}
                   onChange={(e) => setComisionComercializador(e.target.value)}
                   placeholder="0.00 %"
-                  className="w-full bg-white dark:bg-[#0D1B22] border border-amber-300 dark:border-amber-500/30 rounded-xl px-3 py-2 text-xs text-amber-800 dark:text-amber-200 font-mono font-bold focus:outline-hidden focus:border-amber-500"
+                  className={`${UI_LOCK.input} font-mono tabular-nums`}
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 flex items-center gap-1">
-                  <Percent className="w-3 h-3" />
+                <label className="text-[11px] font-medium text-slate-600 dark:text-zinc-300 flex items-center gap-1">
+                  <Percent className="w-3 h-3 text-slate-400" strokeWidth={1.75} />
                   <span>% Participación Comercializador</span>
                 </label>
                 <input
@@ -475,13 +475,13 @@ export const SystemsTab: React.FC = () => {
                   value={participacionComercializador}
                   onChange={(e) => setParticipacionComercializador(e.target.value)}
                   placeholder="0.00 %"
-                  className="w-full bg-white dark:bg-[#0D1B22] border border-indigo-300 dark:border-indigo-500/30 rounded-xl px-3 py-2 text-xs text-indigo-800 dark:text-indigo-200 font-mono font-bold focus:outline-hidden focus:border-indigo-500"
+                  className={`${UI_LOCK.input} font-mono tabular-nums`}
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                  <Wallet className="w-3 h-3 text-amber-500 dark:text-amber-400" />
+                <label className="text-[11px] font-medium text-slate-600 dark:text-zinc-300 flex items-center gap-1">
+                  <Wallet className="w-3 h-3 text-slate-400" strokeWidth={1.75} />
                   <span>Saldo Inicial (BS)</span>
                 </label>
                 <input
@@ -490,13 +490,13 @@ export const SystemsTab: React.FC = () => {
                   value={saldoInicialBs}
                   onChange={(e) => setSaldoInicialBs(e.target.value)}
                   placeholder="0.00 Bs."
-                  className="w-full bg-white dark:bg-[#0D1B22] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-emerald-500"
+                  className={`${UI_LOCK.input} font-mono tabular-nums`}
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                  <Wallet className="w-3 h-3 text-emerald-500 dark:text-emerald-400" />
+                <label className="text-[11px] font-medium text-slate-600 dark:text-zinc-300 flex items-center gap-1">
+                  <Wallet className="w-3 h-3 text-slate-400" strokeWidth={1.75} />
                   <span>Saldo Inicial (USD)</span>
                 </label>
                 <input
@@ -505,13 +505,13 @@ export const SystemsTab: React.FC = () => {
                   value={saldoInicialUsd}
                   onChange={(e) => setSaldoInicialUsd(e.target.value)}
                   placeholder="0.00 $"
-                  className="w-full bg-white dark:bg-[#0D1B22] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-emerald-500"
+                  className={`${UI_LOCK.input} font-mono tabular-nums`}
                 />
               </div>
 
               <div className="space-y-1">
-                <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                  <Wallet className="w-3 h-3 text-cyan-500 dark:text-cyan-400" />
+                <label className="text-[11px] font-medium text-slate-600 dark:text-zinc-300 flex items-center gap-1">
+                  <Wallet className="w-3 h-3 text-slate-400" strokeWidth={1.75} />
                   <span>Saldo Inicial (COP)</span>
                 </label>
                 <input
@@ -520,27 +520,27 @@ export const SystemsTab: React.FC = () => {
                   value={saldoInicialCop}
                   onChange={(e) => setSaldoInicialCop(e.target.value)}
                   placeholder="0.00 COP"
-                  className="w-full bg-white dark:bg-[#0D1B22] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-emerald-500"
+                  className={`${UI_LOCK.input} font-mono tabular-nums`}
                 />
               </div>
             </div>
           </div>
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-1">
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              🔒 Las cabeceras de importación están certificadas por SaaS Master. Solo configuras tus comisiones y saldos comerciales.
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+              Las cabeceras de importación están certificadas por SaaS Master. Configura aquí comisiones y saldos.
             </p>
             <button
               type="submit"
               disabled={saving || !nombre}
-              className={UI_LOCK.buttonPrimary + ' w-full sm:w-auto text-xs'}
+              className={`${UI_LOCK.buttonPrimary} w-full sm:w-auto`}
             >
               {saving ? (
                 <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
               ) : (
                 <>
-                  <Plus className="w-4 h-4" />
-                  <span>HABILITAR SISTEMA EN MI BANCA</span>
+                  <Plus className="w-4 h-4" strokeWidth={1.75} />
+                  <span>Habilitar Sistema</span>
                 </>
               )}
             </button>
@@ -548,60 +548,59 @@ export const SystemsTab: React.FC = () => {
         </form>
 
         {errorMsg && (
-          <div className="p-3 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 dark:bg-rose-500/10 dark:border-rose-500/30 dark:text-rose-400 text-xs font-semibold flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 shrink-0" />
-            <span>{errorMsg}</span>
+          <div className={UI_LOCK.errorBanner}>
+            <AlertCircle className="w-4 h-4 shrink-0 text-rose-600 dark:text-rose-400" strokeWidth={1.75} />
+            <span className="text-xs font-medium">{errorMsg}</span>
           </div>
         )}
 
         {successMsg && (
-          <div className="p-3 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-400 text-xs font-semibold flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 shrink-0" />
-            <span>{successMsg}</span>
+          <div className={UI_LOCK.successBanner}>
+            <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" strokeWidth={1.75} />
+            <span className="text-xs font-medium">{successMsg}</span>
           </div>
         )}
       </div>
 
       {/* Systems Table */}
-      <div id="tour-sistemas-table" className="bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
-        <div className="p-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div id="tour-sistemas-table" className={UI_LOCK.tableContainer}>
+        <div className="p-4 border-b border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h4 className="text-xs font-extrabold uppercase tracking-wider text-slate-800 dark:text-slate-300">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300">
               Sistemas Registrados y Proveedores ({filteredSystems.length})
             </h4>
-            <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              Los sistemas ocultos no aparecen en ventas, agencias ni taquillas, pero conservan sus datos históricos.
+            <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+              Los sistemas ocultos conservan su historial sin aparecer en selectores operativos.
             </p>
           </div>
 
-          {/* Filtros: Todos / Activos / Ocultos */}
-          <div className="flex items-center gap-1.5 p-1 bg-slate-100 dark:bg-[#071217] rounded-xl border border-slate-200 dark:border-slate-800">
+          <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-zinc-900 rounded-lg border border-slate-200/80 dark:border-white/10">
             <button
               onClick={() => setSystemFilter('TODOS')}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 systemFilter === 'TODOS'
-                  ? 'bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-xs'
-                  : 'text-slate-500 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-indigo-600 text-white font-semibold'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               Todos ({systems.length})
             </button>
             <button
               onClick={() => setSystemFilter('ACTIVOS')}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 systemFilter === 'ACTIVOS'
-                  ? 'bg-emerald-500 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-emerald-600 dark:hover:text-emerald-400'
+                  ? 'bg-indigo-600 text-white font-semibold'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               Activos ({systems.filter((s) => s.activo !== false).length})
             </button>
             <button
               onClick={() => setSystemFilter('OCULTOS')}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 systemFilter === 'OCULTOS'
-                  ? 'bg-amber-500 text-white shadow-xs'
-                  : 'text-slate-500 hover:text-amber-600 dark:hover:text-amber-400'
+                  ? 'bg-indigo-600 text-white font-semibold'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               Ocultos ({systems.filter((s) => s.activo === false).length})
@@ -610,9 +609,9 @@ export const SystemsTab: React.FC = () => {
         </div>
 
         <div className="overflow-x-auto">
-          <table className="w-full text-left border-collapse text-xs">
-            <thead>
-              <tr className="border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-[#071217] text-slate-600 dark:text-slate-400 font-bold uppercase text-[11px]">
+          <table className={UI_LOCK.table}>
+            <thead className={UI_LOCK.tableThead}>
+              <tr>
                 <th className="py-3 px-3.5 w-14">ID</th>
                 <th className="py-3 px-3.5 min-w-[150px]">Sistema / Proveedor</th>
                 <th className="py-3 px-3.5 min-w-[150px]">Comisión Comercializador</th>
@@ -622,10 +621,10 @@ export const SystemsTab: React.FC = () => {
                 <th className="py-3 px-3.5 text-right w-28">Acciones</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200/80 dark:divide-slate-800/60 font-mono">
+            <tbody className="divide-y divide-slate-200/60 dark:divide-white/5 text-xs">
               {filteredSystems.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-8 text-center text-slate-500 font-sans">
+                  <td colSpan={7} className="py-8 text-center text-slate-500 dark:text-zinc-400">
                     {systemFilter === 'OCULTOS'
                       ? 'No hay sistemas ocultos actualmente.'
                       : systemFilter === 'ACTIVOS'
@@ -656,101 +655,85 @@ export const SystemsTab: React.FC = () => {
                   return (
                     <tr
                       key={s.id}
-                      className={`hover:bg-slate-50/80 dark:hover:bg-slate-800/30 transition-colors ${
-                        !isActive ? 'opacity-60 bg-slate-50/50 dark:bg-slate-900/30' : ''
-                      }`}
+                      className={`${UI_LOCK.tableRow} ${!isActive ? 'opacity-60' : ''}`}
                     >
-                      <td className="py-3 px-3.5 font-mono font-bold text-slate-500 dark:text-slate-400">#{s.id}</td>
-                      <td className="py-3 px-3.5 font-sans">
+                      <td className="py-3 px-3.5 font-mono tabular-nums text-slate-500 dark:text-zinc-400">#{s.id}</td>
+                      <td className="py-3 px-3.5">
                         <div className="flex items-center gap-2">
-                          <span className="font-black text-slate-900 dark:text-white text-sm tracking-wide">
-                            🎰 {s.nombre_sistema}
+                          <span className="font-semibold text-slate-900 dark:text-zinc-50 text-sm">
+                            {s.nombre_sistema}
                           </span>
                           {isActive ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/30 dark:text-emerald-400">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400">
                               Activo
                             </span>
                           ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-600 border border-slate-300 dark:bg-slate-800 dark:border-slate-700 dark:text-slate-400">
+                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 text-slate-600 border border-slate-200 dark:bg-zinc-800 dark:border-white/10 dark:text-zinc-400">
                               Oculto
                             </span>
                           )}
                         </div>
                       </td>
 
-                      {/* Comisión Comercializador */}
-                      <td className="py-3 px-3.5 font-sans">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 dark:bg-amber-500/10 dark:border-amber-500/30 dark:text-amber-300 font-bold text-xs">
-                          <Percent className="w-3 h-3 text-amber-500 dark:text-amber-400" />
+                      <td className="py-3 px-3.5">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 border border-slate-200/80 dark:border-white/10 font-mono tabular-nums font-semibold text-xs">
                           <span>{comPct.toFixed(2)}%</span>
                         </span>
                       </td>
 
-                      {/* Participación Comercializador */}
-                      <td className="py-3 px-3.5 font-sans">
-                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-indigo-50 text-indigo-700 border border-indigo-200 dark:bg-indigo-500/10 dark:border-indigo-500/30 dark:text-indigo-300 font-bold text-xs">
-                          <Percent className="w-3 h-3 text-indigo-500 dark:text-indigo-400" />
+                      <td className="py-3 px-3.5">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md bg-slate-100 dark:bg-zinc-800 text-slate-900 dark:text-zinc-100 border border-slate-200/80 dark:border-white/10 font-mono tabular-nums font-semibold text-xs">
                           <span>{partPct.toFixed(2)}%</span>
                         </span>
                       </td>
 
-                      {/* Saldos Iniciales Arrastre */}
-                      <td className="py-3 px-3.5 font-mono">
-                        <div className="flex flex-col gap-1 text-[11px]">
-                          <span className="text-slate-800 dark:text-slate-300">
-                            🇻🇪 <span className="text-slate-500 dark:text-slate-400">BS:</span> {formatCurrency(bsInit, 'BS')}
+                      <td className="py-3 px-3.5 font-mono tabular-nums">
+                        <div className="flex flex-col gap-0.5 text-[11px] text-slate-900 dark:text-zinc-200">
+                          <span>
+                            <span className="text-slate-500 dark:text-zinc-400">BS:</span> {formatCurrency(bsInit, 'BS')}
                           </span>
-                          <span className="text-slate-800 dark:text-slate-300">
-                            💵 <span className="text-slate-500 dark:text-slate-400">USD:</span> {formatCurrency(usdInit, 'USD')}
+                          <span>
+                            <span className="text-slate-500 dark:text-zinc-400">USD:</span> {formatCurrency(usdInit, 'USD')}
                           </span>
-                          <span className="text-slate-800 dark:text-slate-300">
-                            🇨🇴 <span className="text-slate-500 dark:text-slate-400">COP:</span> {formatCurrency(copInit, 'COP')}
-                          </span>
-                        </div>
-                      </td>
-
-                      {/* Palabras clave de mapeo */}
-                      <td className="py-3 px-3.5 text-[11px]">
-                        <div className="flex flex-col gap-1">
-                          <span className="text-amber-700 dark:text-amber-400 font-mono font-bold">
-                            ID: <span className="font-bold text-slate-900 dark:text-white">{conf.agencia || 'Agent / Nombre'}</span>
-                          </span>
-                          <span className="text-cyan-700 dark:text-cyan-400 font-mono font-bold">
-                            Venta: <span className="font-bold text-slate-900 dark:text-white">{conf.venta || 'Venta'}</span>
-                          </span>
-                          <span className="text-rose-700 dark:text-rose-400 font-mono font-bold">
-                            Premio: <span className="font-bold text-slate-900 dark:text-white">{conf.premio || 'Premio'}</span>
+                          <span>
+                            <span className="text-slate-500 dark:text-zinc-400">COP:</span> {formatCurrency(copInit, 'COP')}
                           </span>
                         </div>
                       </td>
 
-                      {/* Acciones */}
+                      <td className="py-3 px-3.5 text-[11px] font-mono">
+                        <div className="flex flex-col gap-0.5 text-slate-700 dark:text-zinc-300">
+                          <span>ID: <strong className="text-slate-900 dark:text-zinc-100">{conf.agencia || 'Agent / Nombre'}</strong></span>
+                          <span>Venta: <strong className="text-slate-900 dark:text-zinc-100">{conf.venta || 'Venta'}</strong></span>
+                          <span>Premio: <strong className="text-slate-900 dark:text-zinc-100">{conf.premio || 'Premio'}</strong></span>
+                        </div>
+                      </td>
+
                       <td className="py-3 px-3.5 text-right">
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             onClick={() => handleOpenEdit(s)}
-                            className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-cyan-500/20 text-slate-500 dark:text-slate-400 hover:text-cyan-600 dark:hover:text-cyan-400 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 text-slate-500 dark:text-zinc-400 hover:text-indigo-600 dark:hover:text-indigo-400 transition-colors cursor-pointer"
                             title="Editar configuración y palabras clave"
                           >
-                            <Edit2 className="w-3.5 h-3.5" />
+                            <Edit2 className="w-3.5 h-3.5" strokeWidth={1.75} />
                           </button>
 
-                          {/* Botón Activar / Ocultar (En lugar de eliminar) */}
                           {isActive ? (
                             <button
                               onClick={() => handleToggleActive(s)}
-                              className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 dark:bg-amber-500/10 dark:hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/30 transition-colors cursor-pointer"
-                              title="Ocultar sistema (no se elimina, pero deja de aparecer en ventas, agencias y taquillas)"
+                              className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-slate-600 dark:text-zinc-300 border border-slate-200 dark:border-white/10 transition-colors cursor-pointer"
+                              title="Ocultar sistema"
                             >
-                              <EyeOff className="w-3.5 h-3.5" />
+                              <EyeOff className="w-3.5 h-3.5" strokeWidth={1.75} />
                             </button>
                           ) : (
                             <button
                               onClick={() => handleToggleActive(s)}
-                              className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 transition-colors cursor-pointer"
-                              title="Reactivar sistema y hacerlo visible"
+                              className="p-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-500/10 dark:hover:bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 transition-colors cursor-pointer"
+                              title="Reactivar sistema"
                             >
-                              <Eye className="w-3.5 h-3.5" />
+                              <Eye className="w-3.5 h-3.5" strokeWidth={1.75} />
                             </button>
                           )}
                         </div>
@@ -764,193 +747,163 @@ export const SystemsTab: React.FC = () => {
         </div>
       </div>
 
-      {/* Edit System Modal */}
-      {editingSystem && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-emerald-500/30 rounded-3xl p-6 max-w-lg w-full space-y-4 shadow-2xl animate-fade-in max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-200 dark:border-slate-800">
-              <h3 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
-                <FileSpreadsheet className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
-                <span>Configurar Proveedor: <span className="text-emerald-600 dark:text-emerald-400">{editingSystem.nombre_sistema}</span></span>
-              </h3>
-              <button
-                onClick={() => setEditingSystem(null)}
-                className="text-slate-400 hover:text-slate-700 dark:hover:text-white text-xs font-bold cursor-pointer"
-              >
-                ✕
-              </button>
+      {/* Edit System ModalDrawer */}
+      <ModalDrawer
+        isOpen={Boolean(editingSystem)}
+        onClose={() => setEditingSystem(null)}
+        title={editingSystem ? `Configurar Proveedor: ${editingSystem.nombre_sistema}` : 'Configurar Proveedor'}
+        subtitle="Ajusta condiciones de liquidación, saldos iniciales y columnas de importación."
+        icon={<FileSpreadsheet className="w-4 h-4" strokeWidth={1.75} />}
+        size="lg"
+      >
+        {editingSystem && (
+          <form onSubmit={handleSaveEditKeywords} className="space-y-4">
+            <div className={UI_LOCK.cardSubtle}>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5 mb-3">
+                <TrendingUp className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>Condiciones de Liquidación</span>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <label className={UI_LOCK.label}>% Comisión Comercializador</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    value={editComisionComercializador}
+                    onChange={(e) => setEditComisionComercializador(e.target.value)}
+                    className={`${UI_LOCK.input} font-mono tabular-nums`}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className={UI_LOCK.label}>% Participación Comercializador</label>
+                  <input
+                    type="number"
+                    step="0.01"
+                    min="0"
+                    max="100"
+                    value={editParticipacionComercializador}
+                    onChange={(e) => setEditParticipacionComercializador(e.target.value)}
+                    className={`${UI_LOCK.input} font-mono tabular-nums`}
+                  />
+                </div>
+              </div>
             </div>
 
-            <p className="text-xs text-slate-600 dark:text-slate-300">
-              Ajusta las condiciones de liquidación con el comercializador, saldos iniciales y los nombres de columnas de importación para este sistema.
-            </p>
+            <div className={UI_LOCK.cardSubtle}>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5 mb-3">
+                <Wallet className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>Saldos Iniciales de Arrastre con el Proveedor</span>
+              </div>
 
-            <form onSubmit={handleSaveEditKeywords} className="space-y-4">
-              {/* Condiciones Comercializador */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-800 space-y-3">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 flex items-center gap-1.5">
-                  <TrendingUp className="w-3.5 h-3.5" />
-                  <span>Condiciones de Liquidación</span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                {(activeCurrencies.length === 0 || activeCurrencies.some((c) => c.codigo === 'BS')) && (
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1">
-                      <Percent className="w-3 h-3" />
-                      <span>% Comisión Comercializador</span>
-                    </label>
+                    <label className={UI_LOCK.label}>Saldo BS</label>
                     <input
                       type="number"
                       step="0.01"
-                      min="0"
-                      max="100"
-                      value={editComisionComercializador}
-                      onChange={(e) => setEditComisionComercializador(e.target.value)}
-                      className="w-full bg-white dark:bg-[#0D1B22] border border-slate-300 dark:border-amber-500/40 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-amber-200 font-mono font-bold focus:outline-hidden focus:border-amber-500"
+                      value={editSaldoInicialBs}
+                      onChange={(e) => setEditSaldoInicialBs(e.target.value)}
+                      className={`${UI_LOCK.input} font-mono tabular-nums`}
                     />
                   </div>
+                )}
 
+                {(activeCurrencies.length === 0 || activeCurrencies.some((c) => c.codigo === 'USD')) && (
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-indigo-800 dark:text-indigo-300 flex items-center gap-1">
-                      <Percent className="w-3 h-3" />
-                      <span>% Participación Comercializador</span>
-                    </label>
+                    <label className={UI_LOCK.label}>Saldo USD</label>
                     <input
                       type="number"
                       step="0.01"
-                      min="0"
-                      max="100"
-                      value={editParticipacionComercializador}
-                      onChange={(e) => setEditParticipacionComercializador(e.target.value)}
-                      className="w-full bg-white dark:bg-[#0D1B22] border border-slate-300 dark:border-indigo-500/40 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-indigo-200 font-mono font-bold focus:outline-hidden focus:border-indigo-500"
+                      value={editSaldoInicialUsd}
+                      onChange={(e) => setEditSaldoInicialUsd(e.target.value)}
+                      className={`${UI_LOCK.input} font-mono tabular-nums`}
                     />
                   </div>
-                </div>
-              </div>
+                )}
 
-              {/* Saldos Iniciales por Moneda */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-800 space-y-3">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-emerald-700 dark:text-emerald-400 flex items-center gap-1.5">
-                  <Wallet className="w-3.5 h-3.5" />
-                  <span>Saldos Iniciales de Arrastre con el Proveedor</span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  {(activeCurrencies.length === 0 || activeCurrencies.some((c) => c.codigo === 'BS')) && (
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">🇻🇪 Saldo BS</label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={editSaldoInicialBs}
-                        onChange={(e) => setEditSaldoInicialBs(e.target.value)}
-                        className="w-full bg-white dark:bg-[#0D1B22] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-emerald-500"
-                      />
-                    </div>
-                  )}
-
-                  {(activeCurrencies.length === 0 || activeCurrencies.some((c) => c.codigo === 'USD')) && (
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">💵 Saldo USD</label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={editSaldoInicialUsd}
-                        onChange={(e) => setEditSaldoInicialUsd(e.target.value)}
-                        className="w-full bg-white dark:bg-[#0D1B22] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-emerald-500"
-                      />
-                    </div>
-                  )}
-
-                  {(activeCurrencies.length === 0 || activeCurrencies.some((c) => c.codigo === 'COP')) && (
-                    <div className="space-y-1">
-                      <label className="text-xs font-semibold text-slate-700 dark:text-slate-300">🇨🇴 Saldo COP</label>
-                      <input
-                        type="number"
-                        step="0.01"
-                        value={editSaldoInicialCop}
-                        onChange={(e) => setEditSaldoInicialCop(e.target.value)}
-                        className="w-full bg-white dark:bg-[#0D1B22] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-emerald-500"
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
-
-              {/* Palabras clave de Importación */}
-              <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-800 space-y-3">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-cyan-700 dark:text-cyan-400 flex items-center gap-1.5">
-                  <Tag className="w-3.5 h-3.5" />
-                  <span>Columnas de Archivos (Excel / CSV / PDF)</span>
-                </div>
-
-                <div className="space-y-2">
+                {(activeCurrencies.length === 0 || activeCurrencies.some((c) => c.codigo === 'COP')) && (
                   <div className="space-y-1">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                      <Tag className="w-3 h-3 text-amber-500 dark:text-amber-400" />
-                      <span>Columna de Agencia / ID</span>
-                    </label>
+                    <label className={UI_LOCK.label}>Saldo COP</label>
                     <input
-                      type="text"
-                      value={editColAgencia}
-                      onChange={(e) => setEditColAgencia(e.target.value)}
-                      placeholder="Ej: Agent, Nombre, USUARIO"
-                      className="w-full bg-white dark:bg-[#0D1B22] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-cyan-500"
+                      type="number"
+                      step="0.01"
+                      value={editSaldoInicialCop}
+                      onChange={(e) => setEditSaldoInicialCop(e.target.value)}
+                      className={`${UI_LOCK.input} font-mono tabular-nums`}
                     />
                   </div>
+                )}
+              </div>
+            </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                      <Tag className="w-3 h-3 text-cyan-500 dark:text-cyan-400" />
-                      <span>Columna de Ventas</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={editColVenta}
-                      onChange={(e) => setEditColVenta(e.target.value)}
-                      placeholder="Ej: Total accepted, Venta, VENTAS"
-                      className="w-full bg-white dark:bg-[#0D1B22] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-cyan-500"
-                    />
-                  </div>
+            <div className={UI_LOCK.cardSubtle}>
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5 mb-3">
+                <Tag className="w-3.5 h-3.5" strokeWidth={1.75} />
+                <span>Columnas de Archivos (Excel / CSV / PDF)</span>
+              </div>
 
-                  <div className="space-y-1">
-                    <label className="text-xs font-semibold text-slate-700 dark:text-slate-300 flex items-center gap-1">
-                      <Tag className="w-3 h-3 text-rose-500 dark:text-rose-400" />
-                      <span>Columna de Premios</span>
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={editColPremio}
-                      onChange={(e) => setEditColPremio(e.target.value)}
-                      placeholder="Ej: Total paid, Premio, PREMIOS"
-                      className="w-full bg-white dark:bg-[#0D1B22] border border-slate-300 dark:border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-900 dark:text-white font-mono focus:outline-hidden focus:border-cyan-500"
-                    />
-                  </div>
+              <div className="space-y-2.5">
+                <div className="space-y-1">
+                  <label className={UI_LOCK.label}>Columna de Agencia / ID</label>
+                  <input
+                    type="text"
+                    value={editColAgencia}
+                    onChange={(e) => setEditColAgencia(e.target.value)}
+                    placeholder="Ej: Agent, Nombre, USUARIO"
+                    className={`${UI_LOCK.input} font-mono`}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className={UI_LOCK.label}>Columna de Ventas</label>
+                  <input
+                    type="text"
+                    required
+                    value={editColVenta}
+                    onChange={(e) => setEditColVenta(e.target.value)}
+                    placeholder="Ej: Total accepted, Venta, VENTAS"
+                    className={`${UI_LOCK.input} font-mono`}
+                  />
+                </div>
+
+                <div className="space-y-1">
+                  <label className={UI_LOCK.label}>Columna de Premios</label>
+                  <input
+                    type="text"
+                    required
+                    value={editColPremio}
+                    onChange={(e) => setEditColPremio(e.target.value)}
+                    placeholder="Ej: Total paid, Premio, PREMIOS"
+                    className={`${UI_LOCK.input} font-mono`}
+                  />
                 </div>
               </div>
+            </div>
 
-              <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200 dark:border-slate-800">
-                <button
-                  type="button"
-                  onClick={() => setEditingSystem(null)}
-                  className="px-4 py-2 rounded-xl text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white cursor-pointer"
-                >
-                  Cancelar
-                </button>
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className={UI_LOCK.buttonPrimary + ' text-xs'}
-                >
-                  {saving ? 'Guardando...' : 'Guardar Configuración'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => setEditingSystem(null)}
+                className={UI_LOCK.buttonSecondary}
+              >
+                Cancelar
+              </button>
+              <button
+                type="submit"
+                disabled={saving}
+                className={UI_LOCK.buttonPrimary}
+              >
+                {saving ? 'Guardando...' : 'Guardar Configuración'}
+              </button>
+            </div>
+          </form>
+        )}
+      </ModalDrawer>
     </div>
   );
 };

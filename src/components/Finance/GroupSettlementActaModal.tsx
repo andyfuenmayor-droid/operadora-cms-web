@@ -318,22 +318,22 @@ export const GroupSettlementActaModal: React.FC<GroupSettlementActaModalProps> =
   };
 
   const modalContent = (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
-      <div className="bg-[#0B1519] border border-slate-800 rounded-3xl w-full max-w-2xl overflow-hidden shadow-2xl flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-950/50 backdrop-blur-xs p-4 overflow-y-auto">
+      <div className="bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-2xl w-full max-w-2xl overflow-hidden shadow-xl flex flex-col max-h-[90vh] text-slate-900 dark:text-zinc-50">
         {/* Header */}
-        <div className="p-5 border-b border-slate-800 flex items-center justify-between bg-[#071217]">
+        <div className="p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-slate-50/70 dark:bg-zinc-900/60">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-purple-500/10 text-purple-400 border border-purple-500/20">
-              <Handshake className="w-5 h-5" />
+            <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              <Handshake className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div>
-              <h2 className="text-base font-black text-white flex items-center gap-2">
+              <h2 className="text-base font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
                 <span>Acta de Liquidación de Grupo</span>
-                <span className="text-xs px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 font-mono">
+                <span className="text-xs px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 font-mono font-semibold">
                   {row.moneda}
                 </span>
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 Semana {semana} • {row.grupoNombre}
               </p>
             </div>
@@ -341,31 +341,32 @@ export const GroupSettlementActaModal: React.FC<GroupSettlementActaModalProps> =
 
           <button
             onClick={onClose}
-            className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+            className="p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
           >
-            <X className="w-5 h-5" />
+            <X className="w-5 h-5" strokeWidth={1.75} />
           </button>
         </div>
 
         {/* Content Body */}
-        <div className="p-6 overflow-y-auto space-y-4 text-xs font-mono custom-scrollbar">
+        <div className="p-6 overflow-y-auto space-y-4 text-xs font-mono tabular-nums custom-scrollbar">
           {/* Card Resumen Grupo */}
-          <div className="bg-[#071217] border border-slate-800 rounded-2xl p-4 flex items-center justify-between font-sans">
+          <div className="bg-slate-50/70 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-4 flex items-center justify-between font-sans">
             <div>
-              <div className="text-sm font-black text-white flex items-center gap-2">
-                <span>🤝 {row.grupoNombre}</span>
+              <div className="text-sm font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                <Handshake className="w-4 h-4 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
+                <span>{row.grupoNombre}</span>
               </div>
-              <div className="text-[11px] text-slate-400">
+              <div className="text-[11px] text-slate-500 dark:text-zinc-400">
                 Red: {row.agenciasHijas.length} agencias hijas • Moneda: {row.moneda}
               </div>
             </div>
             <span
-              className={`px-3 py-1 rounded-full text-xs font-black uppercase ${
+              className={`px-3 py-1 rounded-full text-xs font-semibold uppercase border ${
                 row.saldoFinal > 0
-                  ? 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                  ? 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
                   : row.saldoFinal < 0
-                  ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                  : 'bg-slate-800 text-slate-400'
+                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                  : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border-slate-200/80 dark:border-white/10'
               }`}
             >
               {row.saldoFinal > 0
@@ -378,17 +379,17 @@ export const GroupSettlementActaModal: React.FC<GroupSettlementActaModalProps> =
 
           {/* Agencias Hijas */}
           {row.agenciasHijas.length > 0 && (
-            <div className="bg-[#071217]/50 border border-slate-800/80 rounded-xl p-3">
-              <span className="text-[10px] text-slate-400 font-sans block mb-1.5 font-bold uppercase tracking-wider">
+            <div className="bg-slate-50/70 dark:bg-zinc-900/50 border border-slate-200/80 dark:border-white/10 rounded-xl p-3">
+              <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-sans block mb-1.5 font-semibold uppercase tracking-wider">
                 Agencias en el Árbol del Grupo:
               </span>
               <div className="flex flex-wrap gap-1.5">
                 {row.agenciasHijas.map((ag) => (
                   <span
                     key={ag}
-                    className="px-2 py-0.5 rounded bg-slate-800/80 text-slate-300 text-[10px] border border-slate-700/60"
+                    className="px-2 py-0.5 rounded-md bg-white dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 text-[10px] border border-slate-200/80 dark:border-white/10 font-sans"
                   >
-                    🏢 {ag}
+                    {ag}
                   </span>
                 ))}
               </div>
@@ -396,59 +397,59 @@ export const GroupSettlementActaModal: React.FC<GroupSettlementActaModalProps> =
           )}
 
           {/* Tabla de Arqueo y Ganancias */}
-          <div className="bg-[#071217] border border-slate-800 rounded-2xl p-4 space-y-2">
-            <div className="flex justify-between text-slate-400">
+          <div className="bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl p-4 space-y-2.5 shadow-xs">
+            <div className="flex justify-between text-slate-500 dark:text-zinc-400">
               <span>Venta Bruta Total Red:</span>
-              <span className="text-slate-200">{formatCurrency(row.ventaBrutaArbol, row.moneda)}</span>
+              <span className="text-slate-900 dark:text-zinc-50 font-medium">{formatCurrency(row.ventaBrutaArbol, row.moneda)}</span>
             </div>
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-slate-500 dark:text-zinc-400">
               <span>Premios Pagados Red (-):</span>
-              <span className="text-rose-400">-{formatCurrency(row.premiosArbol, row.moneda)}</span>
+              <span className="text-slate-900 dark:text-zinc-50">-{formatCurrency(row.premiosArbol, row.moneda)}</span>
             </div>
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-slate-500 dark:text-zinc-400">
               <span>Comisiones Pagadas a Agencias (-):</span>
-              <span className="text-rose-400">-{formatCurrency(row.comisionAgenciasHijas, row.moneda)}</span>
+              <span className="text-slate-900 dark:text-zinc-50">-{formatCurrency(row.comisionAgenciasHijas, row.moneda)}</span>
             </div>
-            <div className="flex justify-between text-slate-300 font-bold border-t border-slate-800/80 pt-2">
+            <div className="flex justify-between text-slate-900 dark:text-zinc-50 font-semibold border-t border-slate-200/80 dark:border-white/10 pt-2">
               <span>Utilidad Bruta Red (GGR):</span>
               <span>{formatCurrency(row.utilidadBrutaArbol, row.moneda)}</span>
             </div>
 
-            <div className="my-2 border-t border-purple-500/20 pt-2 space-y-1.5 bg-purple-950/10 p-2.5 rounded-xl border">
-              <div className="flex justify-between text-purple-300">
+            <div className="my-2 pt-2.5 space-y-1.5 bg-indigo-500/5 p-3 rounded-xl border border-indigo-500/20">
+              <div className="flex justify-between text-slate-700 dark:text-zinc-300">
                 <span>Diferencial Comisión Grupo (+):</span>
-                <span className="font-bold">+{formatCurrency(row.diferencialComisionGrupo, row.moneda)}</span>
+                <span className="font-semibold text-slate-900 dark:text-zinc-50">+{formatCurrency(row.diferencialComisionGrupo, row.moneda)}</span>
               </div>
               {row.diferencialParticipacionGrupo > 0 && (
-                <div className="flex justify-between text-purple-300">
+                <div className="flex justify-between text-slate-700 dark:text-zinc-300">
                   <span>Diferencial Participación Grupo (+):</span>
-                  <span className="font-bold">+{formatCurrency(row.diferencialParticipacionGrupo, row.moneda)}</span>
+                  <span className="font-semibold text-slate-900 dark:text-zinc-50">+{formatCurrency(row.diferencialParticipacionGrupo, row.moneda)}</span>
                 </div>
               )}
-              <div className="flex justify-between text-emerald-400 font-black text-xs pt-1 border-t border-purple-500/30">
+              <div className="flex justify-between text-emerald-600 dark:text-emerald-400 font-bold text-xs pt-1.5 border-t border-indigo-500/20">
                 <span>Ganancia Neta Total Grupo:</span>
                 <span>+{formatCurrency(row.gananciaTotalGrupo, row.moneda)}</span>
               </div>
             </div>
 
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-slate-500 dark:text-zinc-400">
               <span>Saldo Arrastre Anterior:</span>
-              <span className="text-slate-200">{formatCurrency(row.saldoInicial, row.moneda)}</span>
+              <span className="text-slate-900 dark:text-zinc-50">{formatCurrency(row.saldoInicial, row.moneda)}</span>
             </div>
-            <div className="flex justify-between text-slate-400">
+            <div className="flex justify-between text-slate-500 dark:text-zinc-400">
               <span>Pagos / Adelantos Recibidos (-):</span>
-              <span className="text-sky-400">-{formatCurrency(row.pagosLiquidados, row.moneda)}</span>
+              <span className="text-slate-900 dark:text-zinc-50">-{formatCurrency(row.pagosLiquidados, row.moneda)}</span>
             </div>
 
-            <div className="flex justify-between items-center text-sm font-black border-t border-slate-700 pt-2.5 text-white">
+            <div className="flex justify-between items-center text-sm font-bold border-t border-slate-200/80 dark:border-white/10 pt-2.5 text-slate-900 dark:text-zinc-50">
               <span>Saldo Final a Liquidar:</span>
               <span
                 className={
                   row.saldoFinal > 0
-                    ? 'text-rose-400'
+                    ? 'text-rose-600 dark:text-rose-400'
                     : row.saldoFinal < 0
-                    ? 'text-emerald-400'
-                    : 'text-slate-300'
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-slate-900 dark:text-zinc-50'
                 }
               >
                 {formatCurrency(row.saldoFinal, row.moneda)}
@@ -458,10 +459,10 @@ export const GroupSettlementActaModal: React.FC<GroupSettlementActaModalProps> =
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-800 flex items-center justify-between gap-3 bg-[#071217]">
+        <div className="p-4 border-t border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3 bg-slate-50/70 dark:bg-zinc-900/60">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white font-bold text-xs transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-200 font-semibold text-xs transition-colors cursor-pointer"
           >
             Cerrar
           </button>
@@ -469,21 +470,21 @@ export const GroupSettlementActaModal: React.FC<GroupSettlementActaModalProps> =
           <div className="flex items-center gap-2">
             <button
               onClick={handleCopyWhatsApp}
-              className={`px-4 py-2.5 rounded-xl font-bold text-xs flex items-center gap-2 transition-all cursor-pointer ${
+              className={`px-4 py-2 rounded-xl font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer border ${
                 copied
-                  ? 'bg-emerald-500 text-slate-950 font-black'
-                  : 'bg-emerald-600/20 text-emerald-400 hover:bg-emerald-600/30 border border-emerald-500/30'
+                  ? 'bg-emerald-600 text-white border-emerald-600 shadow-xs'
+                  : 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 hover:bg-emerald-500/20 border-emerald-500/20'
               }`}
             >
-              {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-              <span>{copied ? '¡Copiado!' : 'Copiar WhatsApp'}</span>
+              {copied ? <Check className="w-4 h-4" strokeWidth={1.75} /> : <Copy className="w-4 h-4" strokeWidth={1.75} />}
+              <span>{copied ? 'Copiado' : 'Copiar WhatsApp'}</span>
             </button>
 
             <button
               onClick={handlePrint}
-              className="px-5 py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-black text-xs flex items-center gap-2 transition-all cursor-pointer shadow-lg shadow-purple-600/20"
+              className="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center gap-2 transition-colors cursor-pointer shadow-xs"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-4 h-4" strokeWidth={1.75} />
               <span>Imprimir / PDF</span>
             </button>
           </div>

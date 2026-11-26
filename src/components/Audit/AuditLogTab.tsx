@@ -27,6 +27,7 @@ import {
   Printer,
 } from 'lucide-react';
 import { UI_LOCK } from '../../styles/uiDesignLock';
+import { ModalDrawer } from '../Common/ModalDrawer';
 
 export const AuditLogTab: React.FC = () => {
   const { user, profile, effectiveUserId, systemCycle } = useAuth();
@@ -435,115 +436,102 @@ export const AuditLogTab: React.FC = () => {
   return (
     <div className="space-y-6">
       {/* 1. Header Banner */}
-      <div id="tour-auditoria-header" className="bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-6 shadow-sm relative overflow-hidden transition-colors">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 relative z-10">
+      <div id="tour-auditoria-header" className={UI_LOCK.headerCard}>
+        <div className="flex items-start gap-3">
+          <div className={UI_LOCK.headerIconWrap}>
+            <ShieldCheck className="w-5 h-5" strokeWidth={1.75} />
+          </div>
           <div className="space-y-1">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 text-emerald-700 dark:text-emerald-400 text-xs font-bold">
-              <ShieldCheck className="w-3.5 h-3.5" />
+            <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/20 text-emerald-700 dark:text-emerald-400 text-[11px] font-semibold uppercase tracking-wider">
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
               <span>Bitácora Oficial de Seguridad Financiera</span>
             </div>
-            <h2 className="text-xl sm:text-2xl font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2.5">
+            <h2 className="text-lg sm:text-xl font-semibold text-slate-900 dark:text-zinc-50 tracking-tight flex items-center gap-2 flex-wrap">
               <span>Registro de Auditoría y Cambios</span>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-mono font-normal">
-                {logs.length} eventos registrados
+              <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10 font-mono tabular-nums">
+                {logs.length} eventos
               </span>
             </h2>
-            <p className="text-xs sm:text-sm text-slate-500 dark:text-slate-400 max-w-2xl">
-              Trazabilidad inmutable de cambios en agencias, comisiones, participaciones, recálculos de ventas y movimientos que alteran balances.
+            <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-2xl">
+              Trazabilidad inmutable de cambios en agencias, comisiones, participaciones, recálculos de ventas y movimientos.
             </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <button
-              onClick={handlePrintPDF}
-              disabled={filteredLogs.length === 0}
-              className="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-bold text-xs flex items-center gap-2 transition-all cursor-pointer border border-slate-200 dark:border-slate-700 disabled:opacity-50"
-              title="Imprimir Acta y Bitácora Oficial en PDF"
-            >
-              <Printer className="w-4 h-4" />
-              <span>Imprimir PDF</span>
-            </button>
-            <button
-              onClick={handleExportCSV}
-              disabled={filteredLogs.length === 0}
-              className={UI_LOCK.buttonPrimary + ' text-xs'}
-            >
-              <FileSpreadsheet className="w-4 h-4" />
-              <span>Exportar CSV</span>
-            </button>
-            <button
-              onClick={() => loadLogs(true)}
-              disabled={isLoading}
-              className="p-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 transition-all border border-slate-200 dark:border-slate-700 cursor-pointer"
-              title="Actualizar y Sincronizar (Limpiar Caché)"
-            >
-              <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-emerald-500 dark:text-emerald-400' : ''}`} />
-            </button>
           </div>
         </div>
 
-        {/* 3 Metric Cards */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-5 mt-5 border-t border-slate-200 dark:border-slate-800/80">
-          <div className="bg-slate-50 dark:bg-[#071217]/80 border border-slate-200 dark:border-slate-800 p-3 rounded-2xl flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
-              <Clock className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Total Eventos</div>
-              <div className="text-base font-black text-slate-900 dark:text-white font-mono">{logs.length}</div>
-            </div>
+        <div className={UI_LOCK.headerActions}>
+          <button
+            onClick={handlePrintPDF}
+            disabled={filteredLogs.length === 0}
+            className={UI_LOCK.buttonSecondary}
+            title="Imprimir Acta y Bitácora Oficial en PDF"
+          >
+            <Printer className="w-4 h-4" strokeWidth={1.75} />
+            <span>Imprimir PDF</span>
+          </button>
+          <button
+            onClick={handleExportCSV}
+            disabled={filteredLogs.length === 0}
+            className={UI_LOCK.buttonPrimary}
+          >
+            <FileSpreadsheet className="w-4 h-4" strokeWidth={1.75} />
+            <span>Exportar CSV</span>
+          </button>
+          <button
+            onClick={() => loadLogs(true)}
+            disabled={isLoading}
+            className={UI_LOCK.buttonRefresh}
+            title="Actualizar y Sincronizar"
+          >
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-indigo-600' : ''}`} strokeWidth={1.75} />
+          </button>
+        </div>
+      </div>
+
+      {/* Unified 3-KPI Divider Bar */}
+      <div className="bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl shadow-xs grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-slate-200/80 dark:divide-white/10 overflow-hidden">
+        <div className="p-4 sm:p-5 flex items-center justify-between">
+          <div>
+            <div className={UI_LOCK.kpiLabel}>Total Eventos</div>
+            <div className={UI_LOCK.kpiValue}>{logs.length}</div>
           </div>
-          <div className="bg-slate-50 dark:bg-[#071217]/80 border border-slate-200 dark:border-slate-800 p-3 rounded-2xl flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-500/20">
-              <AlertTriangle className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Impacto Alto</div>
-              <div className="text-base font-black text-rose-600 dark:text-rose-400 font-mono">{highImpactCount}</div>
-            </div>
+          <Clock className="w-4 h-4 text-slate-400 dark:text-zinc-500" strokeWidth={1.75} />
+        </div>
+        <div className="p-4 sm:p-5 flex items-center justify-between">
+          <div>
+            <div className={UI_LOCK.kpiLabel}>Impacto Alto</div>
+            <div className={UI_LOCK.kpiValue}>{highImpactCount}</div>
           </div>
-          <div className="bg-slate-50 dark:bg-[#071217]/80 border border-slate-200 dark:border-slate-800 p-3 rounded-2xl flex items-center gap-3">
-            <div className="p-2 rounded-xl bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-500/20">
-              <ShieldCheck className="w-4 h-4" />
-            </div>
-            <div>
-              <div className="text-[10px] uppercase font-bold text-slate-500 dark:text-slate-400">Agencias Auditadas</div>
-              <div className="text-base font-black text-amber-600 dark:text-amber-300 font-mono">{affectedAgenciesCount}</div>
-            </div>
+          <AlertTriangle className="w-4 h-4 text-rose-500 dark:text-rose-400" strokeWidth={1.75} />
+        </div>
+        <div className="p-4 sm:p-5 flex items-center justify-between">
+          <div>
+            <div className={UI_LOCK.kpiLabel}>Agencias Auditadas</div>
+            <div className={UI_LOCK.kpiValue}>{affectedAgenciesCount}</div>
           </div>
+          <ShieldCheck className="w-4 h-4 text-slate-400 dark:text-zinc-500" strokeWidth={1.75} />
         </div>
       </div>
 
       {/* 2. Cycle / Period Filter Selector */}
-      <div className="bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs transition-colors">
-        <div className="flex items-center gap-2 flex-wrap">
-          <span className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1 mr-1">
-            <Calendar className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
-            <span>Ciclo Auditado:</span>
+      <div className={UI_LOCK.filtersBar}>
+        <div className="flex items-center gap-1.5 flex-wrap text-xs">
+          <span className="font-medium text-slate-500 dark:text-zinc-400 flex items-center gap-1.5 mr-1">
+            <Calendar className="w-4 h-4 text-slate-400" strokeWidth={1.75} />
+            <span>Ciclo:</span>
           </span>
 
           <button
             onClick={() => setSelectedCycle('CICLO_ACTUAL')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              selectedCycle === 'CICLO_ACTUAL'
-                ? 'bg-emerald-600 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-[#071217] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
-            }`}
+            className={selectedCycle === 'CICLO_ACTUAL' ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
           >
-            <span>🎯</span>
-            <span>Ciclo Actual (Semana {systemCycle?.semana})</span>
+            Ciclo Actual (Semana {systemCycle?.semana})
           </button>
 
           <button
             onClick={() => setSelectedCycle('TODOS')}
-            className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-              selectedCycle === 'TODOS'
-                ? 'bg-sky-600 text-white shadow-xs'
-                : 'bg-slate-100 dark:bg-[#071217] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
-            }`}
+            className={selectedCycle === 'TODOS' ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
           >
-            <span>📜</span>
-            <span>Histórico Completo ({logs.length})</span>
+            Histórico Completo ({logs.length})
           </button>
 
           {distinctWeeks
@@ -552,63 +540,52 @@ export const AuditLogTab: React.FC = () => {
               <button
                 key={w}
                 onClick={() => setSelectedCycle(w)}
-                className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
-                  selectedCycle === w
-                    ? 'bg-amber-600 text-white shadow-xs'
-                    : 'bg-slate-100 dark:bg-[#071217] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white border border-slate-200 dark:border-slate-800'
-                }`}
+                className={selectedCycle === w ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
               >
                 Semana {w}
               </button>
             ))}
         </div>
 
-        <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-          Eventos en vista: <strong className="text-emerald-600 dark:text-emerald-400">{filteredLogs.length}</strong>
+        <div className="text-xs text-slate-500 dark:text-zinc-400 font-mono tabular-nums">
+          Eventos en vista: <strong className="text-slate-900 dark:text-zinc-50">{filteredLogs.length}</strong>
         </div>
       </div>
 
       {/* 3. Search & Module Filter Bar */}
-      <div className="bg-white dark:bg-[#0D1B22] border border-slate-200/80 dark:border-slate-800 rounded-2xl p-4 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs transition-colors">
-        {/* Search */}
-        <div className="relative flex-1">
-          <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+      <div className={UI_LOCK.filtersBar}>
+        <div className="relative flex-1 min-w-[220px]">
+          <Search className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
           <input
             type="text"
             placeholder="Buscar por agencia, usuario, descripción o acción..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-4 py-2 bg-slate-50 dark:bg-[#071217] border border-slate-300 dark:border-slate-700/80 rounded-xl text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-emerald-500"
+            className={`${UI_LOCK.input} pl-9`}
           />
         </div>
 
-        {/* Module Filters */}
         <div className="flex items-center gap-1.5 flex-wrap">
           {['TODOS', 'AGENCIAS', 'VENTAS', 'PAGOS', 'GASTOS', 'CIERRES'].map((mod) => (
             <button
               key={mod}
               onClick={() => setSelectedModule(mod)}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-all cursor-pointer ${
-                selectedModule === mod
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-slate-100 dark:bg-slate-800/80 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
-              }`}
+              className={selectedModule === mod ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
             >
               {mod}
             </button>
           ))}
         </div>
 
-        {/* Impact Filter */}
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1 p-1 bg-slate-100 dark:bg-zinc-900 rounded-lg border border-slate-200/80 dark:border-white/10">
           {['TODOS', 'ALTO', 'MEDIO', 'BAJO'].map((imp) => (
             <button
               key={imp}
               onClick={() => setSelectedImpact(imp)}
-              className={`px-2.5 py-1 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition-colors cursor-pointer ${
                 selectedImpact === imp
-                  ? 'bg-slate-800 text-white dark:bg-slate-200 dark:text-slate-950 font-black'
-                  : 'bg-slate-100 dark:bg-slate-800/40 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  ? 'bg-indigo-600 text-white font-semibold'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-100'
               }`}
             >
               {imp}
@@ -618,33 +595,33 @@ export const AuditLogTab: React.FC = () => {
       </div>
 
       {/* 4. Table of Events */}
-      <div id="tour-auditoria-table" className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl p-6 shadow-xl space-y-4">
+      <div id="tour-auditoria-table" className={UI_LOCK.tableContainer}>
         {filteredLogs.length === 0 ? (
-          <div className="py-12 text-center text-slate-500 dark:text-slate-400 text-xs">
+          <div className="py-12 text-center text-slate-500 dark:text-zinc-400 text-xs">
             {isLoading
               ? 'Cargando eventos de auditoría...'
               : 'No se encontraron registros de auditoría para este ciclo o filtros aplicados.'}
           </div>
         ) : (
-          <div className="overflow-x-auto rounded-2xl border border-slate-200 dark:border-slate-800/80 bg-slate-50/50 dark:bg-[#071217]">
-            <table className="w-full min-w-[760px] text-left text-xs border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-600 dark:text-slate-400 bg-slate-100 dark:bg-slate-900/60">
-                  <th className="py-3 px-3.5 font-bold">Fecha / Hora</th>
-                  <th className="py-3 px-3 font-bold text-center">Semana</th>
-                  <th className="py-3 px-3 font-bold">Módulo</th>
-                  <th className="py-3 px-3 font-bold">Entidad Afectada</th>
-                  <th className="py-3 px-3 font-bold">Descripción</th>
-                  <th className="py-3 px-3 font-bold text-right text-emerald-600 dark:text-emerald-400">Monto</th>
-                  <th className="py-3 px-3 font-bold">Usuario</th>
-                  <th className="py-3 px-3 font-bold text-center">Impacto</th>
-                  <th className="py-3 px-3 font-bold text-right">Detalle</th>
+          <div className="overflow-x-auto">
+            <table className={`${UI_LOCK.table} min-w-[760px]`}>
+              <thead className={UI_LOCK.tableThead}>
+                <tr>
+                  <th className="py-3 px-3.5">Fecha / Hora</th>
+                  <th className="py-3 px-3 text-center">Semana</th>
+                  <th className="py-3 px-3">Módulo</th>
+                  <th className="py-3 px-3">Entidad Afectada</th>
+                  <th className="py-3 px-3">Descripción</th>
+                  <th className="py-3 px-3 text-right">Monto</th>
+                  <th className="py-3 px-3">Usuario</th>
+                  <th className="py-3 px-3 text-center">Impacto</th>
+                  <th className="py-3 px-3 text-right">Detalle</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-200 dark:divide-slate-800/60 font-mono">
+              <tbody className="divide-y divide-slate-200/60 dark:divide-white/5 text-xs">
                 {filteredLogs.map((l) => (
-                  <tr key={l.id || l.timestamp} className="hover:bg-slate-100/70 dark:hover:bg-slate-800/30 transition-colors">
-                    <td className="py-2.5 px-3.5 text-slate-700 dark:text-slate-300 text-[11px] whitespace-nowrap">
+                  <tr key={l.id || l.timestamp} className={UI_LOCK.tableRow}>
+                    <td className="py-2.5 px-3.5 font-mono tabular-nums text-slate-600 dark:text-zinc-300 text-[11px] whitespace-nowrap">
                       {new Date(l.timestamp).toLocaleString('es-VE', {
                         day: '2-digit',
                         month: '2-digit',
@@ -655,46 +632,34 @@ export const AuditLogTab: React.FC = () => {
                       })}
                     </td>
                     <td className="py-2.5 px-3 text-center">
-                      <span className="text-[10px] font-black px-2 py-0.5 rounded bg-sky-50 dark:bg-slate-800/90 text-sky-700 dark:text-sky-400 border border-sky-200 dark:border-slate-700 font-mono">
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10 font-mono">
                         {l.semana_ciclo ? `Sem. ${l.semana_ciclo}` : '-'}
                       </span>
                     </td>
                     <td className="py-2.5 px-3">
-                      <span className={`text-[10px] font-black px-2 py-0.5 rounded font-sans ${
-                        l.modulo === 'AGENCIAS'
-                          ? 'bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/20'
-                          : l.modulo === 'VENTAS'
-                          ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-300 border border-emerald-500/20'
-                          : l.modulo === 'PAGOS'
-                          ? 'bg-sky-500/10 text-sky-600 dark:text-sky-300 border border-sky-500/20'
-                          : l.modulo === 'GASTOS'
-                          ? 'bg-rose-500/10 text-rose-600 dark:text-rose-300 border border-rose-500/20'
-                          : l.modulo === 'CIERRES'
-                          ? 'bg-amber-500/10 text-amber-600 dark:text-amber-300 border border-amber-500/20'
-                          : 'bg-slate-100 dark:bg-slate-700/30 text-slate-700 dark:text-slate-300 border border-slate-300 dark:border-slate-700/50'
-                      }`}>
+                      <span className="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10">
                         {l.modulo}
                       </span>
                     </td>
-                    <td className="py-2.5 px-3 font-bold text-slate-900 dark:text-white font-sans truncate max-w-[150px]">
+                    <td className="py-2.5 px-3 font-semibold text-slate-900 dark:text-zinc-50 truncate max-w-[150px]">
                       {l.entidad_afectada}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-700 dark:text-slate-300 font-sans text-xs max-w-[260px] truncate" title={l.descripcion}>
+                    <td className="py-2.5 px-3 text-slate-600 dark:text-zinc-300 text-xs max-w-[260px] truncate" title={l.descripcion}>
                       {shortenAuditDescription(l.descripcion)}
                     </td>
-                    <td className="py-2.5 px-3 font-mono font-bold text-right text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-                      {extractAuditAmount(l)?.montoStr || <span className="text-slate-400 dark:text-slate-600 font-sans font-normal">-</span>}
+                    <td className="py-2.5 px-3 font-mono tabular-nums font-semibold text-right text-slate-900 dark:text-zinc-50 whitespace-nowrap">
+                      {extractAuditAmount(l)?.montoStr || <span className="text-slate-400 dark:text-zinc-600 font-sans font-normal">-</span>}
                     </td>
-                    <td className="py-2.5 px-3 text-slate-600 dark:text-slate-400 text-[11px] truncate max-w-[140px]" title={l.usuario}>
+                    <td className="py-2.5 px-3 font-mono text-slate-600 dark:text-zinc-400 text-[11px] truncate max-w-[140px]" title={l.usuario}>
                       {l.usuario}
                     </td>
                     <td className="py-2.5 px-3 text-center">
-                      <span className={`text-[9px] font-black px-2 py-0.5 rounded-full font-sans uppercase ${
+                      <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full uppercase border ${
                         l.impacto_financiero === 'ALTO'
-                          ? 'bg-rose-500/10 dark:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-300 dark:border-rose-500/30'
+                          ? 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-200 dark:border-rose-500/20'
                           : l.impacto_financiero === 'MEDIO'
-                          ? 'bg-amber-500/10 dark:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-300 dark:border-amber-500/30'
-                          : 'bg-emerald-500/10 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30'
+                          ? 'bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border-slate-200 dark:border-white/10'
+                          : 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-200 dark:border-emerald-500/20'
                       }`}>
                         {l.impacto_financiero}
                       </span>
@@ -703,12 +668,12 @@ export const AuditLogTab: React.FC = () => {
                       {(l.valor_anterior || l.valor_nuevo) ? (
                         <button
                           onClick={() => setSelectedEntry(l)}
-                          className="px-2 py-1 rounded bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-[10px] font-bold text-slate-800 dark:text-slate-200 transition-colors cursor-pointer"
+                          className="px-2.5 py-1 rounded-md bg-slate-100 hover:bg-slate-200 dark:bg-zinc-800 dark:hover:bg-zinc-700 text-[11px] font-medium text-slate-800 dark:text-zinc-200 transition-colors cursor-pointer"
                         >
                           Ver JSON
                         </button>
                       ) : (
-                        <span className="text-slate-400 dark:text-slate-600 text-[10px]">-</span>
+                        <span className="text-slate-400 dark:text-zinc-600 text-[10px]">-</span>
                       )}
                     </td>
                   </tr>
@@ -719,57 +684,49 @@ export const AuditLogTab: React.FC = () => {
         )}
       </div>
 
-      {/* JSON Comparison Modal */}
-      {selectedEntry && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80 backdrop-blur-sm animate-fade-in">
-          <div className="bg-white dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 rounded-3xl w-full max-w-2xl max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
-            <div className="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
-              <div>
-                <h3 className="text-sm font-extrabold text-slate-900 dark:text-white">Detalle de Modificación</h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  {selectedEntry.entidad_afectada} • {selectedEntry.tipo_accion}
-                </p>
-              </div>
-              <button
-                onClick={() => setSelectedEntry(null)}
-                className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-400 dark:hover:text-white transition-colors cursor-pointer"
-              >
-                <X className="w-4 h-4" />
-              </button>
+      {/* JSON Comparison ModalDrawer */}
+      <ModalDrawer
+        isOpen={Boolean(selectedEntry)}
+        onClose={() => setSelectedEntry(null)}
+        title="Detalle de Modificación"
+        subtitle={selectedEntry ? `${selectedEntry.entidad_afectada} · ${selectedEntry.tipo_accion}` : undefined}
+        icon={<ShieldCheck className="w-4 h-4" strokeWidth={1.75} />}
+        size="xl"
+        footer={
+          <div className="flex justify-end">
+            <button
+              onClick={() => setSelectedEntry(null)}
+              className={UI_LOCK.buttonSecondary}
+            >
+              Cerrar
+            </button>
+          </div>
+        }
+      >
+        {selectedEntry && (
+          <div className="space-y-4 text-xs">
+            <div className={UI_LOCK.cardSubtle}>
+              <strong className="text-slate-900 dark:text-zinc-100">Descripción:</strong>{' '}
+              <span className="text-slate-600 dark:text-zinc-300">{selectedEntry.descripcion}</span>
             </div>
 
-            <div className="p-6 overflow-y-auto space-y-4 text-xs">
-              <div className="p-3 rounded-xl bg-slate-50 dark:bg-[#071217] border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300">
-                <strong>Descripción:</strong> {selectedEntry.descripcion}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">Valor Anterior</span>
+                <pre className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-rose-200 dark:border-rose-500/20 text-slate-800 dark:text-zinc-200 font-mono text-[11px] overflow-x-auto max-h-72">
+                  {JSON.stringify(selectedEntry.valor_anterior, null, 2) || 'N/A'}
+                </pre>
               </div>
-
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-rose-600 dark:text-rose-400">Valor Anterior (Antes):</span>
-                  <pre className="p-3 rounded-xl bg-slate-50 dark:bg-[#071217] border border-rose-300 dark:border-rose-500/20 text-slate-800 dark:text-slate-300 font-mono text-[10px] overflow-x-auto max-h-60">
-                    {JSON.stringify(selectedEntry.valor_anterior, null, 2) || 'N/A'}
-                  </pre>
-                </div>
-                <div className="space-y-1">
-                  <span className="text-[11px] font-bold text-emerald-600 dark:text-emerald-400">Valor Nuevo (Después):</span>
-                  <pre className="p-3 rounded-xl bg-slate-50 dark:bg-[#071217] border border-emerald-300 dark:border-emerald-500/20 text-slate-800 dark:text-slate-300 font-mono text-[10px] overflow-x-auto max-h-60">
-                    {JSON.stringify(selectedEntry.valor_nuevo, null, 2) || 'N/A'}
-                  </pre>
-                </div>
+              <div className="space-y-1.5">
+                <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Valor Nuevo</span>
+                <pre className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-emerald-200 dark:border-emerald-500/20 text-slate-800 dark:text-zinc-200 font-mono text-[11px] overflow-x-auto max-h-72">
+                  {JSON.stringify(selectedEntry.valor_nuevo, null, 2) || 'N/A'}
+                </pre>
               </div>
-            </div>
-
-            <div className="p-4 border-t border-slate-200 dark:border-slate-800 flex justify-end bg-slate-50 dark:bg-[#0A161C]">
-              <button
-                onClick={() => setSelectedEntry(null)}
-                className="px-4 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-white font-bold text-xs transition-colors cursor-pointer"
-              >
-                Cerrar
-              </button>
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </ModalDrawer>
     </div>
   );
 };

@@ -1,7 +1,7 @@
 import React from 'react';
 import { useAuth } from '../../context/AuthContext';
 import type { ModuleId } from '../../types';
-import { Menu, Calendar, RefreshCw, Bell, LogOut, HelpCircle } from 'lucide-react';
+import { Calendar, RefreshCw, Bell, LogOut, HelpCircle } from 'lucide-react';
 import { formatDate, formatCurrency } from '../../utils/formatters';
 import { supabase } from '../../lib/supabase';
 import { notificationService } from '../../utils/notificationService';
@@ -15,7 +15,7 @@ interface HeaderProps {
   onOpenMobile: () => void;
 }
 
-export const Header: React.FC<HeaderProps> = ({ currentModule, onOpenMobile }) => {
+export const Header: React.FC<HeaderProps> = ({ currentModule }) => {
   const { systemCycle, refreshSystemCycle, logout, effectiveUserId } = useAuth();
   const [refreshing, setRefreshing] = React.useState(false);
   const [hasNotificationPerm, setHasNotificationPerm] = React.useState(
@@ -38,12 +38,11 @@ export const Header: React.FC<HeaderProps> = ({ currentModule, onOpenMobile }) =
 
   // Listener global de pagos entrantes (Taquilla + Agencias CMS) por WebSocket y Postgres Realtime
   React.useEffect(() => {
-    // 1. WebSocket Broadcast ultra-rápido (0ms latency)
     const unsubSocket = realtimeBroadcast.subscribe('NEW_BANK_PAYMENT', (data) => {
       if (!data || Number(data.monto || 0) <= 0 || (!data.id && !data.referencia)) return;
       if (effectiveUserId && data.user_id && data.user_id !== effectiveUserId) return;
 
-      notificationService.showNotification('🔔 Nuevo Pago Bancario de Taquilla', {
+      notificationService.showNotification('Nuevo Pago Bancario de Taquilla', {
         body: `Agencia ${data.agencia || 'General'}: ${formatCurrency(Number(data.monto || 0), (data.moneda || 'BS') as any)} (Ref: ${data.referencia || 'N/A'})`,
         soundType: 'new_payment',
         toastType: 'payment',
@@ -55,7 +54,7 @@ export const Header: React.FC<HeaderProps> = ({ currentModule, onOpenMobile }) =
       if (!data || Number(data.monto || 0) <= 0 || (!data.id && !data.referencia)) return;
       if (effectiveUserId && data.user_id && data.user_id !== effectiveUserId) return;
 
-      notificationService.showNotification('💵 Nueva Entrega de Efectivo / Cobrador', {
+      notificationService.showNotification('Nueva Entrega de Efectivo / Cobrador', {
         body: `Agencia ${data.agencia || 'General'}: ${formatCurrency(Number(data.monto || 0), (data.moneda || 'BS') as any)}`,
         soundType: 'new_payment',
         toastType: 'cash',
@@ -67,7 +66,7 @@ export const Header: React.FC<HeaderProps> = ({ currentModule, onOpenMobile }) =
       if (!data || Number(data.monto || 0) <= 0 || (!data.id && !data.referencia)) return;
       if (effectiveUserId && data.user_id && data.user_id !== effectiveUserId) return;
 
-      notificationService.showNotification(`🔔 Nuevo Pago de Agencia (${data.metodo_pago || 'BANCO'})`, {
+      notificationService.showNotification(`Nuevo Pago de Agencia (${data.metodo_pago || 'BANCO'})`, {
         body: `Agencia ${data.agencia || 'General'}: ${formatCurrency(Number(data.monto || 0), (data.moneda || 'BS') as any)} (Ref: ${data.referencia || 'N/A'})`,
         soundType: 'new_payment',
         toastType: data.metodo_pago === 'EFECTIVO' ? 'cash' : 'payment',
@@ -79,7 +78,7 @@ export const Header: React.FC<HeaderProps> = ({ currentModule, onOpenMobile }) =
       if (!data || Number(data.monto || 0) <= 0 || (!data.id && !data.referencia)) return;
       if (effectiveUserId && data.user_id && data.user_id !== effectiveUserId) return;
 
-      notificationService.showNotification('🏆 Nuevo Pago de Premios de Agencia', {
+      notificationService.showNotification('Nuevo Pago de Premios de Agencia', {
         body: `Agencia ${data.agencia || 'General'}: ${formatCurrency(Number(data.monto || 0), (data.moneda || 'BS') as any)} (Ref: ${data.referencia || 'N/A'})`,
         soundType: 'new_payment',
         toastType: 'payment',
@@ -92,15 +91,14 @@ export const Header: React.FC<HeaderProps> = ({ currentModule, onOpenMobile }) =
       if (effectiveUserId && data.user_id && data.user_id !== effectiveUserId) return;
 
       const tbl = data.tabla || 'gastos';
-      notificationService.showNotification('🧾 Nuevo Gasto por Agencia', {
-        body: `Agencia ${data.agencia || 'General'}: ${formatCurrency(Number(data.monto || 0), (data.moneda || 'BS') as any)} • ${data.concepto || 'Gasto Operativo'}`,
+      notificationService.showNotification('Nuevo Gasto por Agencia', {
+        body: `Agencia ${data.agencia || 'General'}: ${formatCurrency(Number(data.monto || 0), (data.moneda || 'BS') as any)} · ${data.concepto || 'Gasto Operativo'}`,
         soundType: 'new_payment',
         toastType: 'expense',
         tag: `gasto_${tbl}_${data.id || data.referencia || Date.now()}`,
       });
     });
 
-    // 2. Postgres Changes Realtime
     const channel = supabase
       .channel('cms_global_incoming_payments')
       .on(
@@ -112,7 +110,7 @@ export const Header: React.FC<HeaderProps> = ({ currentModule, onOpenMobile }) =
           if (effectiveUserId && row.user_id && row.user_id !== effectiveUserId) return;
 
           if (!row.confirmado && !row.rechazado) {
-            notificationService.showNotification('🔔 Nuevo Pago Bancario de Taquilla', {
+            notificationService.showNotification('Nuevo Pago Bancario de Taquilla', {
               body: `Agencia ${row.agencia || 'General'}: ${formatCurrency(Number(row.monto || 0), (row.moneda || 'BS') as any)} (Ref: ${row.referencia || 'N/A'})`,
               soundType: 'new_payment',
               toastType: 'payment',
@@ -123,14 +121,14 @@ export const Header: React.FC<HeaderProps> = ({ currentModule, onOpenMobile }) =
       )
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'cda_pagos_diarios' },
+        { event: 'INSERT', schema: 'public', table: 'cda_pagos_efectivo' },
         (payload: any) => {
           const row = payload.new;
           if (!row || !row.id || Number(row.monto || 0) <= 0) return;
           if (effectiveUserId && row.user_id && row.user_id !== effectiveUserId) return;
 
           if (!row.confirmado && !row.rechazado) {
-            notificationService.showNotification('💵 Nueva Entrega de Efectivo / Cobrador', {
+            notificationService.showNotification('Nueva Entrega de Efectivo / Cobrador', {
               body: `Agencia ${row.agencia || 'General'}: ${formatCurrency(Number(row.monto || 0), (row.moneda || 'BS') as any)}`,
               soundType: 'new_payment',
               toastType: 'cash',
@@ -148,34 +146,29 @@ export const Header: React.FC<HeaderProps> = ({ currentModule, onOpenMobile }) =
           if (effectiveUserId && row.user_id && row.user_id !== effectiveUserId) return;
 
           if (!row.confirmado && !row.rechazado) {
-            const isPremio = String(row.tipo_pago || '').toUpperCase().includes('PREMIO') ||
-              String(row.referencia || '').toUpperCase().includes('PREMIO');
-            const notifTitle = isPremio ? '🏆 Nuevo Pago de Premios de Agencia' : `🔔 Nuevo Pago de Agencia (${row.metodo || 'BANCO'})`;
-            const tagKey = isPremio ? `pago_semana_premio_${row.id || row.referencia}` : `pago_semana_${row.id || row.referencia}`;
-
-            notificationService.showNotification(notifTitle, {
+            notificationService.showNotification(`Nuevo Pago de Agencia (${row.metodo_pago || 'BANCO'})`, {
               body: `Agencia ${row.agencia || 'General'}: ${formatCurrency(Number(row.monto || 0), (row.moneda || 'BS') as any)} (Ref: ${row.referencia || 'N/A'})`,
               soundType: 'new_payment',
-              toastType: row.metodo === 'EFECTIVO' ? 'cash' : 'payment',
-              tag: tagKey,
+              toastType: row.metodo_pago === 'EFECTIVO' ? 'cash' : 'payment',
+              tag: `pago_semana_${row.id || row.referencia}`,
             });
           }
         }
       )
       .on(
         'postgres_changes',
-        { event: 'INSERT', schema: 'public', table: 'gastos' },
+        { event: 'INSERT', schema: 'public', table: 'pagos_semana_premios' },
         (payload: any) => {
           const row = payload.new;
           if (!row || !row.id || Number(row.monto || 0) <= 0) return;
           if (effectiveUserId && row.user_id && row.user_id !== effectiveUserId) return;
 
           if (!row.confirmado && !row.rechazado) {
-            notificationService.showNotification('🧾 Nuevo Gasto por Agencia', {
-              body: `Agencia ${row.agencia || 'General'}: ${formatCurrency(Number(row.monto || 0), (row.moneda || 'BS') as any)} • ${row.concepto || 'Gasto'}`,
+            notificationService.showNotification('Nuevo Pago de Premios de Agencia', {
+              body: `Agencia ${row.agencia || 'General'}: ${formatCurrency(Number(row.monto || 0), (row.moneda || 'BS') as any)} (Ref: ${row.referencia || 'N/A'})`,
               soundType: 'new_payment',
-              toastType: 'expense',
-              tag: `gasto_gastos_${row.id}`,
+              toastType: 'payment',
+              tag: `pago_semana_premio_${row.id || row.referencia}`,
             });
           }
         }
@@ -189,8 +182,8 @@ export const Header: React.FC<HeaderProps> = ({ currentModule, onOpenMobile }) =
           if (effectiveUserId && row.user_id && row.user_id !== effectiveUserId) return;
 
           if (!row.confirmado && !row.rechazado) {
-            notificationService.showNotification('🧾 Nuevo Gasto Diario de Agencia', {
-              body: `Agencia ${row.agencia || 'General'}: ${formatCurrency(Number(row.monto || 0), (row.moneda || 'BS') as any)} • ${row.concepto || row.descripcion || 'Gasto'}`,
+            notificationService.showNotification('Nuevo Gasto Diario de Agencia', {
+              body: `Agencia ${row.agencia || 'General'}: ${formatCurrency(Number(row.monto || 0), (row.moneda || 'BS') as any)} · ${row.concepto || row.descripcion || 'Gasto'}`,
               soundType: 'new_payment',
               toastType: 'expense',
               tag: `gasto_cda_gastos_diarios_${row.id}`,
@@ -208,32 +201,43 @@ export const Header: React.FC<HeaderProps> = ({ currentModule, onOpenMobile }) =
       unsubExpenseSocket();
       supabase.removeChannel(channel);
     };
-  }, []);
+  }, [effectiveUserId]);
 
   return (
-    <header className="sticky top-0 z-30 bg-white/95 dark:bg-[#071217]/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800/80 px-4 sm:px-6 py-3 flex items-center justify-between gap-3 transition-colors">
-      {/* Left: Hamburger + Current Title */}
-      <div className="flex items-center gap-3">
-        <button
-          onClick={onOpenMobile}
-          className="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white lg:hidden cursor-pointer"
-        >
-          <Menu className="w-5 h-5" />
-        </button>
-
-        <div className="flex items-center gap-2">
-          <div className="lg:hidden mr-1">
-            <Logo className="h-6 w-auto" />
-          </div>
-          <h1 className="text-base sm:text-lg font-black text-slate-900 dark:text-white tracking-tight flex items-center gap-2">
-            <span>{currentModule}</span>
-          </h1>
+    <header className="sticky top-0 z-30 h-16 bg-white/90 dark:bg-zinc-950/90 backdrop-blur-md border-b border-slate-200/80 dark:border-white/10 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-3 transition-colors">
+      {/* Left: Mobile Logo + Module Title */}
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="lg:hidden shrink-0">
+          <Logo className="h-7 w-auto" />
         </div>
+        <h1 className="text-base sm:text-lg font-semibold text-slate-900 dark:text-zinc-50 tracking-tight truncate">
+          {currentModule}
+        </h1>
       </div>
 
-      {/* Right: Notification Toggle + Cycle Info Chip + Refresh */}
-      <div className="flex items-center gap-2 sm:gap-3">
-        {/* Botón de Alertas y Sonido */}
+      {/* Right: Alerts + Cycle Pill + Tour + ThemeToggle + Mobile Logout */}
+      <div className="flex items-center gap-2 shrink-0">
+        {systemCycle && (
+          <div className="hidden md:flex items-center gap-2 bg-slate-50 dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 px-3 py-1.5 rounded-lg text-xs">
+            <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" />
+            <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400 shrink-0" strokeWidth={1.75} />
+            <span className="font-semibold text-slate-800 dark:text-zinc-200">
+              Semana {systemCycle.semana}
+            </span>
+            <span className="text-slate-500 dark:text-zinc-400 font-mono tabular-nums text-[11px]">
+              {formatDate(systemCycle.desde)} - {formatDate(systemCycle.hasta)}
+            </span>
+            <button
+              type="button"
+              onClick={handleRefresh}
+              className="ml-0.5 text-slate-400 hover:text-slate-900 dark:hover:text-zinc-100 transition-colors cursor-pointer"
+              title="Actualizar ciclo"
+            >
+              <RefreshCw className={`w-3 h-3 ${refreshing ? 'animate-spin text-indigo-600' : ''}`} strokeWidth={1.75} />
+            </button>
+          </div>
+        )}
+
         <button
           type="button"
           onClick={async () => {
@@ -241,59 +245,37 @@ export const Header: React.FC<HeaderProps> = ({ currentModule, onOpenMobile }) =
             setHasNotificationPerm(granted);
             await notificationService.testAlerts();
           }}
-          className={`px-2.5 py-1.5 rounded-xl border text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm ${
+          className={`px-2.5 py-1.5 rounded-lg border text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer shadow-xs ${
             hasNotificationPerm
-              ? 'bg-amber-500/10 border-amber-500/30 text-amber-600 dark:text-amber-400 hover:bg-amber-500/20'
-              : 'bg-slate-100 hover:bg-slate-200 dark:bg-slate-800/80 dark:hover:bg-slate-700 border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+              ? 'bg-emerald-50 border-emerald-200 text-emerald-700 dark:bg-emerald-500/10 dark:border-emerald-500/20 dark:text-emerald-400'
+              : 'bg-white hover:bg-slate-50 border-slate-200/80 text-slate-600 dark:bg-zinc-900 dark:hover:bg-zinc-800 dark:border-white/10 dark:text-zinc-300'
           }`}
           title="Probar sonido y alertas visuales"
         >
-          <Bell className="w-3.5 h-3.5 text-amber-500 dark:text-amber-400" />
-          <span className="hidden sm:inline">{hasNotificationPerm ? 'Alertas ON' : 'Activar Alertas'}</span>
+          <Bell className="w-3.5 h-3.5" strokeWidth={1.75} />
+          <span className="hidden xl:inline">{hasNotificationPerm ? 'Alertas ON' : 'Alertas'}</span>
         </button>
 
-        {systemCycle && (
-          <div className="hidden sm:flex items-center gap-2 bg-slate-100 dark:bg-[#0D1B22] border border-slate-200 dark:border-slate-800 px-3 py-1.5 rounded-xl text-xs">
-            <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-            <span className="font-bold text-slate-800 dark:text-slate-300">
-              Semana {systemCycle.semana}:
-            </span>
-            <span className="text-slate-500 dark:text-slate-400 font-mono text-[11px]">
-              {formatDate(systemCycle.desde)} al {formatDate(systemCycle.hasta)}
-            </span>
-            <button
-              onClick={handleRefresh}
-              className="ml-1 text-slate-400 hover:text-white transition-colors cursor-pointer"
-              title="Actualizar ciclo"
-            >
-              <RefreshCw className={`w-3 h-3 ${refreshing ? 'animate-spin text-emerald-400' : ''}`} />
-            </button>
-          </div>
-        )}
-
-        {/* Botón de Demo / Tour Guiado */}
         <button
           id="header-tour-btn"
           type="button"
           onClick={() => startOnboardingTour(true)}
-          className="px-2.5 py-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm hover:scale-[1.02] active:scale-[0.98]"
+          className="px-2.5 py-1.5 rounded-lg border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50 dark:bg-indigo-500/10 hover:bg-indigo-100 dark:hover:bg-indigo-500/20 text-indigo-700 dark:text-indigo-300 text-xs font-medium transition-colors flex items-center gap-1.5 cursor-pointer"
           title="Ver Demo interactivo de cada módulo"
         >
-          <HelpCircle className="w-3.5 h-3.5 text-emerald-400" />
+          <HelpCircle className="w-3.5 h-3.5" strokeWidth={1.75} />
           <span className="hidden sm:inline">Tour Demo</span>
         </button>
 
-        {/* Selector de Tema Claro / Oscuro */}
         <ThemeToggle />
 
-        {/* Botón de Cerrar Sesión (Estilo Taquilla Web) */}
         <button
           type="button"
           onClick={logout}
           title="Cerrar Sesión"
-          className="p-2 rounded-xl bg-red-500/10 hover:bg-red-500/20 text-red-400 border border-red-500/20 transition-all cursor-pointer"
+          className="lg:hidden p-2 rounded-lg bg-white hover:bg-rose-50 dark:bg-zinc-900 dark:hover:bg-rose-500/10 text-slate-500 hover:text-rose-600 dark:text-zinc-400 dark:hover:text-rose-400 border border-slate-200/80 dark:border-white/10 transition-colors cursor-pointer"
         >
-          <LogOut className="w-4 h-4" />
+          <LogOut className="w-4 h-4" strokeWidth={1.75} />
         </button>
       </div>
     </header>

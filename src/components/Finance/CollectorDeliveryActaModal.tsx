@@ -405,21 +405,21 @@ export const CollectorDeliveryActaModal: React.FC<CollectorDeliveryActaModalProp
       <div
         data-modal-backdrop="true"
         onClick={onClose}
-        className="fixed inset-0 cursor-pointer transition-opacity"
+        className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs cursor-pointer transition-opacity"
       />
 
-      <div className="relative z-10 bg-[#0D1B22] border border-purple-500/30 rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div className="relative z-10 bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden animate-fade-in text-slate-900 dark:text-zinc-50">
         {/* Top Header */}
-        <div className="flex items-center justify-between border-b border-slate-800 p-4 sm:p-6 shrink-0 bg-[#0D1B22]/95">
+        <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 p-4 sm:p-6 shrink-0 bg-slate-50/70 dark:bg-zinc-900/60">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-purple-500/15 text-purple-400 border border-purple-500/30">
-              <Bike className="w-6 h-6" />
+            <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              <Bike className="w-6 h-6" strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="text-base font-black text-white">
+              <h3 className="text-base font-bold text-slate-900 dark:text-zinc-50">
                 Acta Oficial de Entrega y Liquidación - Cobrador de Ruta
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 Descargo de efectivo recaudado por cobradores en agencias y liquidación en caja central.
               </p>
             </div>
@@ -428,18 +428,18 @@ export const CollectorDeliveryActaModal: React.FC<CollectorDeliveryActaModalProp
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-purple-500 to-indigo-500 hover:from-purple-400 hover:to-indigo-400 text-white font-extrabold text-xs shadow-lg shadow-purple-500/20 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" />
+              <Printer className="w-3.5 h-3.5" strokeWidth={1.75} />
               <span>Imprimir / Guardar PDF</span>
             </button>
 
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
               title="Cerrar"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -448,23 +448,23 @@ export const CollectorDeliveryActaModal: React.FC<CollectorDeliveryActaModalProp
         <div className="p-4 sm:p-8 overflow-y-auto flex-1 space-y-6">
 
         {/* Filter Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-[#071217] p-3 rounded-2xl border border-slate-800/80">
+        <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-zinc-900/60 p-3 rounded-xl border border-slate-200/80 dark:border-white/10">
           {/* Collector Picker */}
           <div className="flex items-center gap-2 min-w-[240px]">
-            <User className="w-4 h-4 text-purple-400" />
+            <User className="w-4 h-4 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
             <div className="flex-1">
-              <label className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">
+              <label className="text-[10px] uppercase font-semibold text-slate-500 dark:text-zinc-400 block mb-0.5">
                 Cobrador de Ruta:
               </label>
               <select
                 value={selectedCollector}
                 onChange={(e) => setSelectedCollector(e.target.value)}
-                className="w-full bg-slate-900 border border-slate-700 text-white text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:border-purple-500"
+                className="w-full bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 text-slate-900 dark:text-zinc-50 text-xs rounded-xl px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-600/30 focus:border-indigo-600"
               >
-                <option value="ALL">🛵 Todos los Cobradores (Consolidado General)</option>
+                <option value="ALL">Todos los Cobradores (Consolidado General)</option>
                 {collectorOptions.map((c) => (
                   <option key={c.id} value={c.id}>
-                    👤 {c.nombre}
+                    {c.nombre}
                   </option>
                 ))}
               </select>
@@ -474,32 +474,32 @@ export const CollectorDeliveryActaModal: React.FC<CollectorDeliveryActaModalProp
           {/* Quick Filters */}
           <div className="flex flex-wrap items-center gap-2">
             {/* Status Filter */}
-            <div className="flex items-center bg-slate-900 rounded-xl p-1 border border-slate-800 text-[11px]">
+            <div className="flex items-center bg-white dark:bg-zinc-900 rounded-xl p-1 border border-slate-200/80 dark:border-white/10 text-[11px]">
               {(['ALL', 'LIQUIDADO', 'EN_RUTA'] as const).map((st) => (
                 <button
                   key={st}
                   onClick={() => setSelectedStatus(st)}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer ${
                     selectedStatus === st
-                      ? 'bg-purple-500 text-white shadow'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50'
                   }`}
                 >
-                  {st === 'ALL' ? 'Todos' : st === 'LIQUIDADO' ? '🏛️ Liquidados' : '🛵 En Ruta'}
+                  {st === 'ALL' ? 'Todos' : st === 'LIQUIDADO' ? 'Liquidados' : 'En Ruta'}
                 </button>
               ))}
             </div>
 
             {/* Currency Filter */}
-            <div className="flex items-center bg-slate-900 rounded-xl p-1 border border-slate-800 text-[11px]">
+            <div className="flex items-center bg-white dark:bg-zinc-900 rounded-xl p-1 border border-slate-200/80 dark:border-white/10 text-[11px]">
               {(['ALL', 'COP', 'USD', 'BS'] as const).map((mon) => (
                 <button
                   key={mon}
                   onClick={() => setSelectedCurrency(mon)}
-                  className={`px-2.5 py-1 rounded-lg font-bold transition-all cursor-pointer ${
+                  className={`px-2.5 py-1 rounded-lg font-semibold transition-colors cursor-pointer ${
                     selectedCurrency === mon
-                      ? 'bg-amber-500 text-slate-950 shadow'
-                      : 'text-slate-400 hover:text-white'
+                      ? 'bg-indigo-600 text-white shadow-xs'
+                      : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50'
                   }`}
                 >
                   {mon}
@@ -510,19 +510,19 @@ export const CollectorDeliveryActaModal: React.FC<CollectorDeliveryActaModalProp
         </div>
 
         {/* PREVIEW DOCUMENT */}
-        <div className="space-y-6 font-sans text-xs text-slate-200">
+        <div className="space-y-6 font-sans text-xs text-slate-700 dark:text-zinc-200">
           {/* Document Header */}
-          <div className="text-center border-b-2 border-slate-700 pb-4 space-y-1">
-            <div className="text-base sm:text-lg font-black tracking-wider uppercase text-white">
+          <div className="text-center border-b border-slate-200/80 dark:border-white/10 pb-4 space-y-1">
+            <div className="text-base sm:text-lg font-bold tracking-wider uppercase text-slate-900 dark:text-zinc-50">
               MULTIBANCA EXPRESS
             </div>
-            <div className="text-sm font-bold text-purple-400 uppercase">
+            <div className="text-sm font-bold text-indigo-600 dark:text-indigo-400 uppercase">
               ACTA OFICIAL DE ENTREGA Y RENDICIÓN - COBRADOR DE RUTA
             </div>
-            <div className="text-xs font-mono font-bold text-slate-300">
+            <div className="text-xs font-mono tabular-nums font-semibold text-slate-600 dark:text-zinc-300">
               {systemCycle.tipo === 'SEMANAL' ? `SEMANA ${systemCycle.semana}` : `CICLO ${systemCycle.semana}`} ({systemCycle.desde} AL {systemCycle.hasta})
             </div>
-            <div className="text-[11px] text-slate-400 flex justify-between pt-2">
+            <div className="text-[11px] text-slate-500 dark:text-zinc-400 flex flex-wrap justify-between gap-2 pt-2">
               <span><strong>Suscriptor:</strong> {companyName}</span>
               <span><strong>Cobrador / Responsable:</strong> {activeCollectorName}</span>
               <span><strong>Emisión:</strong> {todayFormatted}</span>
@@ -530,8 +530,8 @@ export const CollectorDeliveryActaModal: React.FC<CollectorDeliveryActaModalProp
           </div>
 
           {/* Section 1: Consolidated KPI Cards */}
-          <div className="space-y-2">
-            <h4 className="text-xs font-black uppercase tracking-wider text-purple-400 border-b border-slate-800 pb-1">
+          <div className="space-y-2.5">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 border-b border-slate-200/80 dark:border-white/10 pb-1.5">
               1. RESUMEN DE RECAUDACIÓN Y LIQUIDACIÓN EN CAJA
             </h4>
 
@@ -541,24 +541,24 @@ export const CollectorDeliveryActaModal: React.FC<CollectorDeliveryActaModalProp
                 if (!data || data.totalRecaudado === 0) return null;
 
                 return (
-                  <div key={mon} className="p-3 rounded-2xl bg-[#071217] border border-slate-800 space-y-1.5">
-                    <div className="flex justify-between items-center border-b border-slate-800/80 pb-1">
-                      <span className="font-extrabold text-purple-400">{mon}</span>
-                      <span className="text-[10px] text-slate-400 font-mono">{data.totalCobros} Recaudaciones</span>
+                  <div key={mon} className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 space-y-1.5">
+                    <div className="flex justify-between items-center border-b border-slate-200/80 dark:border-white/10 pb-1.5">
+                      <span className="font-bold text-indigo-600 dark:text-indigo-400 font-mono">{mon}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">{data.totalCobros} Recaudaciones</span>
                     </div>
 
-                    <div className="text-[11px] space-y-0.5 font-mono">
+                    <div className="text-[11px] space-y-1 font-mono tabular-nums">
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Total Recaudado en Ruta:</span>
-                        <span className="text-white font-bold">{formatCurrency(data.totalRecaudado, mon as any)}</span>
+                        <span className="text-slate-500 dark:text-zinc-400">Total Recaudado en Ruta:</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-semibold">{formatCurrency(data.totalRecaudado, mon as any)}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">🏛️ Liquidado a Caja Admin:</span>
-                        <span className="text-emerald-400 font-bold">{formatCurrency(data.liquidadoAdmin, mon as any)}</span>
+                        <span className="text-slate-500 dark:text-zinc-400">Liquidado a Caja Admin:</span>
+                        <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{formatCurrency(data.liquidadoAdmin, mon as any)}</span>
                       </div>
-                      <div className="flex justify-between pt-1 border-t border-slate-800 font-bold">
-                        <span className="text-amber-400">🛵 Saldo Pendiente en Ruta:</span>
-                        <span className="text-amber-400">{formatCurrency(data.enRuta, mon as any)}</span>
+                      <div className="flex justify-between pt-1.5 border-t border-slate-200/80 dark:border-white/10 font-bold">
+                        <span className="text-slate-700 dark:text-zinc-300">Saldo Pendiente en Ruta:</span>
+                        <span className="text-slate-900 dark:text-zinc-50">{formatCurrency(data.enRuta, mon as any)}</span>
                       </div>
                     </div>
                   </div>
@@ -568,17 +568,17 @@ export const CollectorDeliveryActaModal: React.FC<CollectorDeliveryActaModalProp
           </div>
 
           {/* Section 2: Detailed Matrix */}
-          <div className="space-y-2">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-1">
-              <h4 className="text-xs font-black uppercase tracking-wider text-purple-400">
+          <div className="space-y-2.5">
+            <div className="flex justify-between items-center border-b border-slate-200/80 dark:border-white/10 pb-1.5">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 2. DESGLOSE INDIVIDUAL DE RECAUDACIONES EN PUNTOS DE VENTA ({filteredItems.length})
               </h4>
-              <span className="text-[10px] text-slate-400 font-mono">Mostrando {filteredItems.length} recibos</span>
+              <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">Mostrando {filteredItems.length} recibos</span>
             </div>
 
-            <div className="overflow-x-auto max-h-[350px] overflow-y-auto border border-slate-800/80 rounded-2xl">
+            <div className="overflow-x-auto max-h-[350px] overflow-y-auto border border-slate-200/80 dark:border-white/10 rounded-xl bg-white dark:bg-zinc-950">
               <table className="w-full text-left text-[11px] border-collapse">
-                <thead className="sticky top-0 bg-slate-900 border-b border-slate-700 text-slate-300 font-bold uppercase">
+                <thead className="sticky top-0 bg-slate-50/95 dark:bg-zinc-900/95 border-b border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-zinc-400 font-semibold uppercase">
                   <tr>
                     <th className="py-2 px-2 text-center">#</th>
                     <th className="py-2 px-2 text-center">Fecha / Hora</th>
@@ -590,50 +590,50 @@ export const CollectorDeliveryActaModal: React.FC<CollectorDeliveryActaModalProp
                     <th className="py-2 px-2 text-center">Estado Liquidación</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80 font-mono">
+                <tbody className="divide-y divide-slate-200/80 dark:divide-white/10 font-mono tabular-nums">
                   {filteredItems.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="py-6 text-center text-slate-500 font-sans">
+                      <td colSpan={8} className="py-6 text-center text-slate-500 dark:text-zinc-400 font-sans">
                         No se encontraron recaudaciones de cobrador para los filtros seleccionados.
                       </td>
                     </tr>
                   ) : (
                     filteredItems.map((r, idx) => (
-                      <tr key={`${r.id}_${idx}`} className="hover:bg-slate-800/25">
-                        <td className="py-1.5 px-2 text-center text-slate-500">{idx + 1}</td>
-                        <td className="py-1.5 px-2 text-center text-slate-300">
+                      <tr key={`${r.id}_${idx}`} className="hover:bg-slate-50/80 dark:hover:bg-white/5">
+                        <td className="py-1.5 px-2 text-center text-slate-400 dark:text-zinc-500">{idx + 1}</td>
+                        <td className="py-1.5 px-2 text-center text-slate-600 dark:text-zinc-300">
                           <div>{formatDate(r.fecha_escaneo_cobrador || r.fecha)}</div>
                           {r.fecha_liquidacion_admin && (
-                            <div className="text-[10px] text-emerald-400 font-mono">
+                            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-mono">
                               Ent: {formatDate(r.fecha_liquidacion_admin)}
                             </div>
                           )}
                         </td>
-                        <td className="py-1.5 px-2 font-sans font-bold text-white truncate max-w-[140px]">
+                        <td className="py-1.5 px-2 font-sans font-semibold text-slate-900 dark:text-zinc-50 truncate max-w-[140px]">
                           {r.agencia}
                         </td>
-                        <td className="py-1.5 px-2 text-slate-400 font-mono text-[10px] truncate max-w-[160px]">
+                        <td className="py-1.5 px-2 text-slate-500 dark:text-zinc-400 font-mono text-[10px] truncate max-w-[160px]">
                           {r.qr_token || r.referencia || '-'}
                         </td>
-                        <td className="py-1.5 px-2 text-slate-300 font-sans text-[10px] truncate max-w-[130px]">
+                        <td className="py-1.5 px-2 text-slate-600 dark:text-zinc-300 font-sans text-[10px] truncate max-w-[130px]">
                           {r.cobrador_nombre || 'Cobrador de Ruta'}
                         </td>
-                        <td className="py-1.5 px-1 text-center font-bold text-slate-300">{r.moneda}</td>
-                        <td className="py-1.5 px-2 text-right font-black text-emerald-400">
+                        <td className="py-1.5 px-1 text-center font-semibold text-slate-700 dark:text-zinc-300">{r.moneda}</td>
+                        <td className="py-1.5 px-2 text-right font-bold text-slate-900 dark:text-zinc-50">
                           {formatCurrency(r.monto, r.moneda)}
                         </td>
                         <td className="py-1.5 px-2 text-center">
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${
+                            className={`px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase border ${
                               r.liquidado_admin
-                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                                : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'
+                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                                : 'bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border-slate-200/80 dark:border-white/10'
                             }`}
                           >
                             {r.liquidado_admin ? (
-                              r.fecha_liquidacion_admin ? `🏛️ Liq: ${formatDate(r.fecha_liquidacion_admin)}` : '🏛️ Liquidado Admin'
+                              r.fecha_liquidacion_admin ? `Liq: ${formatDate(r.fecha_liquidacion_admin)}` : 'Liquidado Admin'
                             ) : (
-                              '🛵 En Ruta'
+                              'En Ruta'
                             )}
                           </span>
                         </td>
@@ -646,9 +646,9 @@ export const CollectorDeliveryActaModal: React.FC<CollectorDeliveryActaModalProp
           </div>
 
           {/* Section 3: Conformity Statement */}
-          <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 text-[11px] leading-relaxed">
-            <strong>DECLARACIÓN JURADA DE RENDICIÓN Y ENTREGA DE VALORES:</strong>
-            <p className="text-slate-300 mt-1">
+          <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 text-[11px] leading-relaxed">
+            <strong className="text-slate-900 dark:text-zinc-50">DECLARACIÓN JURADA DE RENDICIÓN Y ENTREGA DE VALORES:</strong>
+            <p className="text-slate-600 dark:text-zinc-300 mt-1">
               El Cobrador de Ruta suscrito certifica haber recaudado en físico los importes detallados de cada agencia mediante el sistema de validación QR, y hace constar la entrega material a Caja Central / Administración de los montos clasificados como LIQUIDADOS, asumiendo plena responsabilidad sobre los valores que aún figuren pendientes EN RUTA.
             </p>
           </div>
@@ -656,27 +656,27 @@ export const CollectorDeliveryActaModal: React.FC<CollectorDeliveryActaModalProp
           {/* Section 4: Signatures */}
           <div className="pt-6 grid grid-cols-3 gap-6 text-center text-[11px]">
             <div className="space-y-1">
-              <div className="border-t border-slate-500 pt-1 font-bold text-white">
+              <div className="border-t border-slate-300 dark:border-white/20 pt-1 font-semibold text-slate-900 dark:text-zinc-50">
                 ENTREGADO POR
               </div>
-              <div className="text-slate-400 text-[10px]">Supervisor / Cobrador de Ruta</div>
-              <div className="text-[10px] text-slate-500 pt-3">C.I: ____________________</div>
+              <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Supervisor / Cobrador de Ruta</div>
+              <div className="text-[10px] text-slate-400 dark:text-zinc-500 pt-3">C.I: ____________________</div>
             </div>
 
             <div className="space-y-1">
-              <div className="border-t border-slate-500 pt-1 font-bold text-white">
+              <div className="border-t border-slate-300 dark:border-white/20 pt-1 font-semibold text-slate-900 dark:text-zinc-50">
                 RECIBIDO POR
               </div>
-              <div className="text-slate-400 text-[10px]">Caja Central / Administración</div>
-              <div className="text-[10px] text-slate-500 pt-3">C.I: ____________________</div>
+              <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Caja Central / Administración</div>
+              <div className="text-[10px] text-slate-400 dark:text-zinc-500 pt-3">C.I: ____________________</div>
             </div>
 
             <div className="space-y-1">
-              <div className="border-t border-slate-500 pt-1 font-bold text-white">
+              <div className="border-t border-slate-300 dark:border-white/20 pt-1 font-semibold text-slate-900 dark:text-zinc-50">
                 AUDITADO POR
               </div>
-              <div className="text-slate-400 text-[10px]">Auditoría / Supervisor de Ruta</div>
-              <div className="text-[10px] text-slate-500 pt-3">C.I: ____________________</div>
+              <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Auditoría / Supervisor de Ruta</div>
+              <div className="text-[10px] text-slate-400 dark:text-zinc-500 pt-3">C.I: ____________________</div>
             </div>
           </div>
         </div>

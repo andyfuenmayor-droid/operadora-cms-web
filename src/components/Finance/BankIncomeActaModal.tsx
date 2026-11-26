@@ -415,24 +415,24 @@ export const BankIncomeActaModal: React.FC<BankIncomeActaModalProps> = ({
       <div
         data-modal-backdrop="true"
         onClick={onClose}
-        className="fixed inset-0 cursor-pointer transition-opacity"
+        className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs cursor-pointer transition-opacity"
       />
 
-      <div className="relative z-10 bg-[#0B151A] border border-sky-500/30 rounded-3xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div className="relative z-10 bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-2xl max-w-5xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden animate-fade-in text-slate-900 dark:text-zinc-50">
         {/* Header Modal */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between shrink-0 bg-[#0B151A]/95">
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between shrink-0 bg-slate-50/70 dark:bg-zinc-900/60">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-sky-500/20 text-sky-400 border border-sky-500/30">
-              <Landmark className="w-5 h-5" />
+            <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              <Landmark className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="text-base sm:text-lg font-black text-white flex items-center gap-2">
+              <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
                 Acta de Movimientos e Ingresos en Cuentas Bancarias
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-sky-500/20 text-sky-400 border border-sky-500/30 font-mono">
+                <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 font-mono tabular-nums">
                   {systemCycle.tipo === 'SEMANAL' ? `Semana ${systemCycle.semana}` : `Ciclo ${systemCycle.semana}`}
                 </span>
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 Auditoría financiera de cuentas receptoras: Entradas (Cobros), Salidas (Reposición de Premios) y Balance Neto
               </p>
             </div>
@@ -441,36 +441,36 @@ export const BankIncomeActaModal: React.FC<BankIncomeActaModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-sky-500 to-teal-500 hover:from-sky-400 hover:to-teal-400 text-slate-950 font-black text-xs shadow-lg shadow-sky-500/20 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
               title="Imprimir o Guardar como PDF"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-4 h-4" strokeWidth={1.75} />
               <span>Imprimir Acta</span>
             </button>
 
             <button
               onClick={onClose}
-              className="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-slate-800 transition-colors cursor-pointer"
+              className="text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-50 p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
               title="Cerrar"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
           </div>
         </div>
 
         {/* Filter Controls Bar */}
-        <div className="p-3 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div className="p-3 bg-slate-50/70 dark:bg-zinc-900/50 border-b border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-3 text-xs">
           {/* Currency Filter */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-bold uppercase text-slate-400">Moneda:</span>
+            <span className="text-[10px] font-semibold uppercase text-slate-500 dark:text-zinc-400">Moneda:</span>
             {(['ALL', 'BS', 'USD', 'COP'] as const).map((mon) => (
               <button
                 key={mon}
                 onClick={() => setSelectedCurrency(mon)}
-                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                   selectedCurrency === mon
-                    ? 'bg-sky-500 text-slate-950 font-black'
-                    : 'text-slate-400 hover:text-white bg-slate-800/60'
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10'
                 }`}
               >
                 {mon === 'ALL' ? 'Todas' : mon}
@@ -480,46 +480,48 @@ export const BankIncomeActaModal: React.FC<BankIncomeActaModalProps> = ({
 
           {/* Flow Filter (Entradas vs Salidas) */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-bold uppercase text-slate-400">Flujo:</span>
+            <span className="text-[10px] font-semibold uppercase text-slate-500 dark:text-zinc-400">Flujo:</span>
             <button
               onClick={() => setSelectedFlow('ALL')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer ${
                 selectedFlow === 'ALL'
-                  ? 'bg-sky-500 text-slate-950 font-black'
-                  : 'text-slate-400 hover:text-white bg-slate-800/60'
+                  ? 'bg-indigo-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10'
               }`}
             >
               Todos ({items.length})
             </button>
             <button
               onClick={() => setSelectedFlow('ENTRADA')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
                 selectedFlow === 'ENTRADA'
-                  ? 'bg-emerald-500 text-slate-950 font-black'
-                  : 'text-slate-400 hover:text-white bg-slate-800/60'
+                  ? 'bg-emerald-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10'
               }`}
             >
-              🟢 Entradas ({items.filter((i) => i.tipo === 'ENTRADA').length})
+              <ArrowDownLeft className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>Entradas ({items.filter((i) => i.tipo === 'ENTRADA').length})</span>
             </button>
             <button
               onClick={() => setSelectedFlow('SALIDA')}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-colors cursor-pointer flex items-center gap-1 ${
                 selectedFlow === 'SALIDA'
-                  ? 'bg-rose-500 text-slate-950 font-black'
-                  : 'text-slate-400 hover:text-white bg-slate-800/60'
+                  ? 'bg-rose-600 text-white shadow-xs'
+                  : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10'
               }`}
             >
-              🔴 Salidas ({items.filter((i) => i.tipo === 'SALIDA').length})
+              <ArrowUpRight className="w-3.5 h-3.5" strokeWidth={1.75} />
+              <span>Salidas ({items.filter((i) => i.tipo === 'SALIDA').length})</span>
             </button>
           </div>
 
           {/* Bank Filter */}
           <div className="flex items-center gap-1.5">
-            <span className="text-[10px] font-bold uppercase text-slate-400">Banco:</span>
+            <span className="text-[10px] font-semibold uppercase text-slate-500 dark:text-zinc-400">Banco:</span>
             <select
               value={selectedBank}
               onChange={(e) => setSelectedBank(e.target.value)}
-              className="bg-[#071217] border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-white focus:outline-none focus:border-sky-500 cursor-pointer"
+              className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 rounded-lg px-2.5 py-1 text-xs text-slate-900 dark:text-zinc-50 focus:outline-none focus:ring-2 focus:ring-indigo-600/30 focus:border-indigo-600 cursor-pointer"
             >
               <option value="ALL">Todos los Bancos ({bankOptions.length})</option>
               {bankOptions.map((b) => (
@@ -532,56 +534,58 @@ export const BankIncomeActaModal: React.FC<BankIncomeActaModalProps> = ({
         {/* Modal Scrollable Body */}
         <div className="p-4 sm:p-6 overflow-y-auto space-y-6">
           {/* Section 1: Summary Table by Bank (Entradas, Salidas, Total Neto) */}
-          <div className="space-y-2">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-1">
-              <h4 className="text-xs font-black uppercase tracking-wider text-sky-400 flex items-center gap-1.5">
-                <Landmark className="w-3.5 h-3.5" />
+          <div className="space-y-2.5">
+            <div className="flex justify-between items-center border-b border-slate-200/80 dark:border-white/10 pb-1.5">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 flex items-center gap-1.5">
+                <Landmark className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
                 1. POSICIÓN FINANCIERA POR CUENTA BANCARIA RECEPTORA (ENTRADAS, SALIDAS Y TOTAL NETO)
               </h4>
-              <span className="text-[10px] text-slate-400 font-mono">{bankSummaries.length} cuenta(s)</span>
+              <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">{bankSummaries.length} cuenta(s)</span>
             </div>
 
-            <div className="overflow-x-auto border border-slate-800 rounded-2xl">
+            <div className="overflow-x-auto border border-slate-200/80 dark:border-white/10 rounded-xl bg-white dark:bg-zinc-950">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#071217] border-b border-slate-800 text-slate-400 font-bold uppercase text-[10px]">
+                <thead className="bg-slate-50/80 dark:bg-zinc-900/80 border-b border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-zinc-400 font-semibold uppercase text-[10px]">
                   <tr>
                     <th className="py-2.5 px-3">Banco / Cuenta Destino</th>
                     <th className="py-2.5 px-2 text-center">Moneda</th>
-                    <th className="py-2.5 px-3 text-right">🟢 Entradas (Cobros)</th>
-                    <th className="py-2.5 px-3 text-right">🔴 Salidas (Reposición/Gastos)</th>
+                    <th className="py-2.5 px-3 text-right">Entradas (Cobros)</th>
+                    <th className="py-2.5 px-3 text-right">Salidas (Reposición/Gastos)</th>
                     <th className="py-2.5 px-3 text-right">Flujo Neto</th>
                     <th className="py-2.5 px-3 text-center">Operaciones</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80 font-mono text-[11px]">
+                <tbody className="divide-y divide-slate-200/80 dark:divide-white/10 font-mono tabular-nums text-[11px]">
                   {bankSummaries.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-4 text-center text-slate-500 font-sans">
+                      <td colSpan={6} className="py-4 text-center text-slate-500 dark:text-zinc-400 font-sans">
                         No hay movimientos bancarios registrados en este ciclo.
                       </td>
                     </tr>
                   ) : (
                     bankSummaries.map((bs) => (
-                      <tr key={`${bs.banco}_${bs.moneda}`} className="hover:bg-slate-800/30 transition-colors">
-                        <td className="py-2.5 px-3 font-sans font-bold text-white flex items-center gap-2">
-                          <span className="p-1 rounded bg-sky-500/10 text-sky-400">🏛️</span>
+                      <tr key={`${bs.banco}_${bs.moneda}`} className="hover:bg-slate-50/80 dark:hover:bg-white/5 transition-colors">
+                        <td className="py-2.5 px-3 font-sans font-semibold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                          <span className="p-1 rounded-lg bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+                            <Landmark className="w-3.5 h-3.5" strokeWidth={1.75} />
+                          </span>
                           {bs.banco}
                         </td>
-                        <td className="py-2.5 px-2 text-center font-bold text-slate-300">{bs.moneda}</td>
-                        <td className="py-2.5 px-3 text-right font-black text-emerald-400">
+                        <td className="py-2.5 px-2 text-center font-semibold text-slate-700 dark:text-zinc-300">{bs.moneda}</td>
+                        <td className="py-2.5 px-3 text-right font-semibold text-slate-900 dark:text-zinc-50">
                           {formatCurrency(bs.entradas, bs.moneda)}
                         </td>
-                        <td className="py-2.5 px-3 text-right font-black text-rose-400">
+                        <td className="py-2.5 px-3 text-right font-semibold text-slate-900 dark:text-zinc-50">
                           {formatCurrency(bs.salidas, bs.moneda)}
                         </td>
                         <td
-                          className={`py-2.5 px-3 text-right font-black ${
-                            bs.totalNeto >= 0 ? 'text-emerald-400' : 'text-cyan-400'
+                          className={`py-2.5 px-3 text-right font-bold ${
+                            bs.totalNeto >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
                           }`}
                         >
                           {formatCurrency(bs.totalNeto, bs.moneda)}
                         </td>
-                        <td className="py-2.5 px-3 text-center text-[10px] text-slate-400 font-sans">
+                        <td className="py-2.5 px-3 text-center text-[10px] text-slate-500 dark:text-zinc-400 font-sans">
                           {bs.countEntradas} ent. / {bs.countSalidas} sal.
                         </td>
                       </tr>
@@ -595,23 +599,23 @@ export const BankIncomeActaModal: React.FC<BankIncomeActaModalProps> = ({
           {/* Section 2: Global Totals Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
             {Object.entries(totalsByCurrency).map(([mon, t]) => (
-              <div key={mon} className="p-3.5 rounded-2xl bg-[#071217] border border-slate-800 space-y-2">
+              <div key={mon} className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 space-y-2">
                 <div className="flex justify-between items-center">
-                  <span className="text-xs font-bold text-sky-400 uppercase">Totales {mon}</span>
-                  <span className="text-[10px] font-mono text-slate-400">{t.countEntradas + t.countSalidas} ops</span>
+                  <span className="text-xs font-bold text-indigo-600 dark:text-indigo-400 uppercase font-mono">Totales {mon}</span>
+                  <span className="text-[10px] font-mono tabular-nums text-slate-500 dark:text-zinc-400">{t.countEntradas + t.countSalidas} ops</span>
                 </div>
-                <div className="space-y-1 text-xs font-mono">
-                  <div className="flex justify-between text-emerald-400">
-                    <span className="font-sans text-[11px] text-slate-400">Entradas (Cobros):</span>
-                    <span className="font-black">+{formatCurrency(t.entradas, mon as any)}</span>
+                <div className="space-y-1 text-xs font-mono tabular-nums">
+                  <div className="flex justify-between text-slate-900 dark:text-zinc-50">
+                    <span className="font-sans text-[11px] text-slate-500 dark:text-zinc-400">Entradas (Cobros):</span>
+                    <span className="font-semibold">+{formatCurrency(t.entradas, mon as any)}</span>
                   </div>
-                  <div className="flex justify-between text-rose-400">
-                    <span className="font-sans text-[11px] text-slate-400">Salidas (Reposición):</span>
-                    <span className="font-black">-{formatCurrency(t.salidas, mon as any)}</span>
+                  <div className="flex justify-between text-slate-900 dark:text-zinc-50">
+                    <span className="font-sans text-[11px] text-slate-500 dark:text-zinc-400">Salidas (Reposición):</span>
+                    <span className="font-semibold">-{formatCurrency(t.salidas, mon as any)}</span>
                   </div>
-                  <div className="flex justify-between pt-1 border-t border-slate-800 text-white font-black text-sm">
-                    <span className="font-sans text-[11px] text-slate-300">Balance Neto:</span>
-                    <span className={t.neto >= 0 ? 'text-emerald-400' : 'text-cyan-400'}>
+                  <div className="flex justify-between pt-1.5 border-t border-slate-200/80 dark:border-white/10 font-bold text-sm">
+                    <span className="font-sans text-[11px] text-slate-700 dark:text-zinc-300">Balance Neto:</span>
+                    <span className={t.neto >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
                       {formatCurrency(t.neto, mon as any)}
                     </span>
                   </div>
@@ -621,17 +625,17 @@ export const BankIncomeActaModal: React.FC<BankIncomeActaModalProps> = ({
           </div>
 
           {/* Section 3: Detailed Transactions */}
-          <div className="space-y-2">
-            <div className="flex justify-between items-center border-b border-slate-800 pb-1">
-              <h4 className="text-xs font-black uppercase tracking-wider text-sky-400">
+          <div className="space-y-2.5">
+            <div className="flex justify-between items-center border-b border-slate-200/80 dark:border-white/10 pb-1.5">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
                 2. MOVIMIENTOS BANCARIOS AUDITADOS ({filteredItems.length})
               </h4>
-              <span className="text-[10px] text-slate-400 font-mono">Mostrando {filteredItems.length} comprobantes</span>
+              <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">Mostrando {filteredItems.length} comprobantes</span>
             </div>
 
-            <div className="overflow-x-auto max-h-[350px] overflow-y-auto border border-slate-800 rounded-2xl">
+            <div className="overflow-x-auto max-h-[350px] overflow-y-auto border border-slate-200/80 dark:border-white/10 rounded-xl bg-white dark:bg-zinc-950">
               <table className="w-full text-left text-[11px] border-collapse">
-                <thead className="sticky top-0 bg-slate-900 border-b border-slate-700 text-slate-300 font-bold uppercase text-[10px]">
+                <thead className="sticky top-0 bg-slate-50/95 dark:bg-zinc-900/95 border-b border-slate-200/80 dark:border-white/10 text-slate-500 dark:text-zinc-400 font-semibold uppercase text-[10px]">
                   <tr>
                     <th className="py-2 px-2 text-center">#</th>
                     <th className="py-2 px-2 text-center">Fecha</th>
@@ -645,50 +649,46 @@ export const BankIncomeActaModal: React.FC<BankIncomeActaModalProps> = ({
                     <th className="py-2 px-2 text-center">Estado</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800/80 font-mono">
+                <tbody className="divide-y divide-slate-200/80 dark:divide-white/10 font-mono tabular-nums">
                   {filteredItems.length === 0 ? (
                     <tr>
-                      <td colSpan={10} className="py-6 text-center text-slate-500 font-sans">
+                      <td colSpan={10} className="py-6 text-center text-slate-500 dark:text-zinc-400 font-sans">
                         No se encontraron movimientos bancarios para los filtros seleccionados.
                       </td>
                     </tr>
                   ) : (
                     filteredItems.map((r, idx) => (
-                      <tr key={`${r.id}_${idx}`} className="hover:bg-slate-800/25 transition-colors">
-                        <td className="py-1.5 px-2 text-center text-slate-500">{idx + 1}</td>
-                        <td className="py-1.5 px-2 text-center text-slate-300">{formatDate(r.fecha)}</td>
-                        <td className="py-1.5 px-2 font-sans font-bold text-white truncate max-w-[130px]">
+                      <tr key={`${r.id}_${idx}`} className="hover:bg-slate-50/80 dark:hover:bg-white/5 transition-colors">
+                        <td className="py-1.5 px-2 text-center text-slate-400 dark:text-zinc-500">{idx + 1}</td>
+                        <td className="py-1.5 px-2 text-center text-slate-600 dark:text-zinc-300">{formatDate(r.fecha)}</td>
+                        <td className="py-1.5 px-2 font-sans font-semibold text-slate-900 dark:text-zinc-50 truncate max-w-[130px]">
                           {r.agencia}
                         </td>
-                        <td className="py-1.5 px-2 text-slate-300 truncate max-w-[150px]">
+                        <td className="py-1.5 px-2 text-slate-600 dark:text-zinc-300 truncate max-w-[150px]">
                           {r.banco}
                         </td>
                         <td className="py-1.5 px-2 text-center">
                           <span
-                            className={`px-1.5 py-0.5 rounded text-[9px] font-black uppercase ${
+                            className={`px-1.5 py-0.5 rounded text-[9px] font-semibold uppercase border ${
                               r.tipo === 'ENTRADA'
-                                ? 'bg-emerald-500/20 text-emerald-400 border border-emerald-500/30'
-                                : 'bg-rose-500/20 text-rose-400 border border-rose-500/30'
+                                ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border-emerald-500/20'
+                                : 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/20'
                             }`}
                           >
-                            {r.tipo === 'ENTRADA' ? '🟢 ENTRADA' : '🔴 SALIDA'}
+                            {r.tipo === 'ENTRADA' ? 'ENTRADA' : 'SALIDA'}
                           </span>
                         </td>
-                        <td className="py-1.5 px-2 text-slate-400 font-mono text-[10px] truncate max-w-[160px]">
+                        <td className="py-1.5 px-2 text-slate-500 dark:text-zinc-400 font-mono text-[10px] truncate max-w-[160px]">
                           {r.referencia || '-'}
                         </td>
-                        <td className="py-1.5 px-1 text-center font-bold text-slate-300">{r.moneda}</td>
-                        <td
-                          className={`py-1.5 px-2 text-right font-black ${
-                            r.tipo === 'ENTRADA' ? 'text-emerald-400' : 'text-rose-400'
-                          }`}
-                        >
+                        <td className="py-1.5 px-1 text-center font-semibold text-slate-700 dark:text-zinc-300">{r.moneda}</td>
+                        <td className="py-1.5 px-2 text-right font-bold text-slate-900 dark:text-zinc-50">
                           {formatCurrency(r.monto, r.moneda)}
                         </td>
-                        <td className="py-1.5 px-2 text-slate-400 text-[10px] truncate max-w-[110px]">
+                        <td className="py-1.5 px-2 text-slate-500 dark:text-zinc-400 text-[10px] truncate max-w-[110px]">
                           {r.confirmado_por || userName}
                         </td>
-                        <td className="py-1.5 px-2 text-center text-emerald-400 font-bold text-[10px]">
+                        <td className="py-1.5 px-2 text-center text-emerald-600 dark:text-emerald-400 font-semibold text-[10px]">
                           CONCILIADO
                         </td>
                       </tr>
@@ -700,9 +700,9 @@ export const BankIncomeActaModal: React.FC<BankIncomeActaModalProps> = ({
           </div>
 
           {/* Section 4: Conformity Statement */}
-          <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 text-[11px] leading-relaxed">
-            <strong>DECLARACIÓN JURADA DE CONCILIACIÓN BANCARIA Y AUDITORÍA DE CUENTAS:</strong>
-            <p className="text-slate-300 mt-1">
+          <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 text-[11px] leading-relaxed">
+            <strong className="text-slate-900 dark:text-zinc-50">DECLARACIÓN JURADA DE CONCILIACIÓN BANCARIA Y AUDITORÍA DE CUENTAS:</strong>
+            <p className="text-slate-600 dark:text-zinc-300 mt-1">
               Por medio de la presente acta se certifica la verificación exhaustiva de todos los abonos en cuenta bancaria, transferencias interbancarias, depósitos en efectivo vía taquilla bancaria y pagos móviles correspondientes a la cobranza de las agencias del ciclo operativo, así como los desembolsos y reposiciones de premios efectuados por la Operadora, certificando la total concordancia entre las referencias bancarias registradas y los extractos oficiales de las cuentas bancarias adscritas.
             </p>
           </div>
@@ -710,27 +710,27 @@ export const BankIncomeActaModal: React.FC<BankIncomeActaModalProps> = ({
           {/* Section 5: Signatures */}
           <div className="pt-6 grid grid-cols-3 gap-6 text-center text-[11px]">
             <div className="space-y-1">
-              <div className="border-t border-slate-500 pt-1 font-bold text-white">
+              <div className="border-t border-slate-300 dark:border-white/20 pt-1 font-semibold text-slate-900 dark:text-zinc-50">
                 ELABORADO POR
               </div>
-              <div className="text-slate-400 text-[10px]">Operador de Bancos / Confirmaciones</div>
-              <div className="text-[10px] text-slate-500 pt-3">C.I: ____________________</div>
+              <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Operador de Bancos / Confirmaciones</div>
+              <div className="text-[10px] text-slate-400 dark:text-zinc-500 pt-3">C.I: ____________________</div>
             </div>
 
             <div className="space-y-1">
-              <div className="border-t border-slate-500 pt-1 font-bold text-white">
+              <div className="border-t border-slate-300 dark:border-white/20 pt-1 font-semibold text-slate-900 dark:text-zinc-50">
                 CONCILIADO POR
               </div>
-              <div className="text-slate-400 text-[10px]">Caja Central / Tesorería</div>
-              <div className="text-[10px] text-slate-500 pt-3">C.I: ____________________</div>
+              <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Caja Central / Tesorería</div>
+              <div className="text-[10px] text-slate-400 dark:text-zinc-500 pt-3">C.I: ____________________</div>
             </div>
 
             <div className="space-y-1">
-              <div className="border-t border-slate-500 pt-1 font-bold text-white">
+              <div className="border-t border-slate-300 dark:border-white/20 pt-1 font-semibold text-slate-900 dark:text-zinc-50">
                 AUDITADO POR
               </div>
-              <div className="text-slate-400 text-[10px]">Contabilidad / Auditoría Externa</div>
-              <div className="text-[10px] text-slate-500 pt-3">C.I: ____________________</div>
+              <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Contabilidad / Auditoría Externa</div>
+              <div className="text-[10px] text-slate-400 dark:text-zinc-500 pt-3">C.I: ____________________</div>
             </div>
           </div>
         </div>

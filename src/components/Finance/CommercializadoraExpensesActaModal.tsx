@@ -294,22 +294,22 @@ export const CommercializadoraExpensesActaModal: React.FC<CommercializadoraExpen
   if (!isOpen) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-sm animate-fade-in font-sans">
-      <div className="bg-[#0D1B22] border border-slate-800 rounded-3xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-950/50 backdrop-blur-xs animate-fade-in font-sans">
+      <div className="bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-2xl w-full max-w-5xl max-h-[92vh] flex flex-col shadow-xl overflow-hidden text-slate-900 dark:text-zinc-50">
         {/* Header */}
-        <div className="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-gradient-to-r from-rose-950/40 via-slate-900/60 to-slate-900/80">
+        <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between bg-slate-50/70 dark:bg-zinc-900/60">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/30">
-              <Receipt className="w-5 h-5" />
+            <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              <Receipt className="w-5 h-5" strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="text-base font-black text-white flex items-center gap-2">
+              <h3 className="text-base font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
                 <span>Acta Oficial de Gastos de Comercializadora</span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono bg-rose-500/20 text-rose-300 border border-rose-500/30">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono tabular-nums bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20 font-semibold">
                   Semana {systemCycle.semana}
                 </span>
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 Egresos administrativos y corporativos de la empresa ({systemCycle.desde} al {systemCycle.hasta})
               </p>
             </div>
@@ -319,20 +319,20 @@ export const CommercializadoraExpensesActaModal: React.FC<CommercializadoraExpen
             <button
               type="button"
               onClick={handlePrint}
-              className="px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
+              className="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xs transition-colors cursor-pointer"
               title="Imprimir documento oficial en PDF"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-4 h-4" strokeWidth={1.75} />
               <span>Imprimir / Guardar PDF</span>
             </button>
 
             <button
               type="button"
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
               title="Cerrar modal"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
           </div>
         </div>
@@ -340,9 +340,9 @@ export const CommercializadoraExpensesActaModal: React.FC<CommercializadoraExpen
         {/* Body */}
         <div className="p-4 sm:p-6 overflow-y-auto space-y-5">
           {/* Section 1: Consolidated Cards */}
-          <div className="space-y-2">
-            <h4 className="text-xs font-black uppercase tracking-wider text-amber-400 border-b border-slate-800 pb-1 flex items-center gap-1.5">
-              <Layers className="w-3.5 h-3.5" />
+          <div className="space-y-2.5">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 border-b border-slate-200/80 dark:border-white/10 pb-1.5 flex items-center gap-1.5">
+              <Layers className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
               <span>1. Total Gastos de Comercializadora por Moneda</span>
             </h4>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -350,12 +350,12 @@ export const CommercializadoraExpensesActaModal: React.FC<CommercializadoraExpen
                 const tot = totalsByCurrency[mon];
                 if (!tot) return null;
                 return (
-                  <div key={mon} className="p-3.5 rounded-2xl bg-[#071217] border border-slate-800 space-y-1">
-                    <div className="flex justify-between items-center text-xs font-bold text-slate-300">
-                      <span className="text-amber-400">{mon}</span>
-                      <span className="text-[10px] text-slate-500 font-mono">{tot.count} comprobante(s)</span>
+                  <div key={mon} className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 space-y-1">
+                    <div className="flex justify-between items-center text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                      <span className="text-indigo-600 dark:text-indigo-400 font-mono">{mon}</span>
+                      <span className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">{tot.count} comprobante(s)</span>
                     </div>
-                    <div className="text-2xl font-black font-mono text-rose-400">
+                    <div className="text-2xl font-bold font-mono tabular-nums tracking-tight text-slate-900 dark:text-zinc-50">
                       {formatCurrency(tot.total, mon as any)}
                     </div>
                   </div>
@@ -365,10 +365,10 @@ export const CommercializadoraExpensesActaModal: React.FC<CommercializadoraExpen
           </div>
 
           {/* Section 2: Filters */}
-          <div className="flex flex-wrap items-center justify-between gap-3 bg-[#071217] p-3 rounded-2xl border border-slate-800/80">
+          <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50/70 dark:bg-zinc-900/60 p-3 rounded-xl border border-slate-200/80 dark:border-white/10">
             <div className="flex items-center gap-2">
-              <span className="text-xs text-slate-400 font-bold flex items-center gap-1">
-                <Filter className="w-3.5 h-3.5" /> Filtros:
+              <span className="text-xs text-slate-500 dark:text-zinc-400 font-semibold flex items-center gap-1">
+                <Filter className="w-3.5 h-3.5" strokeWidth={1.75} /> Filtros:
               </span>
               <div className="flex gap-1">
                 {(['ALL', 'BS', 'USD', 'COP'] as const).map((m) => (
@@ -376,10 +376,10 @@ export const CommercializadoraExpensesActaModal: React.FC<CommercializadoraExpen
                     key={m}
                     type="button"
                     onClick={() => setSelectedCurrency(m)}
-                    className={`px-2.5 py-1 rounded-lg text-xs font-bold font-mono transition-colors ${
+                    className={`px-2.5 py-1 rounded-lg text-xs font-semibold font-mono transition-colors cursor-pointer ${
                       selectedCurrency === m
-                        ? 'bg-rose-500/20 text-rose-400 border border-rose-500/40'
-                        : 'text-slate-400 hover:text-white bg-slate-800/50'
+                        ? 'bg-indigo-600 text-white shadow-xs'
+                        : 'text-slate-600 dark:text-zinc-400 hover:text-slate-900 dark:hover:text-zinc-50 bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10'
                     }`}
                   >
                     {m === 'ALL' ? 'Todas' : m}
@@ -391,7 +391,7 @@ export const CommercializadoraExpensesActaModal: React.FC<CommercializadoraExpen
             <select
               value={selectedCategory}
               onChange={(e) => setSelectedCategory(e.target.value)}
-              className="bg-[#0D1B22] border border-slate-700 text-xs text-white rounded-xl px-3 py-1.5 focus:outline-none focus:border-rose-500"
+              className="bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 text-xs text-slate-900 dark:text-zinc-50 rounded-xl px-3 py-1.5 focus:outline-none focus:ring-2 focus:ring-indigo-600/30 focus:border-indigo-600"
             >
               <option value="ALL">Todas las Categorías ({categoryOptions.length})</option>
               {categoryOptions.map((cat) => (
@@ -403,10 +403,10 @@ export const CommercializadoraExpensesActaModal: React.FC<CommercializadoraExpen
           </div>
 
           {/* Section 3: Detailed Table */}
-          <div className="border border-slate-800 rounded-2xl overflow-hidden">
+          <div className="border border-slate-200/80 dark:border-white/10 rounded-xl overflow-hidden bg-white dark:bg-zinc-950">
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs border-collapse">
-                <thead className="bg-[#071217] text-slate-400 border-b border-slate-800 font-bold uppercase tracking-wider text-[11px]">
+                <thead className="bg-slate-50/80 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 border-b border-slate-200/80 dark:border-white/10 font-semibold uppercase tracking-wider text-[11px]">
                   <tr>
                     <th className="py-2.5 px-3">Fecha</th>
                     <th className="py-2.5 px-3">Concepto / Descripción</th>
@@ -416,26 +416,26 @@ export const CommercializadoraExpensesActaModal: React.FC<CommercializadoraExpen
                     <th className="py-2.5 px-3 text-right">Monto</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800 font-mono text-xs">
+                <tbody className="divide-y divide-slate-200/80 dark:divide-white/10 font-mono tabular-nums tracking-tight text-xs">
                   {filteredItems.length === 0 ? (
                     <tr>
-                      <td colSpan={6} className="py-8 text-center text-slate-500 font-sans">
+                      <td colSpan={6} className="py-8 text-center text-slate-500 dark:text-zinc-400 font-sans">
                         No se encontraron gastos de comercializadora para los filtros seleccionados.
                       </td>
                     </tr>
                   ) : (
                     filteredItems.map((item, idx) => (
-                      <tr key={item.id || idx} className="hover:bg-slate-800/30 transition-colors">
-                        <td className="py-2 px-3 text-slate-400">{item.fecha || '-'}</td>
-                        <td className="py-2 px-3 text-white font-sans font-medium">{item.concepto}</td>
-                        <td className="py-2 px-3 text-slate-300 font-sans">
-                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-800 text-slate-300 border border-slate-700">
+                      <tr key={item.id || idx} className="hover:bg-slate-50/80 dark:hover:bg-white/5 transition-colors">
+                        <td className="py-2 px-3 text-slate-500 dark:text-zinc-400">{item.fecha || '-'}</td>
+                        <td className="py-2 px-3 text-slate-900 dark:text-zinc-50 font-sans font-medium">{item.concepto}</td>
+                        <td className="py-2 px-3 text-slate-700 dark:text-zinc-300 font-sans">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] bg-slate-100 dark:bg-zinc-900 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10">
                             {item.categoria || 'General'}
                           </span>
                         </td>
-                        <td className="py-2 px-3 text-slate-400 font-sans">{item.beneficiario || '-'}</td>
-                        <td className="py-2 px-2 text-center text-amber-400 font-bold">{item.moneda}</td>
-                        <td className="py-2 px-3 text-right font-black text-rose-400">
+                        <td className="py-2 px-3 text-slate-500 dark:text-zinc-400 font-sans">{item.beneficiario || '-'}</td>
+                        <td className="py-2 px-2 text-center text-slate-700 dark:text-zinc-300 font-semibold">{item.moneda}</td>
+                        <td className="py-2 px-3 text-right font-bold text-slate-900 dark:text-zinc-50">
                           {formatCurrency(Number(item.monto) || 0, item.moneda as any)}
                         </td>
                       </tr>
@@ -448,14 +448,14 @@ export const CommercializadoraExpensesActaModal: React.FC<CommercializadoraExpen
         </div>
 
         {/* Footer */}
-        <div className="p-4 border-t border-slate-800 bg-[#071217] flex items-center justify-between">
-          <div className="text-xs text-slate-400 font-mono">
-            Total mostrados: <strong className="text-white">{filteredItems.length}</strong> comprobante(s)
+        <div className="p-4 border-t border-slate-200/80 dark:border-white/10 bg-slate-50/70 dark:bg-zinc-900/60 flex items-center justify-between">
+          <div className="text-xs text-slate-500 dark:text-zinc-400 font-mono tabular-nums">
+            Total mostrados: <strong className="text-slate-900 dark:text-zinc-50">{filteredItems.length}</strong> comprobante(s)
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition-colors cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-white dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 hover:bg-slate-100 dark:hover:bg-white/10 text-slate-700 dark:text-zinc-200 font-semibold text-xs transition-colors cursor-pointer"
           >
             Cerrar
           </button>

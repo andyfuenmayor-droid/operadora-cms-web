@@ -1,13 +1,12 @@
 import React, { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
-import { useTheme } from '../context/ThemeContext';
-import { Shield, Sparkles, MessageSquare } from 'lucide-react';
+import { Shield, ArrowRight, MessageSquare, Mail, Lock, ShieldCheck, Building2, Activity } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { Logo } from './Common/Logo';
+import { ThemeToggle } from './Common/ThemeToggle';
 
 export const Login: React.FC = () => {
   const { login } = useAuth();
-  const { isLight } = useTheme();
 
   // Login form state
   const [email, setEmail] = useState('');
@@ -39,201 +38,169 @@ export const Login: React.FC = () => {
       href="https://wa.me/19542259188?text=Hola%2C%20necesito%20atenci%C3%B3n%20y%20soporte%20en%20Multibanca%20Express"
       target="_blank"
       rel="noopener noreferrer"
-      className={`flex items-center justify-between gap-2.5 sm:gap-4 p-3 sm:p-4 rounded-2xl transition-all cursor-pointer group shadow-lg overflow-hidden border ${
-        isLight
-          ? 'bg-gradient-to-r from-white via-emerald-50/50 to-white border-emerald-200/90 hover:border-emerald-400 shadow-emerald-500/5'
-          : 'bg-gradient-to-r from-emerald-950/40 to-teal-950/40 border border-emerald-500/30 hover:border-emerald-500/60 shadow-black/20'
-      }`}
+      className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 hover:border-indigo-300 dark:hover:border-indigo-500/40 transition-colors cursor-pointer group"
     >
-      <div className="flex items-center gap-2.5 sm:gap-3 min-w-0 flex-1">
-        <div
-          className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center text-lg shrink-0 border transition-transform group-hover:scale-105 ${
-            isLight
-              ? 'bg-emerald-100 text-emerald-700 border-emerald-300'
-              : 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30'
-          }`}
-        >
-          <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-9 h-9 rounded-lg bg-white dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10 flex items-center justify-center shrink-0">
+          <MessageSquare className="w-4 h-4" strokeWidth={1.75} />
         </div>
-        <div className="min-w-0 flex-1">
-          <div className={`text-xs sm:text-sm font-black truncate leading-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>
-            ¿Necesitas soporte?
+        <div className="min-w-0">
+          <div className="text-xs font-semibold text-slate-900 dark:text-zinc-50 truncate">
+            ¿Necesitas soporte técnico?
           </div>
-          <div className={`text-[10px] sm:text-[11px] font-semibold truncate mt-0.5 ${isLight ? 'text-emerald-700' : 'text-emerald-400'}`}>
+          <div className="text-[11px] font-mono text-slate-500 dark:text-zinc-400 truncate mt-0.5">
             WhatsApp: +1 (954) 225-9188
           </div>
         </div>
       </div>
-      <span
-        className={`text-[10px] sm:text-xs font-black uppercase px-2.5 sm:px-3 py-1.5 rounded-xl transition-all shrink-0 whitespace-nowrap shadow-sm text-center ${
-          isLight
-            ? 'bg-emerald-600 hover:bg-emerald-500 text-white'
-            : 'bg-emerald-500 text-black group-hover:bg-emerald-400'
-        }`}
-      >
-        Chatear Ahora 📲
+      <span className="text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-indigo-50 dark:bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/30 shrink-0 group-hover:bg-indigo-600 group-hover:text-white transition-colors">
+        Chatear
       </span>
     </a>
   );
 
   return (
-    <div
-      className={`min-h-screen flex flex-col justify-between p-4 sm:p-6 lg:p-10 relative overflow-hidden transition-colors ${
-        isLight ? 'bg-slate-50 text-slate-800' : 'bg-[#071217] text-slate-100'
-      }`}
-    >
-      {/* Ambient Lighting Glows */}
-      <div
-        className={`absolute top-0 right-1/4 w-96 h-96 rounded-full blur-3xl pointer-events-none transition-opacity ${
-          isLight ? 'bg-emerald-200/40 opacity-70' : 'bg-emerald-500/10'
-        }`}
-      />
-      <div
-        className={`absolute bottom-10 left-10 w-96 h-96 rounded-full blur-3xl pointer-events-none transition-opacity ${
-          isLight ? 'bg-sky-200/40 opacity-70' : 'bg-sky-500/10'
-        }`}
-      />
-
-      <div className="max-w-7xl mx-auto w-full my-auto flex flex-col lg:grid lg:grid-cols-12 gap-6 lg:gap-12 items-center relative z-10">
-        {/* BRANDING (Mobile: Top / Desktop: Left Top) */}
-        <div className="w-full lg:col-span-7 flex flex-col justify-between space-y-6">
-          {/* Brand Logo & Name */}
-          <div className="flex items-center gap-3 justify-center sm:justify-start">
-            <Logo className="h-12 sm:h-14 w-auto" />
-            <div className={`pl-3 border-l ${isLight ? 'border-slate-300' : 'border-slate-700/80'}`}>
-              <span
-                className={`text-[10px] tracking-widest font-black uppercase px-2 py-0.5 rounded border ${
-                  isLight
-                    ? 'text-emerald-800 bg-emerald-100/90 border-emerald-300 font-bold'
-                    : 'text-emerald-400 bg-emerald-500/10 border-emerald-500/20'
-                }`}
-              >
-                CONTROL MAESTRO
-              </span>
-              <div className={`text-xs mt-0.5 font-medium ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                SaaS Operadoras v3.0
-              </div>
-            </div>
-          </div>
-
-          {/* Desktop WhatsApp Banner */}
-          <div className="hidden lg:block">{renderWhatsAppBanner()}</div>
+    <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-white dark:bg-zinc-950 text-slate-900 dark:text-zinc-50 transition-colors">
+      {/* LEFT PANEL: Sober Neo-Banking Form */}
+      <div className="flex flex-col justify-between p-6 sm:p-10 lg:p-14 bg-white dark:bg-zinc-950">
+        <div className="flex items-center justify-between">
+          <Logo className="h-9 w-auto" />
+          <ThemeToggle />
         </div>
 
-        {/* AUTHENTICATION FORM CARD (Mobile: Middle / Desktop: Right Column) */}
-        <div className="w-full lg:col-span-5">
-          <div
-            className={`border rounded-3xl p-6 sm:p-8 relative overflow-hidden transition-all ${
-              isLight
-                ? 'bg-white border-slate-200/90 shadow-2xl shadow-slate-300/40'
-                : 'bg-[#0D1B22] border-slate-800 shadow-2xl shadow-black/50'
-            }`}
-          >
-            {/* Top Glowing Glow / Accent line */}
-            <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-teal-400 via-emerald-500 to-teal-400" />
-
-            {/* Header */}
-            <div className="mb-6">
-              <div
-                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold mb-2 border ${
-                  isLight
-                    ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
-                    : 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400'
-                }`}
-              >
-                <span>🔐</span> Iniciar Sesión
-              </div>
-              <h2 className={`text-xl font-black tracking-tight ${isLight ? 'text-slate-900' : 'text-white'}`}>
-                Acceso al Panel
-              </h2>
-              <p className={`text-xs mt-1 ${isLight ? 'text-slate-600' : 'text-slate-400'}`}>
-                Ingrese sus credenciales autorizadas para gestionar su operadora.
-              </p>
+        <div className="w-full max-w-sm mx-auto my-auto py-8 space-y-6">
+          <div>
+            <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-slate-100 dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-400 mb-3">
+              <Building2 className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" strokeWidth={1.75} />
+              <span>Control Maestro CRM</span>
             </div>
+            <h1 className="text-2xl font-semibold tracking-tight text-slate-900 dark:text-zinc-50">
+              Acceso a Operadora
+            </h1>
+            <p className="text-sm text-slate-500 dark:text-zinc-400 mt-1">
+              Ingrese sus credenciales autorizadas para gestionar su banca.
+            </p>
+          </div>
 
-            {/* LOGIN FORM */}
-            <form onSubmit={handleLoginSubmit} className="space-y-4">
-              <div>
-                <label
-                  className={`block text-xs font-bold uppercase tracking-wider mb-1.5 ${
-                    isLight ? 'text-slate-700' : 'text-slate-300'
-                  }`}
-                >
-                  📧 Correo de Suscriptor / Usuario
-                </label>
+          <form onSubmit={handleLoginSubmit} className="space-y-4">
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                Correo de Suscriptor / Usuario
+              </label>
+              <div className="relative">
+                <Mail className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
                 <input
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   placeholder="ejemplo@tubanca.com"
-                  className={`w-full rounded-xl px-3.5 py-2.5 text-sm transition-all focus:outline-none focus:ring-2 focus:ring-emerald-500/30 ${
-                    isLight
-                      ? 'bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500'
-                      : 'bg-[#071217] border border-slate-700 text-white placeholder-slate-500 focus:border-emerald-500'
-                  }`}
+                  className="w-full rounded-lg pl-10 pr-3.5 py-2.5 text-sm bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-zinc-50 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 transition-all"
                 />
               </div>
+            </div>
 
-              <div>
-                <label
-                  className={`block text-xs font-bold uppercase tracking-wider mb-1.5 ${
-                    isLight ? 'text-slate-700' : 'text-slate-300'
-                  }`}
-                >
-                  🔑 Contraseña
-                </label>
+            <div>
+              <label className="block text-xs font-medium text-slate-700 dark:text-zinc-300 mb-1.5">
+                Contraseña
+              </label>
+              <div className="relative">
+                <Lock className="w-4 h-4 text-slate-400 dark:text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2" strokeWidth={1.75} />
                 <input
                   type="password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   placeholder="••••••••••••"
-                  className={`w-full rounded-xl px-3.5 py-2.5 text-sm transition-all font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30 ${
-                    isLight
-                      ? 'bg-slate-50 border border-slate-300 text-slate-900 placeholder-slate-400 focus:bg-white focus:border-emerald-500'
-                      : 'bg-[#071217] border border-slate-700 text-white placeholder-slate-500 focus:border-emerald-500'
-                  }`}
+                  className="w-full rounded-lg pl-10 pr-3.5 py-2.5 text-sm font-mono bg-white dark:bg-zinc-900 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-zinc-50 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-none focus:border-indigo-600 focus:ring-2 focus:ring-indigo-600/20 transition-all"
                 />
               </div>
+            </div>
 
-              {loginError && (
-                <div className="p-3 rounded-xl bg-rose-500/10 border border-rose-500/30 text-rose-500 text-xs font-semibold flex items-center gap-2">
-                  <Shield className="w-4 h-4 shrink-0" />
-                  <span>{loginError}</span>
-                </div>
+            {loginError && (
+              <div className="p-3 rounded-lg bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-500/30 text-rose-700 dark:text-rose-400 text-xs font-medium flex items-center gap-2">
+                <Shield className="w-4 h-4 shrink-0" strokeWidth={1.75} />
+                <span>{loginError}</span>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={loadingLogin}
+              className="w-full py-2.5 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm transition-colors shadow-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+            >
+              {loadingLogin ? (
+                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <>
+                  <span>Ingresar al Panel</span>
+                  <ArrowRight className="w-4 h-4" strokeWidth={1.75} />
+                </>
               )}
+            </button>
+          </form>
 
-              <button
-                type="submit"
-                disabled={loadingLogin}
-                className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-sm tracking-wider uppercase transition-all shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                {loadingLogin ? (
-                  <div className="w-5 h-5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
-                ) : (
-                  <>
-                    <span>INGRESAR AL PANEL</span>
-                    <Sparkles className="w-4 h-4" />
-                  </>
-                )}
-              </button>
-            </form>
+          {renderWhatsAppBanner()}
+        </div>
+
+        <footer className="text-xs text-slate-400 dark:text-zinc-500 flex items-center justify-between">
+          <span>Multibanca Express SaaS</span>
+          <span className="font-mono">v3.0</span>
+        </footer>
+      </div>
+
+      {/* RIGHT PANEL: Midnight Indigo Architectural Surface (Desktop Only) */}
+      <div className="hidden lg:flex flex-col justify-between p-14 bg-slate-950 text-white relative overflow-hidden">
+        <div
+          className="absolute inset-0 pointer-events-none"
+          style={{
+            background:
+              'radial-gradient(circle at 80% 20%, rgba(79, 70, 229, 0.24), transparent 55%), radial-gradient(circle at 20% 85%, rgba(37, 99, 235, 0.16), transparent 50%)',
+          }}
+        />
+
+        <div className="relative z-10 flex items-center justify-between">
+          <Logo className="h-9 w-auto" variant="dark" />
+          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-xs font-medium text-emerald-400">
+            <span className="w-1.5 h-1.5 rounded-full bg-emerald-400" />
+            Conexión Cifrada SSL
+          </span>
+        </div>
+
+        <div className="relative z-10 max-w-md space-y-6 my-auto">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-lg bg-indigo-500/15 border border-indigo-400/25 text-indigo-300 text-xs font-semibold uppercase tracking-wider">
+            <Activity className="w-3.5 h-3.5" strokeWidth={1.75} />
+            <span>Infraestructura SaaS Operadoras</span>
+          </div>
+
+          <h2 className="text-3xl font-semibold tracking-tight leading-tight text-white">
+            Tesorería, confirmaciones y cierre semanal en un solo ledger.
+          </h2>
+
+          <p className="text-sm text-slate-400 leading-relaxed">
+            Supervise agencias, liquidaciones multidivisa, recaudación en ruta y auditorías de cierre con trazabilidad contable en tiempo real.
+          </p>
+
+          <div className="grid grid-cols-2 gap-3 pt-2">
+            <div className="p-4 rounded-xl bg-white/[0.04] border border-white/10">
+              <div className="text-xs text-slate-400">Conciliación</div>
+              <div className="text-sm font-semibold text-white mt-1">Multidivisa en Vivo</div>
+            </div>
+            <div className="p-4 rounded-xl bg-white/[0.04] border border-white/10">
+              <div className="text-xs text-slate-400">Auditoría</div>
+              <div className="text-sm font-semibold text-white mt-1">Actas Inmutables</div>
+            </div>
           </div>
         </div>
 
-        {/* Mobile WhatsApp Banner (Mobile: Bottom below form) */}
-        <div className="w-full lg:hidden">{renderWhatsAppBanner()}</div>
+        <div className="relative z-10 flex items-center justify-between text-xs text-slate-500 border-t border-white/10 pt-5">
+          <span className="inline-flex items-center gap-1.5 text-slate-400">
+            <ShieldCheck className="w-4 h-4 text-emerald-400" strokeWidth={1.75} />
+            Canal Cifrado 256-Bit
+          </span>
+          <span className="font-mono text-slate-400">V3.0 · CONTROL MAESTRO</span>
+        </div>
       </div>
-
-      {/* FOOTER */}
-      <footer
-        className={`text-center text-[11px] tracking-wider py-4 border-t mt-6 relative z-10 ${
-          isLight ? 'border-slate-200 text-slate-500' : 'border-slate-900 text-slate-500'
-        }`}
-      >
-        © 2026 Multibanca Express SaaS v3.0 • Todos los derechos reservados • Conexión Segura SSL 256-Bit
-      </footer>
     </div>
   );
 };

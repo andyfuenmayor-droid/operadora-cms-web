@@ -344,21 +344,21 @@ export const DeliveryReportModal: React.FC<DeliveryReportModalProps> = ({
       <div
         data-modal-backdrop="true"
         onClick={onClose}
-        className="fixed inset-0 cursor-pointer transition-opacity"
+        className="fixed inset-0 bg-slate-950/50 backdrop-blur-xs cursor-pointer transition-opacity"
       />
 
-      <div className="relative z-10 bg-[#0D1B22] border border-amber-500/30 rounded-3xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+      <div className="relative z-10 bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-2xl max-w-4xl w-full max-h-[90vh] flex flex-col shadow-xl overflow-hidden animate-fade-in text-slate-900 dark:text-zinc-50">
         {/* Modal Action Bar (Fixed Header) */}
-        <div className="flex items-center justify-between border-b border-slate-800 p-4 sm:p-6 shrink-0 bg-[#0D1B22]/95">
+        <div className="flex items-center justify-between border-b border-slate-200/80 dark:border-white/10 p-4 sm:p-6 shrink-0 bg-slate-50/70 dark:bg-zinc-900/60">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 rounded-2xl bg-amber-500/15 text-amber-400 border border-amber-500/30">
-              <ShieldCheck className="w-6 h-6" />
+            <div className="p-2.5 rounded-xl bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 border border-indigo-500/20">
+              <ShieldCheck className="w-6 h-6" strokeWidth={1.75} />
             </div>
             <div>
-              <h3 className="text-base font-black text-white">
+              <h3 className="text-base font-bold text-slate-900 dark:text-zinc-50">
                 Acta Oficial de Entrega y Arqueo de Fondos
               </h3>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500 dark:text-zinc-400">
                 Documento legal de rendición y traspaso de fondos del ciclo operativo.
               </p>
             </div>
@@ -367,35 +367,35 @@ export const DeliveryReportModal: React.FC<DeliveryReportModalProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrint}
-              className="px-4 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold text-xs shadow-lg shadow-emerald-500/20 flex items-center gap-1.5 transition-all cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-semibold text-xs shadow-xs flex items-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Printer className="w-3.5 h-3.5" />
+              <Printer className="w-3.5 h-3.5" strokeWidth={1.75} />
               <span>Imprimir / Guardar PDF</span>
             </button>
             <button
               onClick={onClose}
-              className="p-2 rounded-xl text-slate-400 hover:text-white hover:bg-slate-800 transition-colors cursor-pointer"
+              className="p-2 rounded-xl text-slate-400 hover:text-slate-900 dark:text-zinc-400 dark:hover:text-zinc-50 hover:bg-slate-100 dark:hover:bg-white/10 transition-colors cursor-pointer"
               title="Cerrar"
             >
-              <X className="w-5 h-5" />
+              <X className="w-5 h-5" strokeWidth={1.75} />
             </button>
           </div>
         </div>
 
         {/* PREVIEW DOCUMENT BODY (Scrollable inside) */}
-        <div className="p-4 sm:p-8 overflow-y-auto flex-1 space-y-6 font-sans text-xs text-slate-200">
+        <div className="p-4 sm:p-8 overflow-y-auto flex-1 space-y-6 font-sans text-xs text-slate-700 dark:text-zinc-200">
           {/* Document Header */}
-          <div className="text-center border-b-2 border-slate-700 pb-4 space-y-1">
-            <div className="text-base sm:text-lg font-black tracking-wider uppercase text-white">
+          <div className="text-center border-b border-slate-200/80 dark:border-white/10 pb-4 space-y-1">
+            <div className="text-base sm:text-lg font-bold tracking-wider uppercase text-slate-900 dark:text-zinc-50">
               MULTIBANCA EXPRESS
             </div>
-            <div className="text-sm font-bold text-amber-400 uppercase">
+            <div className="text-sm font-bold text-indigo-600 dark:text-indigo-400 uppercase">
               ACTA OFICIAL DE ENTREGA, ARQUEO Y RECEPCIÓN DE FONDOS
             </div>
-            <div className="text-xs font-mono font-bold text-slate-300">
+            <div className="text-xs font-mono tabular-nums font-semibold text-slate-600 dark:text-zinc-300">
               {systemCycle.tipo === 'SEMANAL' ? `SEMANA ${systemCycle.semana}` : `CICLO DIARIO ${systemCycle.semana}`} ({systemCycle.desde} AL {systemCycle.hasta})
             </div>
-            <div className="text-[11px] text-slate-400 flex justify-between pt-2">
+            <div className="text-[11px] text-slate-500 dark:text-zinc-400 flex flex-wrap justify-between gap-2 pt-2">
               <span><strong>Suscriptor:</strong> {companyName}</span>
               <span><strong>Emisión:</strong> {todayFormatted}</span>
               <span><strong>Auditor Responsable:</strong> {userName}</span>
@@ -403,8 +403,8 @@ export const DeliveryReportModal: React.FC<DeliveryReportModalProps> = ({
           </div>
 
           {/* Section 1: Executive Summary */}
-          <div className="space-y-2">
-            <h4 className="text-xs font-black uppercase tracking-wider text-amber-400 border-b border-slate-800 pb-1">
+          <div className="space-y-2.5">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 border-b border-slate-200/80 dark:border-white/10 pb-1.5">
               1. RESUMEN CONSOLIDADO DE MOVIMIENTOS Y RENDICIÓN
             </h4>
 
@@ -418,65 +418,65 @@ export const DeliveryReportModal: React.FC<DeliveryReportModalProps> = ({
                 return (
                   <div
                     key={mon}
-                    className="p-3 rounded-2xl bg-[#071217] border border-slate-800 space-y-1.5"
+                    className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 space-y-1.5"
                   >
-                    <div className="flex justify-between items-center border-b border-slate-800/80 pb-1">
-                      <span className="font-extrabold text-amber-400">{mon}</span>
-                      <span className="text-[10px] text-slate-400 font-mono">Consolidado</span>
+                    <div className="flex justify-between items-center border-b border-slate-200/80 dark:border-white/10 pb-1.5">
+                      <span className="font-bold text-indigo-600 dark:text-indigo-400 font-mono">{mon}</span>
+                      <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono">Consolidado</span>
                     </div>
 
-                    <div className="text-[11px] space-y-0.5 font-mono">
+                    <div className="text-[11px] space-y-1 font-mono tabular-nums">
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Arrastre Inicial:</span>
-                        <span>{formatCurrency(data.saldoAnterior, mon as any)}</span>
+                        <span className="text-slate-500 dark:text-zinc-400">Arrastre Inicial:</span>
+                        <span className="text-slate-900 dark:text-zinc-50">{formatCurrency(data.saldoAnterior, mon as any)}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Venta Neta:</span>
-                        <span className={data.ventaNeta >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                        <span className="text-slate-500 dark:text-zinc-400">Venta Neta:</span>
+                        <span className="text-slate-900 dark:text-zinc-50 font-medium">
                           {formatCurrency(data.ventaNeta, mon as any)}
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Gastos Agencias:</span>
-                        <span className="text-rose-400">{formatCurrency(data.gastosAgencias ?? data.gastos, mon as any)}</span>
+                        <span className="text-slate-500 dark:text-zinc-400">Gastos Agencias:</span>
+                        <span className="text-slate-900 dark:text-zinc-50">{formatCurrency(data.gastosAgencias ?? data.gastos, mon as any)}</span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-400">Gastos Comercializadora:</span>
-                        <span className="text-rose-400">{formatCurrency(admGasto, mon as any)}</span>
+                        <span className="text-slate-500 dark:text-zinc-400">Gastos Comercializadora:</span>
+                        <span className="text-slate-900 dark:text-zinc-50">{formatCurrency(admGasto, mon as any)}</span>
                       </div>
                       {(data.cobradorEnRuta || 0) > 0 && (
                         <div className="flex justify-between">
-                          <span className="text-amber-400/90">🛵 En Ruta:</span>
-                          <span className="text-amber-400 font-bold">{formatCurrency(data.cobradorEnRuta || 0, mon as any)}</span>
+                          <span className="text-slate-500 dark:text-zinc-400">En Ruta:</span>
+                          <span className="text-slate-900 dark:text-zinc-50 font-semibold">{formatCurrency(data.cobradorEnRuta || 0, mon as any)}</span>
                         </div>
                       )}
                       {(data.cobradorLiquidado || 0) > 0 && (
                         <div className="flex justify-between">
-                          <span className="text-emerald-400/90">🏛️ Liquidado Admin:</span>
-                          <span className="text-emerald-400 font-bold">{formatCurrency(data.cobradorLiquidado || 0, mon as any)}</span>
+                          <span className="text-slate-500 dark:text-zinc-400">Liquidado Admin:</span>
+                          <span className="text-emerald-600 dark:text-emerald-400 font-semibold">{formatCurrency(data.cobradorLiquidado || 0, mon as any)}</span>
                         </div>
                       )}
                       {data.efectivoTaquilla > 0 && (
                         <div className="flex justify-between">
-                          <span className="text-slate-400">Efectivo Administración:</span>
-                          <span className="text-sky-300">{formatCurrency(data.efectivoTaquilla, mon as any)}</span>
+                          <span className="text-slate-500 dark:text-zinc-400">Efectivo Administración:</span>
+                          <span className="text-slate-900 dark:text-zinc-50">{formatCurrency(data.efectivoTaquilla, mon as any)}</span>
                         </div>
                       )}
                       {data.bancos > 0 && (
                         <div className="flex justify-between">
-                          <span className="text-slate-400">Bancos (Cobros):</span>
-                          <span className="text-cyan-400">{formatCurrency(data.bancos, mon as any)}</span>
+                          <span className="text-slate-500 dark:text-zinc-400">Bancos (Cobros):</span>
+                          <span className="text-slate-900 dark:text-zinc-50">{formatCurrency(data.bancos, mon as any)}</span>
                         </div>
                       )}
                       {data.reposicionPremios > 0 && (
                         <div className="flex justify-between">
-                          <span className="text-slate-400">Reposición Premios:</span>
-                          <span className="text-amber-400 font-bold">+{formatCurrency(data.reposicionPremios, mon as any)}</span>
+                          <span className="text-slate-500 dark:text-zinc-400">Reposición Premios:</span>
+                          <span className="text-slate-900 dark:text-zinc-50 font-semibold">+{formatCurrency(data.reposicionPremios, mon as any)}</span>
                         </div>
                       )}
-                      <div className="flex justify-between pt-1 border-t border-slate-800 font-bold">
-                        <span className="text-slate-300">Saldo Final:</span>
-                        <span className={saldoFinalConsolidado >= 0 ? 'text-emerald-400' : 'text-rose-400'}>
+                      <div className="flex justify-between pt-1.5 border-t border-slate-200/80 dark:border-white/10 font-bold">
+                        <span className="text-slate-900 dark:text-zinc-50">Saldo Final:</span>
+                        <span className={saldoFinalConsolidado >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
                           {formatCurrency(saldoFinalConsolidado, mon as any)}
                         </span>
                       </div>
@@ -488,62 +488,62 @@ export const DeliveryReportModal: React.FC<DeliveryReportModalProps> = ({
           </div>
 
           {/* Section 2: Detailed Matrix */}
-          <div className="space-y-2">
-            <h4 className="text-xs font-black uppercase tracking-wider text-amber-400 border-b border-slate-800 pb-1">
+          <div className="space-y-2.5">
+            <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 border-b border-slate-200/80 dark:border-white/10 pb-1.5">
               2. DESGLOSE INDIVIDUAL DE PUNTOS DE VENTA (AGENCIAS)
             </h4>
 
-            <div className="overflow-x-auto">
+            <div className="overflow-x-auto rounded-xl border border-slate-200/80 dark:border-white/10">
               <table className="w-full text-left text-[11px] border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-700 bg-slate-900/60 text-slate-300 font-bold uppercase">
-                    <th className="py-2 px-2">Agencia</th>
-                    <th className="py-2 px-1 text-center">Mon</th>
-                    <th className="py-2 px-2 text-right">Arrastre</th>
-                    <th className="py-2 px-2 text-right">Vta Neta</th>
-                    <th className="py-2 px-2 text-right">Gastos Agencias</th>
-                    <th className="py-2 px-2 text-right text-amber-400">🛵 En Ruta</th>
-                    <th className="py-2 px-2 text-right text-emerald-400">🏛️ Liq. Admin</th>
-                    <th className="py-2 px-2 text-right text-sky-300">💵 Efectivo</th>
-                    <th className="py-2 px-2 text-right text-cyan-400">🏛️ Bancos</th>
-                    <th className="py-2 px-2 text-right text-amber-400">🏆 Reposición</th>
-                    <th className="py-2 px-2 text-right font-black">Saldo Final</th>
+                  <tr className="border-b border-slate-200/80 dark:border-white/10 bg-slate-50/80 dark:bg-zinc-900/80 text-slate-500 dark:text-zinc-400 font-semibold uppercase">
+                    <th className="py-2.5 px-2">Agencia</th>
+                    <th className="py-2.5 px-1 text-center">Mon</th>
+                    <th className="py-2.5 px-2 text-right">Arrastre</th>
+                    <th className="py-2.5 px-2 text-right">Vta Neta</th>
+                    <th className="py-2.5 px-2 text-right">Gastos Agencias</th>
+                    <th className="py-2.5 px-2 text-right">En Ruta</th>
+                    <th className="py-2.5 px-2 text-right">Liq. Admin</th>
+                    <th className="py-2.5 px-2 text-right">Efectivo</th>
+                    <th className="py-2.5 px-2 text-right">Bancos</th>
+                    <th className="py-2.5 px-2 text-right">Reposición</th>
+                    <th className="py-2.5 px-2 text-right font-bold">Saldo Final</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-800 font-mono">
+                <tbody className="divide-y divide-slate-200/80 dark:divide-white/10 font-mono tabular-nums">
                   {auditRows.map((r, idx) => (
-                    <tr key={`${r.entidad}_${r.moneda}_${idx}`} className="hover:bg-slate-800/20">
-                      <td className="py-1.5 px-2 font-sans font-bold text-white truncate max-w-[140px]">
+                    <tr key={`${r.entidad}_${r.moneda}_${idx}`} className="hover:bg-slate-50/80 dark:hover:bg-white/5">
+                      <td className="py-1.5 px-2 font-sans font-semibold text-slate-900 dark:text-zinc-50 truncate max-w-[140px]">
                         {r.entidad}
                       </td>
-                      <td className="py-1.5 px-1 text-center text-slate-400 font-bold">
+                      <td className="py-1.5 px-1 text-center text-slate-500 dark:text-zinc-400 font-semibold">
                         {r.moneda}
                       </td>
-                      <td className="py-1.5 px-2 text-right text-slate-400">
+                      <td className="py-1.5 px-2 text-right text-slate-500 dark:text-zinc-400">
                         {formatCurrency(r.saldo_anterior, r.moneda)}
                       </td>
-                      <td className={`py-1.5 px-2 text-right ${r.venta_neta >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      <td className="py-1.5 px-2 text-right text-slate-900 dark:text-zinc-50">
                         {formatCurrency(r.venta_neta, r.moneda)}
                       </td>
-                      <td className="py-1.5 px-2 text-right text-rose-400">
+                      <td className="py-1.5 px-2 text-right text-slate-700 dark:text-zinc-300">
                         {r.gastos > 0 ? formatCurrency(r.gastos, r.moneda) : '-'}
                       </td>
-                      <td className="py-1.5 px-2 text-right text-amber-400">
+                      <td className="py-1.5 px-2 text-right text-slate-700 dark:text-zinc-300">
                         {r.cobrador_en_ruta && r.cobrador_en_ruta > 0 ? formatCurrency(r.cobrador_en_ruta, r.moneda) : '-'}
                       </td>
-                      <td className="py-1.5 px-2 text-right text-emerald-400 font-bold">
+                      <td className="py-1.5 px-2 text-right text-emerald-600 dark:text-emerald-400 font-semibold">
                         {r.cobrador_liquidado && r.cobrador_liquidado > 0 ? formatCurrency(r.cobrador_liquidado, r.moneda) : '-'}
                       </td>
-                      <td className="py-1.5 px-2 text-right text-sky-300">
+                      <td className="py-1.5 px-2 text-right text-slate-900 dark:text-zinc-50">
                         {r.efectivo_taquilla > 0 ? formatCurrency(r.efectivo_taquilla, r.moneda) : '-'}
                       </td>
-                      <td className="py-1.5 px-2 text-right text-cyan-400">
+                      <td className="py-1.5 px-2 text-right text-slate-900 dark:text-zinc-50">
                         {r.bancos > 0 ? formatCurrency(r.bancos, r.moneda) : '-'}
                       </td>
-                      <td className="py-1.5 px-2 text-right text-amber-400 font-bold">
+                      <td className="py-1.5 px-2 text-right text-slate-900 dark:text-zinc-50 font-semibold">
                         {r.reposicion_premios > 0 ? `+${formatCurrency(r.reposicion_premios, r.moneda)}` : '-'}
                       </td>
-                      <td className={`py-1.5 px-2 text-right font-black ${r.saldo_final >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                      <td className={`py-1.5 px-2 text-right font-bold ${r.saldo_final >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                         {formatCurrency(r.saldo_final, r.moneda)}
                       </td>
                     </tr>
@@ -554,9 +554,9 @@ export const DeliveryReportModal: React.FC<DeliveryReportModalProps> = ({
           </div>
 
           {/* Section 3: Conformity Statement */}
-          <div className="p-3.5 rounded-2xl bg-slate-900/60 border border-slate-800 text-[11px] leading-relaxed">
-            <strong>DECLARACIÓN DE CONFORMIDAD Y AUDITORÍA:</strong>
-            <p className="text-slate-300 mt-1">
+          <div className="p-3.5 rounded-xl bg-slate-50/70 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 text-[11px] leading-relaxed">
+            <strong className="text-slate-900 dark:text-zinc-50">DECLARACIÓN DE CONFORMIDAD Y AUDITORÍA:</strong>
+            <p className="text-slate-600 dark:text-zinc-300 mt-1">
               Por medio de la presente acta se hace constar la verificación formal de los cobros en efectivo recaudados por cobradores de ruta, entregas directas en taquillas, transferencias bancarias y reposiciones de premios correspondientes al ciclo auditado, declarando plena conformidad con los saldos de arrastre resultantes que serán traspasados al siguiente período.
             </p>
           </div>
@@ -564,27 +564,27 @@ export const DeliveryReportModal: React.FC<DeliveryReportModalProps> = ({
           {/* Section 4: Signatures */}
           <div className="pt-8 grid grid-cols-3 gap-6 text-center text-[11px]">
             <div className="space-y-1">
-              <div className="border-t border-slate-500 pt-1 font-bold text-white">
+              <div className="border-t border-slate-300 dark:border-white/20 pt-1 font-semibold text-slate-900 dark:text-zinc-50">
                 ENTREGADO POR
               </div>
-              <div className="text-slate-400 text-[10px]">Operador de Confirmaciones</div>
-              <div className="text-[10px] text-slate-500 pt-3">C.I: ____________________</div>
+              <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Operador de Confirmaciones</div>
+              <div className="text-[10px] text-slate-400 dark:text-zinc-500 pt-3">C.I: ____________________</div>
             </div>
 
             <div className="space-y-1">
-              <div className="border-t border-slate-500 pt-1 font-bold text-white">
+              <div className="border-t border-slate-300 dark:border-white/20 pt-1 font-semibold text-slate-900 dark:text-zinc-50">
                 RECIBIDO POR
               </div>
-              <div className="text-slate-400 text-[10px]">Caja Central / Administración</div>
-              <div className="text-[10px] text-slate-500 pt-3">C.I: ____________________</div>
+              <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Caja Central / Administración</div>
+              <div className="text-[10px] text-slate-400 dark:text-zinc-500 pt-3">C.I: ____________________</div>
             </div>
 
             <div className="space-y-1">
-              <div className="border-t border-slate-500 pt-1 font-bold text-white">
+              <div className="border-t border-slate-300 dark:border-white/20 pt-1 font-semibold text-slate-900 dark:text-zinc-50">
                 AUDITADO POR
               </div>
-              <div className="text-slate-400 text-[10px]">Contabilidad / Auditoría</div>
-              <div className="text-[10px] text-slate-500 pt-3">C.I: ____________________</div>
+              <div className="text-slate-500 dark:text-zinc-400 text-[10px]">Contabilidad / Auditoría</div>
+              <div className="text-[10px] text-slate-400 dark:text-zinc-500 pt-3">C.I: ____________________</div>
             </div>
           </div>
         </div>

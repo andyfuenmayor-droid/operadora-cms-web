@@ -24,6 +24,8 @@ import {
   DollarSign,
   Receipt,
   CheckCircle2,
+  Monitor,
+  Globe,
 } from 'lucide-react';
 import {
   recalculateAllCycleSales,
@@ -34,7 +36,6 @@ import { UI_LOCK } from '../../styles/uiDesignLock';
 import {
   loadCurrencies,
   DEFAULT_CURRENCIES,
-  getCurrencyFlag,
   type CurrencyConfig,
 } from '../../utils/currencies';
 import { loadSaaSActiveSystems } from '../../utils/sistemas';
@@ -533,14 +534,14 @@ export const RealSalesTab: React.FC = () => {
       <div className={UI_LOCK.headerCard}>
         <div className="flex items-center gap-3">
           <div className={UI_LOCK.headerIconWrap}>
-            <TrendingUp className="w-6 h-6" />
+            <TrendingUp className="w-5 h-5" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <h2 className={UI_LOCK.headerTitle}>
                 Venta Real por Agencias
               </h2>
-              <span className="text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-mono font-medium">
+              <span className="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300 font-mono tabular-nums font-medium border border-slate-200/80 dark:border-white/10">
                 {sales.length} registros cargados
               </span>
             </div>
@@ -557,7 +558,7 @@ export const RealSalesTab: React.FC = () => {
             className={UI_LOCK.buttonSecondary}
             title="Recalcula comisiones y participaciones con la configuración actual de las agencias"
           >
-            <RefreshCw className={`w-4 h-4 ${isRecalculating ? 'animate-spin text-emerald-500' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isRecalculating ? 'animate-spin text-indigo-600 dark:text-indigo-400' : ''}`} />
             <span>{isRecalculating ? 'Sincronizando...' : 'Sincronizar con Agencias'}</span>
           </button>
 
@@ -576,38 +577,38 @@ export const RealSalesTab: React.FC = () => {
             className={UI_LOCK.buttonRefresh}
             title="Recargar datos"
           >
-            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-emerald-500' : ''}`} />
+            <RefreshCw className={`w-4 h-4 ${isLoading ? 'animate-spin text-indigo-600 dark:text-indigo-400' : ''}`} />
           </button>
         </div>
       </div>
 
       {syncMessage && (
         <div className={UI_LOCK.successBanner}>
-          <CheckCircle2 className="w-5 h-5 shrink-0 text-emerald-600 dark:text-emerald-400" />
-          <span className="text-sm font-semibold">{syncMessage}</span>
+          <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600 dark:text-emerald-400" />
+          <span className="text-xs sm:text-sm font-semibold">{syncMessage}</span>
         </div>
       )}
 
       {/* Date Filter Strip */}
       <div className={UI_LOCK.cardCompact + ' flex flex-wrap items-center justify-between gap-3 text-xs'}>
         <div className="flex flex-wrap items-center gap-2.5">
-          <span className="text-slate-500 dark:text-slate-400 font-bold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
-            <Calendar className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+          <span className="text-slate-500 dark:text-zinc-400 font-semibold uppercase tracking-wider text-[10px] flex items-center gap-1.5">
+            <Calendar className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
             <span>Período de Ventas:</span>
           </span>
-          <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1">
+          <div className="flex items-center gap-1.5 bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-xl px-2.5 py-1">
             <input
               type="date"
               value={fechaDesde}
               onChange={(e) => setFechaDesde(e.target.value)}
-              className="bg-transparent text-slate-800 dark:text-white font-mono text-xs focus:outline-none cursor-pointer"
+              className="bg-transparent text-slate-800 dark:text-zinc-100 font-mono text-xs focus:outline-none cursor-pointer"
             />
             <span className="text-slate-400 font-sans text-[11px]">al</span>
             <input
               type="date"
               value={fechaHasta}
               onChange={(e) => setFechaHasta(e.target.value)}
-              className="bg-transparent text-slate-800 dark:text-white font-mono text-xs focus:outline-none cursor-pointer"
+              className="bg-transparent text-slate-800 dark:text-zinc-100 font-mono text-xs focus:outline-none cursor-pointer"
             />
           </div>
         </div>
@@ -617,7 +618,7 @@ export const RealSalesTab: React.FC = () => {
             onClick={handleResetCycle}
             className={UI_LOCK.buttonSecondary + ' text-xs py-1.5 px-3'}
           >
-            <Clock className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <Clock className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
             <span>Restablecer al Ciclo Actual ({formatDate(systemCycle.desde)} al {formatDate(systemCycle.hasta)})</span>
           </button>
         )}
@@ -626,7 +627,7 @@ export const RealSalesTab: React.FC = () => {
       {/* 2. Currency Pills & Search Bar Strip */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         {/* Dynamic Currency Switcher */}
-        <div id="tour-ventareal-currency" className="flex flex-wrap items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-2xl border border-slate-200 dark:border-slate-700">
+        <div id="tour-ventareal-currency" className="flex flex-wrap items-center gap-1 bg-white dark:bg-zinc-900/70 p-1 rounded-xl border border-slate-200/80 dark:border-white/10 shadow-xs">
           {[...currenciesList.map(c => c.codigo), 'TODAS'].map((curr) => {
             const isSelected = activeCurrencyTab === curr;
             const count = curr === 'TODAS'
@@ -639,11 +640,12 @@ export const RealSalesTab: React.FC = () => {
                 onClick={() => setActiveCurrencyTab(curr)}
                 className={isSelected ? UI_LOCK.filterPillActive : UI_LOCK.filterPillInactive}
               >
-                <span>
-                  {curr === 'TODAS' ? '🌐 Todas' : `${getCurrencyFlag(curr)} ${curr}`}
+                <span className="inline-flex items-center gap-1.5">
+                  {curr === 'TODAS' ? <Globe className="w-3.5 h-3.5" /> : <Coins className="w-3.5 h-3.5" />}
+                  {curr === 'TODAS' ? 'Todas' : curr}
                 </span>
-                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                  isSelected ? 'bg-white/20 text-white' : 'bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300'
+                <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono tabular-nums ${
+                  isSelected ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
                 }`}>
                   {count}
                 </span>
@@ -655,7 +657,7 @@ export const RealSalesTab: React.FC = () => {
         {/* Search input & Movement toggle */}
         <div className="flex items-center gap-2">
           <div className="relative">
-            <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               placeholder="Buscar agencia o sistema..."
@@ -666,85 +668,85 @@ export const RealSalesTab: React.FC = () => {
             />
           </div>
 
-          <label className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-slate-400 cursor-pointer bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2 shadow-xs hover:border-slate-300 dark:hover:border-slate-600 transition-colors">
+          <label className="flex items-center gap-1.5 text-xs text-slate-600 dark:text-zinc-400 cursor-pointer bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl px-3 py-2 shadow-xs hover:border-slate-300 dark:hover:border-white/20 transition-colors">
             <input
               type="checkbox"
               checked={onlyWithMovements}
               onChange={(e) => setOnlyWithMovements(e.target.checked)}
-              className="rounded text-emerald-600 bg-slate-100 dark:bg-slate-900 border-slate-300 dark:border-slate-700 focus:ring-0"
+              className="rounded text-indigo-600 border-slate-300 dark:border-white/20 focus:ring-indigo-600"
             />
-            <span className="text-[11px] font-semibold text-slate-700 dark:text-slate-300 whitespace-nowrap">Con ventas</span>
+            <span className="text-[11px] font-semibold text-slate-700 dark:text-zinc-300 whitespace-nowrap">Con ventas</span>
           </label>
         </div>
       </div>
 
-      {/* 3. KPI Summary Cards for Active Selection */}
-      <div className={UI_LOCK.kpiGrid(5)}>
-        <div className={UI_LOCK.kpiCard}>
-          <span className={UI_LOCK.kpiLabel + ' flex items-center gap-1'}>
-            <Coins className="w-3.5 h-3.5 text-cyan-600 dark:text-cyan-400" />
+      {/* 3. KPI Summary Unified Bar */}
+      <div className="bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl shadow-xs grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-slate-200/80 dark:divide-white/10">
+        <div className="p-4 sm:p-5">
+          <span className={UI_LOCK.kpiLabel + ' flex items-center gap-1.5'}>
+            <Coins className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
             Venta Bruta Total
           </span>
-          <div className={UI_LOCK.kpiValue + ' font-mono'}>
+          <div className={UI_LOCK.kpiValue + ' mt-1.5'}>
             {formatCurrency(currentKpiTotals.venta, currentKpiTotals.moneda)}
           </div>
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono block mt-1">
+          <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums block mt-1">
             {currentKpiTotals.registrosCount} registros
           </span>
         </div>
 
-        <div className={UI_LOCK.kpiCard}>
-          <span className={UI_LOCK.kpiLabel + ' flex items-center gap-1'}>
-            <Receipt className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+        <div className="p-4 sm:p-5">
+          <span className={UI_LOCK.kpiLabel + ' flex items-center gap-1.5'}>
+            <Receipt className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
             Comisiones
           </span>
-          <div className={UI_LOCK.kpiValue + ' font-mono text-amber-600 dark:text-amber-400'}>
+          <div className={UI_LOCK.kpiValue + ' mt-1.5'}>
             {formatCurrency(currentKpiTotals.comision, currentKpiTotals.moneda)}
           </div>
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono block mt-1">
+          <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums block mt-1">
             {currentKpiTotals.venta > 0 ? `${((currentKpiTotals.comision / currentKpiTotals.venta) * 100).toFixed(1)}% prom.` : '0%'}
           </span>
         </div>
 
-        <div className={UI_LOCK.kpiCard}>
-          <span className={UI_LOCK.kpiLabel + ' flex items-center gap-1'}>
-            <Award className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+        <div className="p-4 sm:p-5">
+          <span className={UI_LOCK.kpiLabel + ' flex items-center gap-1.5'}>
+            <Award className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
             Premios Pagados
           </span>
-          <div className={UI_LOCK.kpiValue + ' font-mono text-rose-600 dark:text-rose-400'}>
+          <div className={UI_LOCK.kpiValue + ' mt-1.5'}>
             {formatCurrency(currentKpiTotals.premios, currentKpiTotals.moneda)}
           </div>
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono block mt-1">
+          <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono block mt-1">
             Pagos en taquillas
           </span>
         </div>
 
-        <div className={UI_LOCK.kpiCard}>
-          <span className={UI_LOCK.kpiLabel + ' flex items-center gap-1'}>
-            <Wallet className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+        <div className="p-4 sm:p-5">
+          <span className={UI_LOCK.kpiLabel + ' flex items-center gap-1.5'}>
+            <Wallet className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
             Utilidad Operadora
           </span>
-          <div className={`${UI_LOCK.kpiValue} font-mono ${
-            currentKpiTotals.utilOp >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'
+          <div className={`${UI_LOCK.kpiValue} mt-1.5 ${
+            currentKpiTotals.utilOp < 0 ? 'text-rose-600 dark:text-rose-400' : ''
           }`}>
             {formatCurrency(currentKpiTotals.utilOp, currentKpiTotals.moneda)}
           </div>
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono block mt-1">
+          <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono block mt-1">
             Neto para la Banca
           </span>
         </div>
 
-        <div className={UI_LOCK.kpiCard + ' col-span-2 sm:col-span-1'}>
-          <span className={UI_LOCK.kpiLabel + ' flex items-center gap-1'}>
-            <Building2 className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+        <div className="p-4 sm:p-5 col-span-2 lg:col-span-1">
+          <span className={UI_LOCK.kpiLabel + ' flex items-center gap-1.5'}>
+            <Building2 className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400" />
             Utilidad Agencias
           </span>
-          <div className={`${UI_LOCK.kpiValue} font-mono ${
-            currentKpiTotals.utilAg >= 0 ? 'text-sky-600 dark:text-sky-400' : 'text-rose-600 dark:text-rose-400'
+          <div className={`${UI_LOCK.kpiValue} mt-1.5 ${
+            currentKpiTotals.utilAg < 0 ? 'text-rose-600 dark:text-rose-400' : ''
           }`}>
             {formatCurrency(currentKpiTotals.utilAg, currentKpiTotals.moneda)}
           </div>
-          <span className="text-[10px] text-slate-500 dark:text-slate-400 font-mono block mt-1">
+          <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono block mt-1">
             Participación Ag.
           </span>
         </div>
@@ -764,20 +766,18 @@ export const RealSalesTab: React.FC = () => {
         return (
           <div key={curr} id="tour-ventareal-table" className={UI_LOCK.tableContainer}>
             {/* Currency Banner Header */}
-            <div className="p-4 bg-slate-50 dark:bg-slate-800/60 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+            <div className="p-4 bg-slate-50 dark:bg-zinc-950/60 border-b border-slate-200/80 dark:border-white/10 flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
-                <span className="text-base">
-                  {getCurrencyFlag(curr)}
-                </span>
-                <h3 className="text-sm font-black text-slate-900 dark:text-white uppercase tracking-wider">
+                <Coins className="w-4 h-4 text-slate-400 dark:text-zinc-400" />
+                <h3 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-50 uppercase tracking-wider">
                   Movimientos en {curr}
                 </h3>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-mono font-bold">
+                <span className="text-[10px] px-2 py-0.5 rounded-md bg-white dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 font-mono tabular-nums font-semibold border border-slate-200/80 dark:border-white/10">
                   {summaries.length} agencias / {totals.registrosCount} registros
                 </span>
               </div>
 
-              <div className="text-xs font-mono font-bold text-slate-700 dark:text-slate-300">
+              <div className="text-xs font-mono tabular-nums font-bold text-slate-600 dark:text-zinc-400">
                 Utilidad Operadora:{' '}
                 <span className={totals.utilOp >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
                   {formatCurrency(totals.utilOp, curr)}
@@ -787,7 +787,7 @@ export const RealSalesTab: React.FC = () => {
 
             {/* Table or Empty State */}
             {summaries.length === 0 ? (
-              <div className="p-8 text-center text-xs text-slate-500 dark:text-slate-400 italic">
+              <div className="p-8 text-center text-xs text-slate-500 dark:text-zinc-400">
                 No hay ventas registradas en {curr} para el período seleccionado.
               </div>
             ) : (
@@ -800,28 +800,28 @@ export const RealSalesTab: React.FC = () => {
                       <th className="py-3 px-3">Sistemas</th>
                       <th className="py-3 px-3 text-right">Venta Bruta</th>
                       <th className="py-3 px-3 text-right">Comisión</th>
-                      <th className="py-3 px-3 text-right text-rose-600 dark:text-rose-400">Premios</th>
+                      <th className="py-3 px-3 text-right">Premios</th>
                       <th className="py-3 px-3 text-right">Venta Neta</th>
                       <th className="py-3 px-3 text-right">Part. Ag.</th>
-                      <th className="py-3 px-3 text-right text-emerald-600 dark:text-emerald-400">Utilidad Op.</th>
+                      <th className="py-3 px-3 text-right">Utilidad Op.</th>
                       <th className="py-3 px-3 text-center w-12">Detalle</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100 dark:divide-slate-800/60 font-mono">
+                  <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 font-mono tabular-nums">
                     {summaries.map((ag, idx) => {
                       const expandKey = `${curr}_${ag.agenciaNombre}`;
                       const isExpanded = Boolean(expandedAgencies[expandKey]);
 
                       return (
                         <React.Fragment key={ag.agenciaNombre}>
-                          <tr className="hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-                            <td className="py-3 px-3 text-center text-slate-400 dark:text-slate-500 text-[11px] font-mono">
+                          <tr className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors">
+                            <td className="py-3 px-3 text-center text-slate-400 dark:text-zinc-500 text-[11px] font-mono">
                               {idx + 1}
                             </td>
 
                             <td className="py-3 px-4 font-sans">
                               <div className="flex items-center gap-2">
-                                <span className="font-extrabold text-slate-900 dark:text-white text-xs whitespace-nowrap">
+                                <span className="font-bold text-slate-900 dark:text-zinc-50 text-xs whitespace-nowrap">
                                   {ag.agenciaNombre}
                                 </span>
                               </div>
@@ -832,49 +832,50 @@ export const RealSalesTab: React.FC = () => {
                                 {ag.sistemas.map((sys) => (
                                   <span
                                     key={sys}
-                                    className="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/20 whitespace-nowrap"
+                                    className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[9.5px] font-semibold bg-slate-100 dark:bg-zinc-800 text-slate-700 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10 whitespace-nowrap"
                                   >
-                                    🎰 {sys}
+                                    <Monitor className="w-2.5 h-2.5 text-slate-400 dark:text-zinc-400" />
+                                    {sys}
                                   </span>
                                 ))}
                               </div>
                             </td>
 
-                            <td className="py-3 px-3 text-right font-bold text-slate-900 dark:text-white whitespace-nowrap">
+                            <td className="py-3 px-3 text-right font-bold text-slate-900 dark:text-zinc-50 whitespace-nowrap">
                               {formatCurrency(ag.venta, curr)}
                             </td>
 
-                            <td className="py-3 px-3 text-right text-slate-600 dark:text-slate-300 whitespace-nowrap">
+                            <td className="py-3 px-3 text-right text-slate-600 dark:text-zinc-300 whitespace-nowrap">
                               <div className="flex flex-col items-end">
                                 <span>{formatCurrency(ag.comision, curr)}</span>
                                 {ag.venta > 0 && (
-                                  <span className="text-[9.5px] text-slate-400 dark:text-slate-500">
+                                  <span className="text-[9.5px] text-slate-400 dark:text-zinc-500">
                                     {((ag.comision / ag.venta) * 100).toFixed(1)}%
                                   </span>
                                 )}
                               </div>
                             </td>
 
-                            <td className="py-3 px-3 text-right text-rose-600 dark:text-rose-400 whitespace-nowrap">
+                            <td className="py-3 px-3 text-right text-slate-700 dark:text-zinc-300 whitespace-nowrap">
                               {formatCurrency(ag.premios, curr)}
                             </td>
 
                             <td className="py-3 px-3 text-right font-bold whitespace-nowrap">
-                              <span className={ag.neto >= 0 ? 'text-cyan-700 dark:text-cyan-300' : 'text-rose-600 dark:text-rose-400'}>
+                              <span className={ag.neto >= 0 ? 'text-slate-900 dark:text-zinc-50' : 'text-rose-600 dark:text-rose-400'}>
                                 {formatCurrency(ag.neto, curr)}
                               </span>
                             </td>
 
-                            <td className="py-3 px-3 text-right text-sky-700 dark:text-sky-400 whitespace-nowrap">
+                            <td className="py-3 px-3 text-right text-slate-700 dark:text-zinc-300 whitespace-nowrap">
                               <div className="flex flex-col items-end">
                                 <span>{formatCurrency(ag.utilAg, curr)}</span>
-                                <span className="text-[9.5px] text-slate-400 dark:text-slate-500">
+                                <span className="text-[9.5px] text-slate-400 dark:text-zinc-500">
                                   {ag.participacionPct}%
                                 </span>
                               </div>
                             </td>
 
-                            <td className="py-3 px-3 text-right font-black whitespace-nowrap">
+                            <td className="py-3 px-3 text-right font-bold whitespace-nowrap">
                               <span className={ag.utilOp >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}>
                                 {formatCurrency(ag.utilOp, curr)}
                               </span>
@@ -886,8 +887,8 @@ export const RealSalesTab: React.FC = () => {
                                 onClick={() => toggleExpand(expandKey)}
                                 className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                                   isExpanded
-                                    ? 'bg-emerald-50 dark:bg-emerald-500/20 text-emerald-600 dark:text-emerald-400'
-                                    : 'text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800'
+                                    ? 'bg-indigo-50 dark:bg-indigo-500/20 text-indigo-600 dark:text-indigo-400'
+                                    : 'text-slate-400 hover:text-slate-900 dark:hover:text-zinc-100 hover:bg-slate-100 dark:hover:bg-zinc-800'
                                 }`}
                                 title="Ver desglose por sistema"
                               >
@@ -898,56 +899,56 @@ export const RealSalesTab: React.FC = () => {
 
                           {/* Subtable: Breakdown per system */}
                           {isExpanded && (
-                            <tr className="bg-slate-50/70 dark:bg-slate-900/60">
-                              <td colSpan={10} className="p-3 pl-12">
-                                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 space-y-2 shadow-xs">
-                                  <div className="flex items-center justify-between pb-1 border-b border-slate-200 dark:border-slate-800 text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
+                            <tr className="bg-slate-50/70 dark:bg-zinc-950/50">
+                              <td colSpan={10} className="p-3 pl-10 sm:pl-12">
+                                <div className="rounded-xl border border-slate-200/80 dark:border-white/10 bg-white dark:bg-zinc-900 p-3 space-y-2 shadow-xs">
+                                  <div className="flex items-center justify-between pb-1.5 border-b border-slate-200/80 dark:border-white/10 text-[11px] font-bold text-slate-500 dark:text-zinc-400 uppercase tracking-wider">
                                     <span className="flex items-center gap-1.5">
-                                      <Layers className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                                      <Layers className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
                                       <span>Desglose por Sistema ({ag.systemDetails.length})</span>
                                     </span>
                                     <span>Agencia: {ag.agenciaNombre}</span>
                                   </div>
 
-                                  <table className="w-full text-left text-[11px] font-mono">
-                                    <thead className="text-[9px] uppercase text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
+                                  <table className="w-full text-left text-[11px] font-mono tabular-nums">
+                                    <thead className="text-[9px] uppercase text-slate-500 dark:text-zinc-400 border-b border-slate-200/80 dark:border-white/10">
                                       <tr>
-                                        <th className="py-1 px-2 font-sans">Sistema</th>
-                                        <th className="py-1 px-2 font-sans">Fechas Registradas</th>
-                                        <th className="py-1 px-2 text-right">Venta</th>
-                                        <th className="py-1 px-2 text-right">Comisión</th>
-                                        <th className="py-1 px-2 text-right text-rose-600 dark:text-rose-400">Premios</th>
-                                        <th className="py-1 px-2 text-right text-cyan-600 dark:text-cyan-400">Neto</th>
-                                        <th className="py-1 px-2 text-right text-sky-600 dark:text-sky-400">Util. Ag.</th>
-                                        <th className="py-1 px-2 text-right text-emerald-600 dark:text-emerald-400">Util. Op.</th>
+                                        <th className="py-1.5 px-2 font-sans">Sistema</th>
+                                        <th className="py-1.5 px-2 font-sans">Fechas Registradas</th>
+                                        <th className="py-1.5 px-2 text-right">Venta</th>
+                                        <th className="py-1.5 px-2 text-right">Comisión</th>
+                                        <th className="py-1.5 px-2 text-right">Premios</th>
+                                        <th className="py-1.5 px-2 text-right">Neto</th>
+                                        <th className="py-1.5 px-2 text-right">Util. Ag.</th>
+                                        <th className="py-1.5 px-2 text-right">Util. Op.</th>
                                       </tr>
                                     </thead>
-                                    <tbody className="divide-y divide-slate-100 dark:divide-slate-800/40">
+                                    <tbody className="divide-y divide-slate-200/60 dark:divide-white/5">
                                       {ag.systemDetails.map((sys) => (
-                                        <tr key={sys.sistema} className="hover:bg-slate-50 dark:hover:bg-slate-800/20">
-                                          <td className="py-1.5 px-2 font-bold font-sans text-slate-900 dark:text-white flex items-center gap-1">
-                                            <span>🎰</span>
+                                        <tr key={sys.sistema} className="hover:bg-slate-50 dark:hover:bg-zinc-800/40">
+                                          <td className="py-1.5 px-2 font-bold font-sans text-slate-900 dark:text-zinc-50 flex items-center gap-1.5">
+                                            <Monitor className="w-3 h-3 text-slate-400 dark:text-zinc-400 shrink-0" />
                                             <span>{sys.sistema}</span>
                                           </td>
-                                          <td className="py-1.5 px-2 font-sans text-slate-500 dark:text-slate-400 text-[10px]">
+                                          <td className="py-1.5 px-2 font-sans text-slate-500 dark:text-zinc-400 text-[10px]">
                                             {sys.fechas.map(formatDate).join(', ') || 'N/A'} ({sys.count} reg.)
                                           </td>
-                                          <td className="py-1.5 px-2 text-right text-slate-900 dark:text-white">
+                                          <td className="py-1.5 px-2 text-right text-slate-900 dark:text-zinc-50">
                                             {formatCurrency(sys.venta, curr)}
                                           </td>
-                                          <td className="py-1.5 px-2 text-right text-slate-600 dark:text-slate-300">
+                                          <td className="py-1.5 px-2 text-right text-slate-600 dark:text-zinc-300">
                                             {formatCurrency(sys.comision, curr)}
                                           </td>
-                                          <td className="py-1.5 px-2 text-right text-rose-600 dark:text-rose-400">
+                                          <td className="py-1.5 px-2 text-right text-slate-700 dark:text-zinc-300">
                                             {formatCurrency(sys.premios, curr)}
                                           </td>
-                                          <td className="py-1.5 px-2 text-right font-bold text-cyan-600 dark:text-cyan-400">
+                                          <td className={`py-1.5 px-2 text-right font-semibold ${sys.neto < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                                             {formatCurrency(sys.neto, curr)}
                                           </td>
-                                          <td className="py-1.5 px-2 text-right text-sky-600 dark:text-sky-400">
+                                          <td className="py-1.5 px-2 text-right text-slate-700 dark:text-zinc-300">
                                             {formatCurrency(sys.utilAg, curr)}
                                           </td>
-                                          <td className="py-1.5 px-2 text-right font-bold text-emerald-600 dark:text-emerald-400">
+                                          <td className={`py-1.5 px-2 text-right font-bold ${sys.utilOp >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                                             {formatCurrency(sys.utilOp, curr)}
                                           </td>
                                         </tr>
@@ -964,27 +965,27 @@ export const RealSalesTab: React.FC = () => {
                   </tbody>
 
                   {/* Grand Totals Footer */}
-                  <tfoot className="bg-slate-100 dark:bg-slate-800/90 border-t-2 border-slate-200 dark:border-slate-700 font-mono text-xs">
+                  <tfoot className="bg-slate-50 dark:bg-zinc-950/60 border-t border-slate-200 dark:border-white/10 font-mono tabular-nums text-xs">
                     <tr>
-                      <td colSpan={3} className="py-3 px-4 font-black text-amber-700 dark:text-amber-400 font-sans uppercase">
-                        ⭐ TOTAL {curr} ({totals.agenciasCount} AGENCIAS / {totals.registrosCount} MOVIMIENTOS)
+                      <td colSpan={3} className="py-3 px-4 font-bold text-slate-900 dark:text-zinc-50 font-sans uppercase">
+                        TOTAL {curr} ({totals.agenciasCount} AGENCIAS / {totals.registrosCount} MOVIMIENTOS)
                       </td>
-                      <td className="py-3 px-3 text-right font-black text-slate-900 dark:text-white">
+                      <td className="py-3 px-3 text-right font-bold text-slate-900 dark:text-zinc-50">
                         {formatCurrency(totals.venta, curr)}
                       </td>
-                      <td className="py-3 px-3 text-right font-black text-slate-700 dark:text-slate-300">
+                      <td className="py-3 px-3 text-right font-bold text-slate-700 dark:text-zinc-300">
                         {formatCurrency(totals.comision, curr)}
                       </td>
-                      <td className="py-3 px-3 text-right font-black text-rose-600 dark:text-rose-400">
+                      <td className="py-3 px-3 text-right font-bold text-slate-900 dark:text-zinc-50">
                         {formatCurrency(totals.premios, curr)}
                       </td>
-                      <td className="py-3 px-3 text-right font-black text-cyan-700 dark:text-cyan-300">
+                      <td className={`py-3 px-3 text-right font-bold ${totals.neto < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-900 dark:text-zinc-50'}`}>
                         {formatCurrency(totals.neto, curr)}
                       </td>
-                      <td className="py-3 px-3 text-right font-black text-sky-700 dark:text-sky-400">
+                      <td className="py-3 px-3 text-right font-bold text-slate-900 dark:text-zinc-50">
                         {formatCurrency(totals.utilAg, curr)}
                       </td>
-                      <td className="py-3 px-3 text-right font-black text-emerald-600 dark:text-emerald-400">
+                      <td className={`py-3 px-3 text-right font-bold ${totals.utilOp >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-rose-600 dark:text-rose-400'}`}>
                         {formatCurrency(totals.utilOp, curr)}
                       </td>
                       <td className="py-3 px-3"></td>
