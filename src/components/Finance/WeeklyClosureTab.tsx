@@ -1508,7 +1508,7 @@ export const WeeklyClosureTab: React.FC = () => {
       )}
 
       {/* Sub-tabs Navigation */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200/80 dark:border-white/10 pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200/80 dark:border-white/10 pb-3">
         <button
           onClick={() => setActiveSubTab('precierre')}
           className={activeSubTab === 'precierre' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
@@ -1839,7 +1839,7 @@ export const WeeklyClosureTab: React.FC = () => {
 
           {/* Selector de Vista: Unificada vs Filtrada */}
           <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 dark:border-white/10 pb-3">
-            <div className="flex flex-wrap items-center gap-1.5">
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 onClick={() => setClosureViewMode('todos')}
                 className={closureViewMode === 'todos' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}

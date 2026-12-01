@@ -1669,15 +1669,15 @@ export const PreClosureAuditTab: React.FC = () => {
       </div>
 
       {/* Sub-View Switcher: Agencias vs Operadoras vs Grupos vs Consolidado */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-200/80 dark:border-white/10 pb-3">
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-200/80 dark:border-white/10 pb-3">
         <button
           onClick={() => setAuditMode('agencias')}
           className={auditMode === 'agencias' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
-          <Building2 className="w-4 h-4" />
+          <Building2 className="w-4 h-4 shrink-0" />
           <span>Arqueo Agencias (Taquillas)</span>
-          <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono tabular-nums ${
-            auditMode === 'agencias' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
+          <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold tabular-nums ${
+            auditMode === 'agencias' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
           }`}>
             {auditRows.length}
           </span>
@@ -1687,10 +1687,10 @@ export const PreClosureAuditTab: React.FC = () => {
           onClick={() => setAuditMode('operadoras')}
           className={auditMode === 'operadoras' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
-          <Globe className="w-4 h-4" />
+          <Globe className="w-4 h-4 shrink-0" />
           <span>Arqueo Casas Operadoras</span>
-          <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono tabular-nums ${
-            auditMode === 'operadoras' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
+          <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold tabular-nums ${
+            auditMode === 'operadoras' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
           }`}>
             {operatorRows.length}
           </span>
@@ -1700,10 +1700,10 @@ export const PreClosureAuditTab: React.FC = () => {
           onClick={() => setAuditMode('grupos')}
           className={auditMode === 'grupos' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
-          <Handshake className="w-4 h-4" />
+          <Handshake className="w-4 h-4 shrink-0" />
           <span>Arqueo Grupos</span>
-          <span className={`text-[10px] px-1.5 py-0.2 rounded font-mono tabular-nums ${
-            auditMode === 'grupos' ? 'bg-indigo-600 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
+          <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold tabular-nums ${
+            auditMode === 'grupos' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
           }`}>
             {groupRows.length}
           </span>
@@ -1713,7 +1713,7 @@ export const PreClosureAuditTab: React.FC = () => {
           onClick={() => setAuditMode('consolidado')}
           className={auditMode === 'consolidado' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
         >
-          <Scale className="w-4 h-4" />
+          <Scale className="w-4 h-4 shrink-0" />
           <span>Balance Consolidado Global</span>
         </button>
       </div>

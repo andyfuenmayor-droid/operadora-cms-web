@@ -665,7 +665,7 @@ ${totalPartAg > 0 ? `    (-) Part. Agencia (${maxPartPct}%): ${fmtNumber(totalPa
       </div>
 
       {/* Sub-tabs Navigation */}
-      <div className="flex items-center gap-1.5 border-b border-slate-200/80 dark:border-white/10 pb-3 flex-wrap">
+      <div className="flex items-center gap-2 border-b border-slate-200/80 dark:border-white/10 pb-3 flex-wrap">
         <button
           onClick={() => setActiveMainSubTab('activo')}
           className={activeMainSubTab === 'activo' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
