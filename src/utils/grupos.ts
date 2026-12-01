@@ -7,100 +7,136 @@ import type { CurrencyConfig } from './currencies';
  * como en Supabase config_sistema (parametro = 'catalogo_grupos').
  */
 export async function saveSaaSGroups(userId: string, updatedList: Grupo[]): Promise<void> {
-  const localKey = userId ? `operadora_catalogo_grupos_${userId}` : 'operadora_catalogo_grupos_default';
+  if (!userId) return;
+
+  const localKey = `operadora_catalogo_grupos_${userId}`;
+  const sanitizedList = updatedList
+    .filter((g) => g && (!g.user_id || g.user_id === userId))
+    .map((g) => ({ ...g, user_id: userId }));
+
   try {
-    localStorage.setItem(localKey, JSON.stringify(updatedList));
-    localStorage.setItem('operadora_catalogo_grupos_backup', JSON.stringify(updatedList));
-    localStorage.setItem(`cms_grupos_${userId}`, JSON.stringify(updatedList));
+    localStorage.setItem(localKey, JSON.stringify(sanitizedList));
+    localStorage.setItem(`cms_grupos_${userId}`, JSON.stringify(sanitizedList));
+    // Purgar clave global heredada que mezclaba grupos entre distintos SaaS en el mismo navegador
+    localStorage.removeItem('operadora_catalogo_grupos_backup');
+    localStorage.removeItem('operadora_catalogo_grupos_default');
   } catch (e) {
     console.warn('Error guardando grupos en localStorage:', e);
   }
 
-  if (userId) {
-    try {
-      const { error: upErr } = await supabase.from('config_sistema').upsert(
-        {
-          user_id: userId,
-          parametro: 'catalogo_grupos',
-          valor: JSON.stringify(updatedList),
-        },
-        { onConflict: 'user_id,parametro' }
-      );
+  try {
+    const payload = JSON.stringify(sanitizedList);
+    const { error: upErr } = await supabase.from('config_sistema').upsert(
+      {
+        user_id: userId,
+        parametro: 'catalogo_grupos',
+        valor: payload,
+      },
+      { onConflict: 'user_id,parametro' }
+    );
 
-      if (upErr) {
-        const { data: existing } = await supabase
-          .from('config_sistema')
-          .select('parametro')
-          .eq('user_id', userId)
-          .eq('parametro', 'catalogo_grupos')
-          .maybeSingle();
-
-        if (existing) {
-          await supabase
-            .from('config_sistema')
-            .update({ valor: JSON.stringify(updatedList) })
-            .eq('user_id', userId)
-            .eq('parametro', 'catalogo_grupos');
-        } else {
-          await supabase
-            .from('config_sistema')
-            .insert({
-              user_id: userId,
-              parametro: 'catalogo_grupos',
-              valor: JSON.stringify(updatedList),
-            });
-        }
-      }
-    } catch (dbErr) {
-      console.warn('Excepción guardando catalogo_grupos en config_sistema:', dbErr);
-    }
-  }
-}
-
-/**
- * Carga el catálogo de grupos de forma robusta e independiente de la tabla física 'grupos'.
- * Garantiza que las monedas asignadas correspondan ESTRICTAMENTE a las monedas habilitadas del SaaS.
- */
-export async function loadSaaSGroups(userId: string, activeCurrencies?: CurrencyConfig[]): Promise<Grupo[]> {
-  const localKey = userId ? `operadora_catalogo_grupos_${userId}` : 'operadora_catalogo_grupos_default';
-  let loaded: Grupo[] = [];
-
-  // 1. Cargar desde config_sistema
-  if (userId) {
-    try {
-      const { data: cfgRow, error: cfgErr } = await supabase
+    if (upErr) {
+      const { data: existing } = await supabase
         .from('config_sistema')
-        .select('valor')
+        .select('parametro')
         .eq('user_id', userId)
         .eq('parametro', 'catalogo_grupos')
         .maybeSingle();
 
-      if (!cfgErr && cfgRow?.valor) {
-        const parsed = JSON.parse(cfgRow.valor);
-        if (Array.isArray(parsed) && parsed.length > 0) {
-          loaded = parsed;
-          localStorage.setItem(localKey, JSON.stringify(parsed));
-          localStorage.setItem(`cms_grupos_${userId}`, JSON.stringify(parsed));
-        }
+      if (existing) {
+        await supabase
+          .from('config_sistema')
+          .update({ valor: payload })
+          .eq('user_id', userId)
+          .eq('parametro', 'catalogo_grupos');
+      } else {
+        await supabase
+          .from('config_sistema')
+          .insert({
+            user_id: userId,
+            parametro: 'catalogo_grupos',
+            valor: payload,
+          });
       }
-    } catch (e) {
-      console.warn('Error leyendo catalogo_grupos de config_sistema:', e);
     }
+  } catch (dbErr) {
+    console.warn('Excepción guardando catalogo_grupos en config_sistema:', dbErr);
+  }
+}
+
+/**
+ * Carga el catálogo de grupos de forma estrictamente aislada por suscriptor SaaS (userId).
+ * Respeta catálogos vacíos ([]) para cuentas que operan sin intermediarios/grupos
+ * y garantiza que las monedas asignadas correspondan a las monedas habilitadas del SaaS.
+ */
+export async function loadSaaSGroups(userId: string, activeCurrencies?: CurrencyConfig[]): Promise<Grupo[]> {
+  if (!userId) return [];
+
+  const localKey = `operadora_catalogo_grupos_${userId}`;
+  let loaded: Grupo[] = [];
+  let foundInCloud = false;
+
+  // Purgar claves globales heredadas sin userId para evitar fuga entre cuentas SaaS
+  try {
+    localStorage.removeItem('operadora_catalogo_grupos_backup');
+    localStorage.removeItem('operadora_catalogo_grupos_default');
+  } catch (_) {}
+
+  // 1. Cargar desde config_sistema estrictamente para este userId
+  try {
+    const { data: cfgRow, error: cfgErr } = await supabase
+      .from('config_sistema')
+      .select('valor')
+      .eq('user_id', userId)
+      .eq('parametro', 'catalogo_grupos')
+      .maybeSingle();
+
+    if (!cfgErr && cfgRow && typeof cfgRow.valor === 'string') {
+      const parsed = JSON.parse(cfgRow.valor);
+      if (Array.isArray(parsed)) {
+        foundInCloud = true;
+        loaded = parsed.filter((g: any) => g && (!g.user_id || g.user_id === userId));
+        try {
+          localStorage.setItem(localKey, JSON.stringify(loaded));
+          localStorage.setItem(`cms_grupos_${userId}`, JSON.stringify(loaded));
+        } catch (_) {}
+      }
+    }
+  } catch (e) {
+    console.warn('Error leyendo catalogo_grupos de config_sistema:', e);
   }
 
-  // 2. Si la nube no devolvió datos, recuperar de localStorage
-  if (loaded.length === 0) {
+  // 2. Solo si no existe registro en config_sistema, consultar tabla física grupos del mismo userId
+  if (!foundInCloud) {
+    try {
+      const { data: tblData, error: tblErr } = await supabase
+        .from('grupos')
+        .select('*')
+        .eq('user_id', userId)
+        .order('nombre_grupo', { ascending: true });
+      if (!tblErr && Array.isArray(tblData) && tblData.length > 0) {
+        loaded = tblData.filter((g: any) => g && (!g.user_id || g.user_id === userId));
+        try {
+          localStorage.setItem(localKey, JSON.stringify(loaded));
+          localStorage.setItem(`cms_grupos_${userId}`, JSON.stringify(loaded));
+        } catch (_) {}
+      }
+    } catch (_) {}
+  }
+
+  // 3. Fallback a localStorage ESTRICTAMENTE aislado por userId (solo si la nube no tenía registro)
+  if (!foundInCloud && loaded.length === 0) {
     try {
       const cached =
         localStorage.getItem(localKey) ||
-        localStorage.getItem('operadora_catalogo_grupos_backup') ||
         localStorage.getItem(`cms_grupos_${userId}`);
       if (cached) {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed) && parsed.length > 0) {
-          loaded = parsed;
-          if (userId) {
-            saveSaaSGroups(userId, parsed).catch(() => {});
+          const ownGroups = parsed.filter((g: any) => g && (!g.user_id || g.user_id === userId));
+          if (ownGroups.length > 0) {
+            loaded = ownGroups;
+            saveSaaSGroups(userId, ownGroups).catch(() => {});
           }
         }
       }
@@ -109,81 +145,47 @@ export async function loadSaaSGroups(userId: string, activeCurrencies?: Currency
     }
   }
 
-  // 3. Fallback adicional si tabla física grupos existe
-  if (loaded.length === 0 && userId) {
-    try {
-      const { data: tblData, error: tblErr } = await supabase
-        .from('grupos')
-        .select('*')
-        .eq('user_id', userId)
-        .order('nombre_grupo', { ascending: true });
-      if (!tblErr && Array.isArray(tblData) && tblData.length > 0) {
-        loaded = tblData;
-        localStorage.setItem(localKey, JSON.stringify(tblData));
-      }
-    } catch (_) {}
+  // 4. Si este SaaS no tiene grupos/intermediarios configurados, devolver lista vacía (sin auto-crear datos de otro tenant)
+  if (loaded.length === 0) {
+    return [];
   }
 
-  // 4. Determinar monedas válidas para este SaaS
+  // 5. Determinar monedas válidas para este SaaS y sanitizar grupos existentes
   const validCodes =
     activeCurrencies && activeCurrencies.length > 0
       ? activeCurrencies.map((c) => c.codigo)
       : ['BS', 'USD'];
 
-  // 5. Si el catálogo está vacío, auto-recuperar BONANZA con las monedas válidas del SaaS
-  if (loaded.length === 0 && userId) {
-    const recoveredBonanza: Grupo = {
-      id: Date.now(),
-      user_id: userId,
-      nombre_grupo: 'BONANZA',
-      codigo: '001',
-      responsable: 'Administrador',
-      telefono: '',
-      monedas: validCodes.join(','),
-      comision_pct_default: 15,
-      participacion_pct_default: 30,
-      condiciones_sistemas: '{}',
-      saldo_inicial_bs: 0,
-      saldo_inicial_usd: 0,
-      saldo_inicial_cop: 0,
-      saldos_iniciales_json: JSON.stringify(Object.fromEntries(validCodes.map((c) => [c, 0]))),
-      activo: true,
-      agencias_ids: [],
-    };
-    loaded = [recoveredBonanza];
-    saveSaaSGroups(userId, loaded).catch(() => {});
-  } else {
-    // Sanitizar monedas y asegurar códigos numéricos consecutivos en grupos existentes
-    let needsResave = false;
-    loaded = loaded.map((grp, idx) => {
-      const existingMons = grp.monedas
-        ? grp.monedas.split(',').map((m) => m.trim().toUpperCase()).filter(Boolean)
-        : [];
-      const sanitizedMons = existingMons.filter((m) => validCodes.includes(m));
-      const finalMons = sanitizedMons.length > 0 ? sanitizedMons : validCodes;
-      const finalStr = finalMons.join(',');
+  let needsResave = false;
+  loaded = loaded.map((grp, idx) => {
+    const existingMons = grp.monedas
+      ? grp.monedas.split(',').map((m) => m.trim().toUpperCase()).filter(Boolean)
+      : [];
+    const sanitizedMons = existingMons.filter((m) => validCodes.includes(m));
+    const finalMons = sanitizedMons.length > 0 ? sanitizedMons : validCodes;
+    const finalStr = finalMons.join(',');
 
-      // Validar código consecutivo numérico (ej. "001", "002"...)
-      let cleanCodigo = (grp.codigo || '').trim();
-      if (!cleanCodigo || !/^\d+$/.test(cleanCodigo)) {
-        cleanCodigo = String(idx + 1).padStart(3, '0');
-      } else {
-        cleanCodigo = String(parseInt(cleanCodigo, 10)).padStart(3, '0');
-      }
-
-      if (grp.monedas !== finalStr || grp.codigo !== cleanCodigo) {
-        needsResave = true;
-      }
-
-      return {
-        ...grp,
-        monedas: finalStr,
-        codigo: cleanCodigo,
-      };
-    });
-    if (needsResave && userId) {
-      saveSaaSGroups(userId, loaded).catch(() => {});
+    // Validar código consecutivo numérico (ej. "001", "002"...)
+    let cleanCodigo = (grp.codigo || '').trim();
+    if (!cleanCodigo || !/^\d+$/.test(cleanCodigo)) {
+      cleanCodigo = String(idx + 1).padStart(3, '0');
+    } else {
+      cleanCodigo = String(parseInt(cleanCodigo, 10)).padStart(3, '0');
     }
+
+    if (grp.monedas !== finalStr || grp.codigo !== cleanCodigo || grp.user_id !== userId) {
+      needsResave = true;
+    }
+
+    return {
+      ...grp,
+      user_id: userId,
+      monedas: finalStr,
+      codigo: cleanCodigo,
+    };
+  });
+  if (needsResave) {
+    saveSaaSGroups(userId, loaded).catch(() => {});
   }
 
   return loaded;

@@ -3,6 +3,20 @@ import { supabase } from '../lib/supabase';
 import type { UserSession, UserProfile, SubUserAccess, SystemCycle, ModuleId, PlanType } from '../types';
 import { normalizarNombrePlan, PLANES_MODULOS_DEFAULT, getTodayDateString } from '../utils/formatters';
 
+const clearSharedTenantCaches = () => {
+  try {
+    [
+      'me_cms_system_cycle',
+      'operadora_catalogo_grupos_backup',
+      'operadora_catalogo_grupos_default',
+      'cda_audit_logs_cache',
+      'cms_last_safe_snapshot',
+      'cms_last_closure_backup',
+      'me_cms_custom_api_key',
+    ].forEach((k) => localStorage.removeItem(k));
+  } catch (_) {}
+};
+
 const getDefaultCycle = (): SystemCycle => {
   try {
     const cached = localStorage.getItem('me_cms_system_cycle');
@@ -244,6 +258,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         subUserAccess: subAccess,
       };
 
+      clearSharedTenantCaches();
       setUser(sessionObj);
       setProfile(loadedProfile);
       localStorage.setItem('me_cms_user', JSON.stringify(sessionObj));
@@ -263,6 +278,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     } catch (e) {
       console.warn('Error signing out:', e);
     }
+    clearSharedTenantCaches();
     setUser(null);
     setProfile(null);
     setSystemCycle(getDefaultCycle());

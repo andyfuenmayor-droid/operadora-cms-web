@@ -201,10 +201,13 @@ export async function saveWeeklySnapshot(
       console.warn('Error al guardar snapshot en config_sistema:', cErr);
     }
 
-    // 4. Copia en LocalStorage para redundancia local inmediata
+    // 4. Copia en LocalStorage aislada por suscriptor SaaS (user_id)
     try {
-      localStorage.setItem(`cms_snapshot_semana_${sNo}`, JSON.stringify(fullSnapshot));
-      localStorage.setItem('cms_last_safe_snapshot', JSON.stringify(fullSnapshot));
+      localStorage.setItem(`cms_snapshot_semana_${uid}_${sNo}`, JSON.stringify(fullSnapshot));
+      localStorage.setItem(`cms_last_safe_snapshot_${uid}`, JSON.stringify(fullSnapshot));
+      // Purgar claves globales heredadas sin user_id
+      localStorage.removeItem(`cms_snapshot_semana_${sNo}`);
+      localStorage.removeItem('cms_last_safe_snapshot');
     } catch (_) {}
 
     return { success: true, hash };
@@ -254,12 +257,15 @@ export async function getWeeklySnapshot(
     }
   } catch (_) {}
 
-  // 3. Intentar desde LocalStorage
+  // 3. Intentar desde LocalStorage estrictamente aislado por effectiveUserId
   try {
-    const cached = localStorage.getItem(`cms_snapshot_semana_${sNo}`);
+    localStorage.removeItem(`cms_snapshot_semana_${sNo}`);
+    const cached = localStorage.getItem(`cms_snapshot_semana_${effectiveUserId}_${sNo}`);
     if (cached) {
       const parsed = JSON.parse(cached);
-      if (parsed?.agency_matrix) return parsed;
+      if (parsed?.agency_matrix && (!parsed.user_id || parsed.user_id === effectiveUserId)) {
+        return parsed;
+      }
     }
   } catch (_) {}
 

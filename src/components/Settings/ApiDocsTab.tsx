@@ -31,11 +31,24 @@ interface ApiDocsTabProps {
 export const ApiDocsTab: React.FC<ApiDocsTabProps> = ({ onClose }) => {
   const { effectiveUserId, user } = useAuth();
 
-  // API Key State
+  // API Key State (isolated per SaaS tenant)
   const defaultKey = 'mbe_live_7f8a9b0c1d2e3f4a5b6c7d8e9f0a1b2c';
+  const apiKeyStorageKey = effectiveUserId ? `me_cms_custom_api_key_${effectiveUserId}` : '';
   const [apiKey, setApiKey] = useState<string>(() => {
-    return localStorage.getItem('me_cms_custom_api_key') || defaultKey;
+    if (!effectiveUserId) return defaultKey;
+    return localStorage.getItem(`me_cms_custom_api_key_${effectiveUserId}`) || defaultKey;
   });
+
+  useEffect(() => {
+    try {
+      localStorage.removeItem('me_cms_custom_api_key');
+    } catch (_) {}
+    if (!apiKeyStorageKey) {
+      setApiKey(defaultKey);
+      return;
+    }
+    setApiKey(localStorage.getItem(apiKeyStorageKey) || defaultKey);
+  }, [apiKeyStorageKey]);
   const [copiedKey, setCopiedKey] = useState(false);
   const [copiedSnippet, setCopiedSnippet] = useState<string | null>(null);
 
@@ -140,7 +153,9 @@ export const ApiDocsTab: React.FC<ApiDocsTabProps> = ({ onClose }) => {
         .map((b) => b.toString(16).padStart(2, '0'))
         .join('')}`;
       setApiKey(newKey);
-      localStorage.setItem('me_cms_custom_api_key', newKey);
+      if (apiKeyStorageKey) {
+        localStorage.setItem(apiKeyStorageKey, newKey);
+      }
       confetti({ particleCount: 35, spread: 50 });
     }
   };

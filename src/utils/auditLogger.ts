@@ -178,9 +178,16 @@ export function shortenAuditDescription(desc?: string): string {
 export const LOCAL_STORAGE_KEY = 'cda_audit_logs_cache';
 export const CONFIG_PARAM_PREFIX = 'audit_log_item_';
 
-export function clearAuditLogsCache(): void {
+function getAuditCacheKey(userId: string): string {
+  return `${LOCAL_STORAGE_KEY}_${userId}`;
+}
+
+export function clearAuditLogsCache(userId?: string): void {
   try {
     localStorage.removeItem(LOCAL_STORAGE_KEY);
+    if (userId) {
+      localStorage.removeItem(getAuditCacheKey(userId));
+    }
   } catch (e) {
     console.warn('Could not clear audit logs cache:', e);
   }
@@ -193,17 +200,26 @@ export async function logAuditEvent(entry: Omit<AuditLogEntry, 'timestamp'>): Pr
     id: `log_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
   };
 
-  // 1. Save to localStorage cache immediately (purging any legacy mock/seed logs)
-  try {
-    const existingRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
-    const existing: AuditLogEntry[] = existingRaw ? JSON.parse(existingRaw) : [];
-    const cleaned = existing.filter(
-      (l) => l && l.id && !l.id.startsWith('seed_') && l.tipo_accion !== 'SINCRONIZACION_OFICIAL_S40'
-    );
-    cleaned.unshift(fullEntry);
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cleaned.slice(0, 300)));
-  } catch (e) {
-    console.warn('Could not save audit log to localStorage:', e);
+  // 1. Save to user-scoped localStorage cache immediately (purging legacy global/mock logs)
+  if (entry.user_id) {
+    try {
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+      const cacheKey = getAuditCacheKey(entry.user_id);
+      const existingRaw = localStorage.getItem(cacheKey);
+      const existing: AuditLogEntry[] = existingRaw ? JSON.parse(existingRaw) : [];
+      const cleaned = existing.filter(
+        (l) =>
+          l &&
+          l.id &&
+          l.user_id === entry.user_id &&
+          !l.id.startsWith('seed_') &&
+          l.tipo_accion !== 'SINCRONIZACION_OFICIAL_S40'
+      );
+      cleaned.unshift(fullEntry);
+      localStorage.setItem(cacheKey, JSON.stringify(cleaned.slice(0, 300)));
+    } catch (e) {
+      console.warn('Could not save audit log to localStorage:', e);
+    }
   }
 
   // 2. Persist to Supabase config_sistema table (Durable storage without migrations)
@@ -229,30 +245,40 @@ export async function logAuditEvent(entry: Omit<AuditLogEntry, 'timestamp'>): Pr
 }
 
 export async function fetchAuditLogs(effectiveUserId: string, forceRefresh = false): Promise<AuditLogEntry[]> {
+  if (!effectiveUserId) return [];
+
+  const cacheKey = getAuditCacheKey(effectiveUserId);
+
   if (forceRefresh) {
-    clearAuditLogsCache();
+    clearAuditLogsCache(effectiveUserId);
+  } else {
+    // Purgar siempre la clave global heredada sin user_id para evitar fuga entre cuentas SaaS
+    try {
+      localStorage.removeItem(LOCAL_STORAGE_KEY);
+    } catch (_) {}
   }
 
   const localLogs: AuditLogEntry[] = [];
 
-  // 1. Read from localStorage cache, strictly discarding legacy seed/mock logs
+  // 1. Read from user-scoped localStorage cache, strictly discarding other tenants & legacy seed logs
   try {
-    const localRaw = localStorage.getItem(LOCAL_STORAGE_KEY);
+    const localRaw = localStorage.getItem(cacheKey);
     if (localRaw) {
       const parsed: AuditLogEntry[] = JSON.parse(localRaw);
       const cleaned = parsed.filter(
         (l) =>
           l &&
           l.id &&
+          l.user_id === effectiveUserId &&
           !l.id.startsWith('seed_') &&
           l.tipo_accion !== 'SINCRONIZACION_OFICIAL_S40' &&
           l.entidad_afectada !== 'AGENCIA JAVIER' &&
           l.entidad_afectada !== 'LA GAVIOTA' &&
           l.entidad_afectada !== 'TODAS LAS AGENCIAS'
       );
-      // Auto-heal cache if it had legacy seed records
+      // Auto-heal cache if it had foreign or legacy seed records
       if (cleaned.length !== parsed.length) {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(cleaned));
+        localStorage.setItem(cacheKey, JSON.stringify(cleaned));
       }
       localLogs.push(...cleaned);
     }
@@ -343,9 +369,9 @@ export async function fetchAuditLogs(effectiveUserId: string, forceRefresh = fal
   // 5. Sort descending by timestamp
   merged.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
 
-  // 6. Update localStorage cache with clean, unified, real data
+  // 6. Update user-scoped localStorage cache with clean, unified, real data
   try {
-    localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(merged.slice(0, 300)));
+    localStorage.setItem(cacheKey, JSON.stringify(merged.slice(0, 300)));
   } catch (e) {}
 
   return merged;
