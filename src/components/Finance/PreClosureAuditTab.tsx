@@ -1676,8 +1676,8 @@ export const PreClosureAuditTab: React.FC = () => {
         >
           <Building2 className="w-4 h-4 shrink-0" />
           <span>Arqueo Agencias (Taquillas)</span>
-          <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold tabular-nums ${
-            auditMode === 'agencias' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
+          <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold tabular-nums ${
+            auditMode === 'agencias' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300'
           }`}>
             {auditRows.length}
           </span>
@@ -1689,8 +1689,8 @@ export const PreClosureAuditTab: React.FC = () => {
         >
           <Globe className="w-4 h-4 shrink-0" />
           <span>Arqueo Casas Operadoras</span>
-          <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold tabular-nums ${
-            auditMode === 'operadoras' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
+          <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold tabular-nums ${
+            auditMode === 'operadoras' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300'
           }`}>
             {operatorRows.length}
           </span>
@@ -1702,8 +1702,8 @@ export const PreClosureAuditTab: React.FC = () => {
         >
           <Handshake className="w-4 h-4 shrink-0" />
           <span>Arqueo Grupos</span>
-          <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold tabular-nums ${
-            auditMode === 'grupos' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-800 text-slate-600 dark:text-zinc-300'
+          <span className={`text-[10px] px-1.5 py-0.5 rounded-md font-mono font-bold tabular-nums ${
+            auditMode === 'grupos' ? 'bg-white/20 text-white' : 'bg-slate-100 dark:bg-zinc-700 text-slate-600 dark:text-zinc-300'
           }`}>
             {groupRows.length}
           </span>

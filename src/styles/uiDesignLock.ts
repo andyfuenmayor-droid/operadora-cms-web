@@ -38,11 +38,11 @@ export const UI_LOCK = {
   select: 'w-full bg-white dark:bg-zinc-950 border border-slate-200 dark:border-white/10 text-slate-900 dark:text-zinc-50 rounded-lg px-3.5 py-2 text-sm focus:outline-none focus:border-indigo-600 dark:focus:border-indigo-500 focus:ring-2 focus:ring-indigo-600/20 transition-all cursor-pointer',
   label: 'block text-xs font-semibold text-slate-600 dark:text-zinc-300 mb-1.5 uppercase tracking-wider',
 
-  // Píldoras de Filtro y Pestañas
-  filterPillActive: 'inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-indigo-600 text-white shadow-xs transition-all cursor-pointer whitespace-nowrap',
-  filterPillInactive: 'inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white dark:bg-zinc-800/80 border border-slate-200/80 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-zinc-800 text-slate-600 dark:text-zinc-300 transition-all cursor-pointer whitespace-nowrap',
-  tabActive: 'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-indigo-600 text-white border border-indigo-600 shadow-sm shadow-indigo-600/20 transition-all cursor-pointer whitespace-nowrap',
-  tabInactive: 'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white dark:bg-zinc-900/70 text-slate-600 dark:text-zinc-300 border border-slate-200/80 dark:border-white/10 hover:text-indigo-600 dark:hover:text-indigo-400 hover:border-indigo-200 dark:hover:border-indigo-500/30 hover:bg-indigo-50/50 dark:hover:bg-white/5 transition-all cursor-pointer whitespace-nowrap',
+  // Píldoras de Filtro y Pestañas (mismo radio rounded-lg que buttonPrimary/buttonSecondary)
+  filterPillActive: 'inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 text-white shadow-xs transition-all cursor-pointer whitespace-nowrap',
+  filterPillInactive: 'inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-slate-50 dark:bg-zinc-800/80 dark:hover:bg-zinc-800 border border-slate-200 dark:border-white/10 text-slate-700 dark:text-zinc-200 shadow-xs transition-all cursor-pointer whitespace-nowrap',
+  tabActive: 'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 hover:bg-indigo-700 text-white border border-indigo-600 shadow-xs transition-all cursor-pointer whitespace-nowrap active:scale-[0.99]',
+  tabInactive: 'inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-white hover:bg-slate-50 dark:bg-zinc-800/80 dark:hover:bg-zinc-800 text-slate-700 dark:text-zinc-200 border border-slate-200 dark:border-white/10 shadow-xs transition-all cursor-pointer whitespace-nowrap',
 
   // 5. Botones Estandarizados (CORPORATIVO INDIGO)
   buttonPrimary: 'inline-flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-white font-semibold rounded-lg px-4 py-2.5 shadow-xs transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed text-sm active:scale-[0.99]',
