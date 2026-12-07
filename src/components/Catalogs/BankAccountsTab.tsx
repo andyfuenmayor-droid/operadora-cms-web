@@ -148,24 +148,32 @@ export const BankAccountsTab: React.FC = () => {
   const syncAgencyAccounts = async (agencyName: string) => {
     if (!agencyName || ['TODAS', 'GENERAL', 'DISPONIBLE'].includes(agencyName.toUpperCase())) return;
     try {
-      const { data: resCb } = await supabase.from('cuentas_bancarias').select('id, banco').eq('user_id', effectiveUserId);
-      const { data: resDisp } = await supabase.from('dispositivos_pago').select('id, tipo_dispositivo').eq('user_id', effectiveUserId);
+      const { data: resCb } = await supabase
+        .from('cuentas_bancarias')
+        .select('id, banco, tipo_cuenta, moneda, titular, agencia_asignada')
+        .eq('user_id', effectiveUserId);
+      const { data: resDisp } = await supabase
+        .from('dispositivos_pago')
+        .select('id, nombre_dispositivo, alias, tipo_dispositivo, moneda, agencia_asignada')
+        .eq('user_id', effectiveUserId);
 
       const items: string[] = [];
       (resCb || []).forEach((c: any) => {
-        if (String(c.agencia_asignada || '').toUpperCase() === agencyName.toUpperCase()) {
-          items.push(`${c.id} - ${c.banco}`);
+        if (String(c.agencia_asignada || '').toUpperCase().trim() === agencyName.toUpperCase().trim()) {
+          const tipoClean = c.tipo_cuenta ? ` [${c.tipo_cuenta}]` : '';
+          const monClean = (c.moneda || '').trim().toUpperCase();
+          items.push(`${c.id} - [CUENTA] ${c.banco}${tipoClean} (${monClean}) | ${c.titular || ''}`.trim());
         }
       });
       (resDisp || []).forEach((d: any) => {
-        if (String(d.agencia_asignada || '').toUpperCase() === agencyName.toUpperCase()) {
-          items.push(`${d.id} - ${d.tipo_dispositivo}`);
+        if (String(d.agencia_asignada || '').toUpperCase().trim() === agencyName.toUpperCase().trim()) {
+          items.push(`${d.id} - [POS] ${d.nombre_dispositivo || d.alias || 'POS'} [${d.tipo_dispositivo || 'POS'}] (${(d.moneda || 'USD').trim().toUpperCase()})`);
         }
       });
 
       await supabase
         .from('agencias')
-        .update({ cuentas_asignadas: items.join(',') })
+        .update({ cuentas_asignadas: items.length > 0 ? items.join(', ') : 'NINGUNA' })
         .ilike('nombre_agencia', agencyName.trim())
         .eq('user_id', effectiveUserId);
     } catch (e) {

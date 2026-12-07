@@ -853,25 +853,88 @@ export const AgenciesTab: React.FC = () => {
         setIsNewModalOpen(false);
       }
 
-      // Sync assigned bank accounts & devices
-      if (formCuentasAsignadas.length > 0) {
-        const assignedIds = formCuentasAsignadas
-          .map((item) => parseInt(item.split(' - ')[0], 10))
-          .filter((id) => !isNaN(id));
+      // Sync assigned bank accounts & devices (and clean up removed ones)
+      const normalizedAgencyName = formNombre.trim().toUpperCase();
+      const prevAgencyName = editModalAgency?.nombre_agencia
+        ? editModalAgency.nombre_agencia.trim().toUpperCase()
+        : normalizedAgencyName;
 
-        if (assignedIds.length > 0) {
+      const assignedBankIds = formCuentasAsignadas
+        .filter((item) => !item.includes('[POS]'))
+        .map((item) => parseInt(item.split(' - ')[0], 10))
+        .filter((id) => !isNaN(id));
+
+      const assignedDeviceIds = formCuentasAsignadas
+        .filter((item) => item.includes('[POS]'))
+        .map((item) => parseInt(item.split(' - ')[0], 10))
+        .filter((id) => !isNaN(id));
+
+      const allAssignedIds = Array.from(new Set([...assignedBankIds, ...assignedDeviceIds]));
+
+      // 1. Limpiar cuentas y dispositivos que apuntaban a esta agencia y fueron removidos
+      const agencyNamesToClean = Array.from(new Set([normalizedAgencyName, prevAgencyName].filter(Boolean)));
+      for (const agName of agencyNamesToClean) {
+        const { data: linkedAccounts } = await supabase
+          .from('cuentas_bancarias')
+          .select('id, agencia_asignada, metodos_aceptados')
+          .eq('user_id', effectiveUserId);
+
+        const staleBankIds = (linkedAccounts || [])
+          .filter((acc: any) => {
+            const idNum = Number(acc.id);
+            if (assignedBankIds.includes(idNum) || allAssignedIds.includes(idNum)) return false;
+            const accAg = String(acc.agencia_asignada || '').toUpperCase().trim();
+            const metAcep = String(acc.metodos_aceptados || '').toUpperCase().trim();
+            return accAg === agName || metAcep === `AGENCIA: ${agName}`;
+          })
+          .map((acc: any) => Number(acc.id));
+
+        if (staleBankIds.length > 0) {
           await supabase
             .from('cuentas_bancarias')
-            .update({ agencia_asignada: formNombre, metodos_aceptados: `AGENCIA: ${formNombre}` })
+            .update({ agencia_asignada: 'NINGUNA', metodos_aceptados: '' })
             .eq('user_id', effectiveUserId)
-            .in('id', assignedIds);
+            .in('id', staleBankIds);
+        }
 
+        const { data: linkedDevices } = await supabase
+          .from('dispositivos_pago')
+          .select('id, agencia_asignada')
+          .eq('user_id', effectiveUserId);
+
+        const staleDeviceIds = (linkedDevices || [])
+          .filter((d: any) => {
+            const idNum = Number(d.id);
+            if (assignedDeviceIds.includes(idNum)) return false;
+            const dAg = String(d.agencia_asignada || '').toUpperCase().trim();
+            return dAg === agName;
+          })
+          .map((d: any) => Number(d.id));
+
+        if (staleDeviceIds.length > 0) {
           await supabase
             .from('dispositivos_pago')
-            .update({ agencia_asignada: formNombre })
+            .update({ agencia_asignada: 'NINGUNA' })
             .eq('user_id', effectiveUserId)
-            .in('id', assignedIds);
+            .in('id', staleDeviceIds);
         }
+      }
+
+      // 2. Actualizar cuentas y dispositivos actualmente asignados (solo si no son globales 'TODAS')
+      if (assignedBankIds.length > 0) {
+        await supabase
+          .from('cuentas_bancarias')
+          .update({ agencia_asignada: normalizedAgencyName, metodos_aceptados: `AGENCIA: ${normalizedAgencyName}` })
+          .eq('user_id', effectiveUserId)
+          .in('id', assignedBankIds);
+      }
+
+      if (assignedDeviceIds.length > 0) {
+        await supabase
+          .from('dispositivos_pago')
+          .update({ agencia_asignada: normalizedAgencyName })
+          .eq('user_id', effectiveUserId)
+          .in('id', assignedDeviceIds);
       }
 
       // Sync credential in taquilla_usuarios

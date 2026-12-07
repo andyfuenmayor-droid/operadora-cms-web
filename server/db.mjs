@@ -513,12 +513,13 @@ export async function saveBulkAgenciesAndUsers(userId, agenciesList) {
             INSERT INTO taquilla_usuarios (
               user_id, usuario, clave, agencia_id, nombre_cajero, rol, activo, created_at
             ) VALUES (
-              $1::uuid, $2, $3, $4, $5, 'cajero', true, NOW()
+              $1::uuid, $2, $3, $4, $5, 'agencia', true, NOW()
             )
             ON CONFLICT (user_id, usuario) DO UPDATE SET
               clave = EXCLUDED.clave,
               agencia_id = EXCLUDED.agencia_id,
-              nombre_cajero = EXCLUDED.nombre_cajero;
+              nombre_cajero = EXCLUDED.nombre_cajero,
+              rol = 'agencia';
           `;
           await client.query(userSql, [uId, usuarioTaq, claveTaq, agencyId, agencyName]);
           await client.query(`RELEASE SAVEPOINT ${spUser}`);

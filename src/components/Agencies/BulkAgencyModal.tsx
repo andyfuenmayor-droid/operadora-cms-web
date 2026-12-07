@@ -912,7 +912,7 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
         const agencyId = insData.id;
         insertedCount++;
 
-        // Insert cashier credential in taquilla_usuarios
+        // Insert primary agency credential in taquilla_usuarios
         try {
           await supabase.from('taquilla_usuarios').insert({
             user_id: effectiveUserId,
@@ -920,7 +920,7 @@ export const BulkAgencyModal: React.FC<BulkAgencyModalProps> = ({
             clave: taquillaPass,
             agencia_id: agencyId,
             nombre_cajero: row.nombre.trim().toUpperCase(),
-            rol: 'cajero',
+            rol: 'agencia',
             activo: true,
           });
         } catch (tuErr) {
