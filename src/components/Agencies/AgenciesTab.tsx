@@ -358,9 +358,23 @@ export const AgenciesTab: React.FC = () => {
     'TRANSFERENCIA',
     'ZELLE',
   ]);
-  const [formCuadreAllowAgency, setFormCuadreAllowAgency] = useState<boolean>(true);
+  const [formCuadreAllowAgency, setFormCuadreAllowAgency] = useState<boolean>(false);
   const [formCuadreFondos, setFormCuadreFondos] = useState<Record<string, string>>({});
   const [formCuadreDenoms, setFormCuadreDenoms] = useState<Record<string, string>>({});
+
+  // Main section tabs: Agencias vs Supervisores de Taquilla
+  const [activeMainTab, setActiveMainTab] = useState<'agencias' | 'supervisores'>('agencias');
+  const [supSearchQuery, setSupSearchQuery] = useState('');
+  const [revealedSupIds, setRevealedSupIds] = useState<number[]>([]);
+  const [isSupModalOpen, setIsSupModalOpen] = useState(false);
+  const [editingSupervisor, setEditingSupervisor] = useState<TaquillaUser | null>(null);
+  const [supNombre, setSupNombre] = useState('');
+  const [supUsuario, setSupUsuario] = useState('');
+  const [supClave, setSupClave] = useState('');
+  const [supActivo, setSupActivo] = useState(true);
+  const [supAgenciesIds, setSupAgenciesIds] = useState<number[]>([]);
+  const [supAutoEnableCuadre, setSupAutoEnableCuadre] = useState(true);
+  const [supAgencyFilter, setSupAgencyFilter] = useState('');
 
   // Terminal users state (Cajeros y Supervisores POS)
   const [taquillaUsers, setTaquillaUsers] = useState<TaquillaUser[]>([]);
@@ -549,7 +563,7 @@ export const AgenciesTab: React.FC = () => {
     setFormGrupoNombre('');
     setFormCuadreActivo(false);
     setFormCuadreTxTypes(['EFECTIVO', 'PAGO_MOVIL', 'PUNTO_VENTA', 'TRANSFERENCIA', 'ZELLE']);
-    setFormCuadreAllowAgency(true);
+    setFormCuadreAllowAgency(false);
     setFormCuadreFondos({});
     setFormCuadreDenoms({});
 
@@ -1193,6 +1207,155 @@ export const AgenciesTab: React.FC = () => {
     }
   };
 
+  // Handlers for dedicated Supervisores de Taquilla tab & modal
+  const supervisoresTaquilla = useMemo(
+    () => taquillaUsers.filter((u) => u.rol === 'supervisor_taquilla'),
+    [taquillaUsers]
+  );
+
+  const filteredSupervisores = useMemo(() => {
+    if (!supSearchQuery.trim()) return supervisoresTaquilla;
+    const q = supSearchQuery.toLowerCase();
+    return supervisoresTaquilla.filter((u) => {
+      const ids = parseAssignedAgenciesList(u.agencias_asignadas, u.agencia_id);
+      const agNames = ids
+        .map((id) => agencies.find((a) => a.id === id)?.nombre_agencia || '')
+        .join(' ')
+        .toLowerCase();
+      return (
+        (u.usuario || '').toLowerCase().includes(q) ||
+        (u.nombre_cajero || '').toLowerCase().includes(q) ||
+        agNames.includes(q)
+      );
+    });
+  }, [supervisoresTaquilla, supSearchQuery, agencies]);
+
+  const handleOpenNewSupervisor = (preselectedAgencyId?: number) => {
+    setEditingSupervisor(null);
+    setSupNombre('');
+    setSupUsuario('');
+    setSupClave('123456');
+    setSupActivo(true);
+    setSupAutoEnableCuadre(true);
+    setSupAgencyFilter('');
+    if (preselectedAgencyId) {
+      setSupAgenciesIds([preselectedAgencyId]);
+    } else if (agencies.length > 0) {
+      setSupAgenciesIds([agencies[0].id]);
+    } else {
+      setSupAgenciesIds([]);
+    }
+    setIsSupModalOpen(true);
+  };
+
+  const handleOpenEditSupervisor = (u: TaquillaUser) => {
+    setEditingSupervisor(u);
+    setSupNombre(u.nombre_cajero || '');
+    setSupUsuario(u.usuario || '');
+    setSupClave('');
+    setSupActivo(u.activo ?? true);
+    setSupAutoEnableCuadre(true);
+    setSupAgencyFilter('');
+    setSupAgenciesIds(parseAssignedAgenciesList(u.agencias_asignadas, u.agencia_id));
+    setIsSupModalOpen(true);
+  };
+
+  const handleSaveSupervisor = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!effectiveUserId) return;
+
+    const cleanUser = supUsuario.trim().toLowerCase();
+    if (!cleanUser) {
+      setMessage({ type: 'error', text: 'Debe ingresar un usuario de acceso para el Supervisor.' });
+      return;
+    }
+    if (!editingSupervisor && !supClave.trim()) {
+      setMessage({ type: 'error', text: 'Debe ingresar una contraseña o PIN para el nuevo Supervisor.' });
+      return;
+    }
+    if (supAgenciesIds.length === 0) {
+      setMessage({ type: 'error', text: 'Seleccione al menos una taquilla asignada para el Supervisor.' });
+      return;
+    }
+
+    setIsProcessing(true);
+    setMessage(null);
+    try {
+      const assignedIds = Array.from(new Set(supAgenciesIds));
+      if (editingSupervisor) {
+        const payload: any = {
+          usuario: cleanUser,
+          nombre_cajero: supNombre.trim() || cleanUser,
+          rol: 'supervisor_taquilla',
+          activo: supActivo,
+          agencia_id: assignedIds[0],
+          agencias_asignadas: assignedIds,
+        };
+        if (supClave.trim()) {
+          payload.clave = supClave.trim();
+        }
+        let { error } = await supabase
+          .from('taquilla_usuarios')
+          .update(payload)
+          .eq('id', editingSupervisor.id)
+          .eq('user_id', effectiveUserId);
+        if (error && (error.message?.includes('agencias_asignadas') || error.code === '42703')) {
+          const { agencias_asignadas, ...safePayload } = payload;
+          const retry = await supabase
+            .from('taquilla_usuarios')
+            .update(safePayload)
+            .eq('id', editingSupervisor.id)
+            .eq('user_id', effectiveUserId);
+          error = retry.error;
+        }
+        if (error) throw error;
+      } else {
+        const payload: any = {
+          user_id: effectiveUserId,
+          usuario: cleanUser,
+          clave: supClave.trim(),
+          nombre_cajero: supNombre.trim() || cleanUser,
+          rol: 'supervisor_taquilla',
+          activo: supActivo,
+          agencia_id: assignedIds[0],
+          agencias_asignadas: assignedIds,
+        };
+        let { error } = await supabase.from('taquilla_usuarios').insert(payload);
+        if (error && (error.message?.includes('agencias_asignadas') || error.code === '42703')) {
+          const { agencias_asignadas, ...safePayload } = payload;
+          const retry = await supabase.from('taquilla_usuarios').insert(safePayload);
+          error = retry.error;
+        }
+        if (error) throw error;
+      }
+
+      // Activar automáticamente Cuadre Diario en las taquillas seleccionadas si el check está marcado
+      if (supAutoEnableCuadre && assignedIds.length > 0) {
+        await supabase
+          .from('agencias')
+          .update({ cuadre_diario_activo: true })
+          .eq('user_id', effectiveUserId)
+          .in('id', assignedIds);
+      }
+
+      confetti({ particleCount: 40, spread: 60 });
+      setMessage({
+        type: 'success',
+        text: editingSupervisor
+          ? `Supervisor '${cleanUser}' actualizado (${assignedIds.length} taquilla${assignedIds.length === 1 ? '' : 's'}).`
+          : `Supervisor de Taquilla '${cleanUser}' creado con acceso a ${assignedIds.length} taquilla${assignedIds.length === 1 ? '' : 's'}.`,
+      });
+      setIsSupModalOpen(false);
+      setEditingSupervisor(null);
+      await loadData();
+    } catch (err: any) {
+      console.error('Error saving supervisor_taquilla:', err);
+      setMessage({ type: 'error', text: err?.message || 'Error al guardar el Supervisor de Taquilla.' });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   // Filtered agencies
   const filteredAgencies = useMemo(() => {
     if (!searchQuery.trim()) return agencies;
@@ -1248,6 +1411,15 @@ export const AgenciesTab: React.FC = () => {
           </button>
 
           <button
+            onClick={() => handleOpenNewSupervisor()}
+            className={UI_LOCK.buttonSecondary + ' text-xs'}
+            title="Crear un Supervisor de Taquilla con usuario y clave propios para 1 o varias taquillas"
+          >
+            <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            Nuevo Supervisor
+          </button>
+
+          <button
             onClick={handleOpenNew}
             disabled={isLimitReached}
             className={UI_LOCK.buttonPrimary + ' text-xs'}
@@ -1256,6 +1428,26 @@ export const AgenciesTab: React.FC = () => {
             Nueva Agencia
           </button>
         </div>
+      </div>
+
+      {/* Pestañas Principales: Agencias vs Supervisores de Taquilla */}
+      <div className="p-1.5 rounded-xl bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 shadow-xs flex flex-wrap items-center gap-1.5 w-fit">
+        <button
+          type="button"
+          onClick={() => setActiveMainTab('agencias')}
+          className={activeMainTab === 'agencias' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
+        >
+          <Building2 className="w-3.5 h-3.5" />
+          <span>Agencias ({agencies.length})</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveMainTab('supervisores')}
+          className={activeMainTab === 'supervisores' ? UI_LOCK.tabActive : UI_LOCK.tabInactive}
+        >
+          <UserCheck className="w-3.5 h-3.5" />
+          <span>Supervisores de Taquilla ({supervisoresTaquilla.length})</span>
+        </button>
       </div>
 
       {/* Plan Quota Banner */}
@@ -1308,6 +1500,8 @@ export const AgenciesTab: React.FC = () => {
         </div>
       )}
 
+      {activeMainTab === 'agencias' ? (
+      <>
       {/* Search Bar & View Mode Switcher */}
       <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
         <div className="relative flex-1 w-full">
@@ -1828,6 +2022,188 @@ export const AgenciesTab: React.FC = () => {
               </div>
             );
           })}
+        </div>
+      )}
+      </>
+      ) : (
+        /* =========================================================================
+           PESTAÑA DEDICADA: SUPERVISORES DE TAQUILLA (ESTILO GRUPOS)
+           ========================================================================= */
+        <div className="space-y-4">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
+            <div className="relative flex-1 w-full">
+              <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 dark:text-zinc-500" />
+              <input
+                type="text"
+                placeholder="Buscar supervisor por nombre, usuario o taquilla asignada..."
+                value={supSearchQuery}
+                onChange={(e) => setSupSearchQuery(e.target.value)}
+                className="w-full bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-900 dark:text-zinc-50 placeholder-slate-400 dark:placeholder-zinc-500 focus:outline-hidden focus:ring-2 focus:ring-indigo-600/20 focus:border-indigo-600 transition-colors"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={() => handleOpenNewSupervisor()}
+              className={UI_LOCK.buttonPrimary + ' text-xs shrink-0 w-full sm:w-auto'}
+            >
+              <Plus className="w-4 h-4" />
+              Nuevo Supervisor de Taquilla
+            </button>
+          </div>
+
+          <div className="bg-white dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 rounded-xl overflow-hidden shadow-xs">
+            <div className="p-4 sm:p-5 border-b border-slate-200/80 dark:border-white/10 flex items-center justify-between gap-3 flex-wrap">
+              <div className="flex items-center gap-2.5">
+                <span className="p-2 rounded-lg bg-emerald-50 text-emerald-600 border border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30">
+                  <UserCheck className="w-4 h-4" />
+                </span>
+                <div>
+                  <h4 className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-50 uppercase tracking-wider">
+                    Supervisores de Taquilla / Ventas ({filteredSupervisores.length})
+                  </h4>
+                  <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                    Usuarios independientes con contraseña propia para supervisar 1 o varias taquillas (juntas o por separado) con Cuadre Diario y Contador de Billetes.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {filteredSupervisores.length === 0 ? (
+              <div className="py-12 px-4 text-center space-y-3">
+                <UserCheck className="w-9 h-9 mx-auto text-slate-400 dark:text-zinc-500" strokeWidth={1.5} />
+                <h4 className="text-sm font-bold text-slate-900 dark:text-zinc-50">
+                  No hay Supervisores de Taquilla registrados
+                </h4>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 max-w-md mx-auto">
+                  Crea un Supervisor con su propio usuario y contraseña y asígnale una o varias taquillas para gestionar ventas diarias, conteo de transacciones, billetes y caja interna.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => handleOpenNewSupervisor()}
+                  className={UI_LOCK.buttonPrimary + ' text-xs inline-flex'}
+                >
+                  <Plus className="w-3.5 h-3.5" />
+                  Crear Primer Supervisor
+                </button>
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead className="bg-slate-50 dark:bg-zinc-950/60 text-slate-500 dark:text-zinc-400 font-semibold uppercase text-[10px] tracking-wider border-b border-slate-200/80 dark:border-white/10">
+                    <tr>
+                      <th className="py-3 px-4">Supervisor / Nombre</th>
+                      <th className="py-3 px-4">Usuario Propio</th>
+                      <th className="py-3 px-4">Clave / PIN</th>
+                      <th className="py-3 px-4">Taquillas Asignadas</th>
+                      <th className="py-3 px-3 text-center">Estado</th>
+                      <th className="py-3 px-4 text-center">Acciones</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 dark:divide-white/5">
+                    {filteredSupervisores.map((sup) => {
+                      const assignedIds = parseAssignedAgenciesList(sup.agencias_asignadas, sup.agencia_id);
+                      const assignedAgs = assignedIds
+                        .map((id) => agencies.find((a) => a.id === id))
+                        .filter(Boolean) as Agency[];
+                      const isRevealed = revealedSupIds.includes(sup.id);
+
+                      return (
+                        <tr key={sup.id} className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors">
+                          <td className="py-3 px-4">
+                            <div className="font-bold text-slate-900 dark:text-zinc-50">
+                              {sup.nombre_cajero || sup.usuario}
+                            </div>
+                            <div className="text-[10px] text-slate-500 dark:text-zinc-400">
+                              Rol: Supervisor de Taquilla / Ventas
+                            </div>
+                          </td>
+                          <td className="py-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                            @{sup.usuario}
+                          </td>
+                          <td className="py-3 px-4 font-mono">
+                            <div className="inline-flex items-center gap-2">
+                              <span className="text-slate-700 dark:text-zinc-300">
+                                {isRevealed ? sup.clave || '—' : '••••••'}
+                              </span>
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setRevealedSupIds((prev) =>
+                                    prev.includes(sup.id) ? prev.filter((id) => id !== sup.id) : [...prev, sup.id]
+                                  )
+                                }
+                                className="text-[10px] text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                              >
+                                {isRevealed ? 'Ocultar' : 'Ver'}
+                              </button>
+                            </div>
+                          </td>
+                          <td className="py-3 px-4">
+                            <div className="flex flex-wrap gap-1.5">
+                              {assignedAgs.length === 0 ? (
+                                <span className="text-slate-400 italic text-[11px]">Sin taquillas</span>
+                              ) : (
+                                assignedAgs.map((ag) => (
+                                  <span
+                                    key={ag.id}
+                                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-semibold border ${
+                                      ag.cuadre_diario_activo
+                                        ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
+                                        : 'bg-slate-100 text-slate-700 border-slate-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:border-white/10'
+                                    }`}
+                                    title={ag.cuadre_diario_activo ? 'Cuadre Diario Activo' : 'Cuadre Diario Inactivo'}
+                                  >
+                                    <span
+                                      className={`w-1.5 h-1.5 rounded-full ${
+                                        ag.cuadre_diario_activo ? 'bg-emerald-500' : 'bg-slate-400'
+                                      }`}
+                                    />
+                                    {ag.nombre_agencia}
+                                  </span>
+                                ))
+                              )}
+                            </div>
+                          </td>
+                          <td className="py-3 px-3 text-center">
+                            <span
+                              className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
+                                sup.activo !== false
+                                  ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-400 dark:border-emerald-500/30'
+                                  : 'bg-rose-50 text-rose-700 border-rose-200/80 dark:bg-rose-500/15 dark:text-rose-400 dark:border-rose-500/30'
+                              }`}
+                            >
+                              {sup.activo !== false ? 'Activo' : 'Inactivo'}
+                            </span>
+                          </td>
+                          <td className="py-3 px-4 text-center">
+                            <div className="inline-flex items-center gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEditSupervisor(sup)}
+                                className="p-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-indigo-600 dark:bg-zinc-800 dark:hover:bg-indigo-500/15 dark:text-indigo-400 border border-slate-200/80 dark:border-white/10 cursor-pointer"
+                                title="Editar Supervisor y Taquillas Asignadas"
+                              >
+                                <Edit2 className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteTaquillaUser(sup)}
+                                className="p-1.5 rounded-lg bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 dark:bg-zinc-800 dark:hover:bg-rose-500/15 dark:text-zinc-400 dark:hover:text-rose-400 border border-slate-200/80 dark:border-white/10 cursor-pointer"
+                                title="Eliminar Supervisor"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
         </div>
       )}
 
@@ -2398,6 +2774,61 @@ export const AgenciesTab: React.FC = () => {
                   );
                 })()}
 
+                {/* Supervisores asignados a esta agencia + acceso rápido */}
+                {editModalAgency && (
+                  <div className="p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className="text-[11px] font-bold text-slate-800 dark:text-zinc-100 flex items-center gap-1.5">
+                        <UserCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+                        <span>Supervisores de Taquilla con usuario propio asignados:</span>
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          const agId = editModalAgency.id;
+                          setEditModalAgency(null);
+                          setActiveMainTab('supervisores');
+                          handleOpenNewSupervisor(agId);
+                        }}
+                        className="text-[11px] font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                      >
+                        + Crear Supervisor propio
+                      </button>
+                    </div>
+                    {(() => {
+                      const assignedSups = supervisoresTaquilla.filter((s) =>
+                        parseAssignedAgenciesList(s.agencias_asignadas, s.agencia_id).includes(editModalAgency.id)
+                      );
+                      if (assignedSups.length === 0) {
+                        return (
+                          <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                            Aún no hay un Supervisor asignado a esta taquilla. Crea uno con su propio usuario y contraseña desde la pestaña <strong>Supervisores de Taquilla</strong>.
+                          </p>
+                        );
+                      }
+                      return (
+                        <div className="flex flex-wrap gap-1.5">
+                          {assignedSups.map((s) => (
+                            <button
+                              key={s.id}
+                              type="button"
+                              onClick={() => {
+                                setEditModalAgency(null);
+                                setActiveMainTab('supervisores');
+                                handleOpenEditSupervisor(s);
+                              }}
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 text-[11px] font-semibold cursor-pointer hover:opacity-85"
+                            >
+                              <span>{s.nombre_cajero || s.usuario}</span>
+                              <span className="font-mono text-[10px] opacity-80">@{s.usuario}</span>
+                            </button>
+                          ))}
+                        </div>
+                      );
+                    })()}
+                  </div>
+                )}
+
                 <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer pt-1">
                   <input
                     type="checkbox"
@@ -2405,34 +2836,44 @@ export const AgenciesTab: React.FC = () => {
                     onChange={(e) => setFormCuadreAllowAgency(e.target.checked)}
                     className="rounded text-indigo-600 border-slate-300 dark:border-white/20 focus:ring-indigo-600"
                   />
-                  <span>Permitir acceso al Cuadre Diario también al usuario Maestro (rol Agencia)</span>
+                  <span>Permitir acceso al Cuadre Diario también al Usuario Maestro de la Agencia (opcional; el Supervisor entra con su propio usuario)</span>
                 </label>
               </div>
             )}
           </div>
 
-          {/* POS Credentials */}
-          <div className="pt-3 border-t border-slate-200/80 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Usuario Acceso Taquilla POS</label>
-              <input
-                type="text"
-                required
-                value={formUsuarioTaquilla}
-                onChange={(e) => setFormUsuarioTaquilla(e.target.value)}
-                className={UI_LOCK.input + ' font-mono'}
-              />
+          {/* POS Credentials (Acceso Maestro de la Agencia) */}
+          <div className="pt-3 border-t border-slate-200/80 dark:border-white/10 space-y-2.5">
+            <div>
+              <div className="text-xs font-bold text-slate-800 dark:text-zinc-100">
+                Acceso Maestro de la Agencia (Rol Agencia)
+              </div>
+              <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                Credencial principal de esta agencia. Los Supervisores de Taquilla tienen su propio usuario y contraseña independientes en la pestaña <strong>Supervisores de Taquilla</strong>.
+              </p>
             </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Usuario Maestro Agencia</label>
+                <input
+                  type="text"
+                  required
+                  value={formUsuarioTaquilla}
+                  onChange={(e) => setFormUsuarioTaquilla(e.target.value)}
+                  className={UI_LOCK.input + ' font-mono'}
+                />
+              </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Clave / PIN de Acceso</label>
-              <input
-                type="text"
-                required
-                value={formClaveTaquilla}
-                onChange={(e) => setFormClaveTaquilla(e.target.value)}
-                className={UI_LOCK.input + ' font-mono'}
-              />
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">Clave / PIN Maestro</label>
+                <input
+                  type="text"
+                  required
+                  value={formClaveTaquilla}
+                  onChange={(e) => setFormClaveTaquilla(e.target.value)}
+                  className={UI_LOCK.input + ' font-mono'}
+                />
+              </div>
             </div>
           </div>
 
@@ -2854,6 +3295,200 @@ export const AgenciesTab: React.FC = () => {
             </div>
           </div>
         )}
+      </ModalDrawer>
+
+      {/* =========================================================================
+          MODAL DEDICADO: CREAR / EDITAR SUPERVISOR DE TAQUILLA (ESTILO GRUPOS)
+      ========================================================================= */}
+      <ModalDrawer
+        isOpen={isSupModalOpen}
+        onClose={() => {
+          setIsSupModalOpen(false);
+          setEditingSupervisor(null);
+        }}
+        title={
+          editingSupervisor
+            ? `Editar Supervisor: ${editingSupervisor.nombre_cajero || editingSupervisor.usuario}`
+            : 'Nuevo Supervisor de Taquilla / Ventas'
+        }
+        subtitle="Credenciales independientes con acceso a 1 o varias taquillas (juntas o por separado)"
+        icon={<UserCheck className="w-4 h-4" />}
+        size="lg"
+      >
+        <form onSubmit={handleSaveSupervisor} className="space-y-4">
+          <div className="space-y-1.5">
+            <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+              Nombre / Identificador del Supervisor *
+            </label>
+            <input
+              type="text"
+              required
+              placeholder="Ej: Juan Pérez — Supervisor Zona Norte"
+              value={supNombre}
+              onChange={(e) => setSupNombre(e.target.value)}
+              className={UI_LOCK.input}
+            />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                Usuario Propio de Acceso (Taquilla POS) *
+              </label>
+              <input
+                type="text"
+                required
+                placeholder="Ej: sup_norte"
+                value={supUsuario}
+                onChange={(e) => setSupUsuario(e.target.value)}
+                className={UI_LOCK.input + ' font-mono'}
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                {editingSupervisor ? 'Nueva Contraseña / PIN (opcional)' : 'Contraseña / PIN *'}
+              </label>
+              <input
+                type="text"
+                required={!editingSupervisor}
+                placeholder={editingSupervisor ? 'Dejar vacío = sin cambios' : 'Ej: 123456'}
+                value={supClave}
+                onChange={(e) => setSupClave(e.target.value)}
+                className={UI_LOCK.input + ' font-mono'}
+              />
+            </div>
+          </div>
+
+          {/* Selector multi-taquilla con buscador */}
+          <div className="space-y-2 pt-2 border-t border-slate-200/80 dark:border-white/10">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <label className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                Taquillas que Supervisará ({supAgenciesIds.length} seleccionada{supAgenciesIds.length === 1 ? '' : 's'})
+              </label>
+              <div className="flex items-center gap-2 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setSupAgenciesIds(agencies.map((a) => a.id))}
+                  className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                >
+                  Marcar todas
+                </button>
+                <span className="text-slate-300 dark:text-zinc-700">|</span>
+                <button
+                  type="button"
+                  onClick={() => setSupAgenciesIds(agencies.length > 0 ? [agencies[0].id] : [])}
+                  className="font-medium text-slate-500 hover:text-slate-800 dark:text-zinc-400 cursor-pointer"
+                >
+                  Solo 1
+                </button>
+              </div>
+            </div>
+
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Filtrar taquillas..."
+                value={supAgencyFilter}
+                onChange={(e) => setSupAgencyFilter(e.target.value)}
+                className="w-full bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-xl pl-8 pr-3 py-1.5 text-xs text-slate-900 dark:text-zinc-50"
+              />
+            </div>
+
+            <div className="max-h-52 overflow-y-auto p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950/60 border border-slate-200/80 dark:border-white/10 space-y-1">
+              {agencies
+                .filter((a) =>
+                  !supAgencyFilter.trim()
+                    ? true
+                    : a.nombre_agencia.toLowerCase().includes(supAgencyFilter.toLowerCase())
+                )
+                .map((agOpt) => {
+                  const checked = supAgenciesIds.includes(agOpt.id);
+                  return (
+                    <label
+                      key={agOpt.id}
+                      className="flex items-center justify-between gap-2 p-2 rounded-lg hover:bg-white dark:hover:bg-zinc-900 cursor-pointer text-xs"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            setSupAgenciesIds((prev) =>
+                              e.target.checked
+                                ? Array.from(new Set([...prev, agOpt.id]))
+                                : prev.filter((id) => id !== agOpt.id)
+                            );
+                          }}
+                          className="rounded text-indigo-600 border-slate-300 dark:border-white/20 focus:ring-indigo-600"
+                        />
+                        <span className="font-semibold text-slate-900 dark:text-zinc-50 truncate">
+                          {agOpt.nombre_agencia}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {agOpt.monedas && (
+                          <span className="text-[10px] font-mono text-slate-400">{agOpt.monedas}</span>
+                        )}
+                        <span
+                          className={`text-[9px] px-1.5 py-0.5 rounded font-semibold border ${
+                            agOpt.cuadre_diario_activo
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
+                              : 'bg-slate-100 text-slate-500 border-slate-200/80 dark:bg-zinc-800 dark:text-zinc-400 dark:border-white/10'
+                          }`}
+                        >
+                          {agOpt.cuadre_diario_activo ? 'Cuadre ON' : 'Cuadre OFF'}
+                        </span>
+                      </div>
+                    </label>
+                  );
+                })}
+            </div>
+          </div>
+
+          <div className="space-y-2 pt-1">
+            <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={supAutoEnableCuadre}
+                onChange={(e) => setSupAutoEnableCuadre(e.target.checked)}
+                className="rounded text-indigo-600 border-slate-300 dark:border-white/20 focus:ring-indigo-600"
+              />
+              <span>Activar automáticamente &ldquo;Cuadre Diario&rdquo; en las taquillas seleccionadas</span>
+            </label>
+
+            <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={supActivo}
+                onChange={(e) => setSupActivo(e.target.checked)}
+                className="rounded text-indigo-600 border-slate-300 dark:border-white/20 focus:ring-indigo-600"
+              />
+              <span>Supervisor Activo (habilitado para iniciar sesión en Taquilla POS)</span>
+            </label>
+          </div>
+
+          <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-white/10">
+            <button
+              type="button"
+              onClick={() => {
+                setIsSupModalOpen(false);
+                setEditingSupervisor(null);
+              }}
+              className={UI_LOCK.buttonSecondary + ' text-xs'}
+            >
+              Cancelar
+            </button>
+            <button
+              type="submit"
+              disabled={isProcessing}
+              className={UI_LOCK.buttonPrimary + ' text-xs'}
+            >
+              {isProcessing ? 'Guardando...' : editingSupervisor ? 'Guardar Cambios' : 'Crear Supervisor'}
+            </button>
+          </div>
+        </form>
       </ModalDrawer>
 
       {/* Modal de Carga Masiva */}
