@@ -253,7 +253,7 @@ const DEFAULT_BILL_DENOMS: Record<string, number[]> = {
   COP: [100000, 50000, 20000, 10000, 5000, 2000, 1000, 500],
 };
 
-function parseAssignedAgenciesList(val: any, fallbackId?: number): number[] {
+function parseAssignedAgenciesList(val: any, fallbackId?: number | null): number[] {
   let ids: number[] = [];
   if (Array.isArray(val)) {
     ids = val.map((v) => Number(v)).filter((n) => !isNaN(n) && n > 0);
@@ -365,7 +365,7 @@ export const AgenciesTab: React.FC = () => {
   // Main section tabs: Agencias vs Supervisores de Taquilla
   const [activeMainTab, setActiveMainTab] = useState<'agencias' | 'supervisores'>('agencias');
   const [supSearchQuery, setSupSearchQuery] = useState('');
-  const [revealedSupIds, setRevealedSupIds] = useState<number[]>([]);
+  const [revealedSupIds, setRevealedSupIds] = useState<string[]>([]);
   const [isSupModalOpen, setIsSupModalOpen] = useState(false);
   const [editingSupervisor, setEditingSupervisor] = useState<TaquillaUser | null>(null);
   const [supNombre, setSupNombre] = useState('');
@@ -375,6 +375,11 @@ export const AgenciesTab: React.FC = () => {
   const [supAgenciesIds, setSupAgenciesIds] = useState<number[]>([]);
   const [supAutoEnableCuadre, setSupAutoEnableCuadre] = useState(true);
   const [supAgencyFilter, setSupAgencyFilter] = useState('');
+  const [assignAgenciesSup, setAssignAgenciesSup] = useState<TaquillaUser | null>(null);
+  const [assignSupAgIds, setAssignSupAgIds] = useState<number[]>([]);
+  const [assignSupFilter, setAssignSupFilter] = useState('');
+  const [assignAutoCuadre, setAssignAutoCuadre] = useState(true);
+  const [selectedExistingSupToLink, setSelectedExistingSupToLink] = useState<string>('');
 
   // Terminal users state (Cajeros y Supervisores POS)
   const [taquillaUsers, setTaquillaUsers] = useState<TaquillaUser[]>([]);
@@ -762,17 +767,15 @@ export const AgenciesTab: React.FC = () => {
     try {
       const assignedIds =
         editRol === 'supervisor_taquilla'
-          ? Array.from(
-              new Set(
-                editAssignedAgencies.length > 0 ? editAssignedAgencies : [editingUser.agencia_id]
-              )
-            )
-          : [editingUser.agencia_id];
+          ? Array.from(new Set(editAssignedAgencies))
+          : editingUser.agencia_id
+          ? [editingUser.agencia_id]
+          : [];
 
       const payload: any = {
         rol: editRol,
         activo: editActivo,
-        agencia_id: assignedIds[0] || editingUser.agencia_id,
+        agencia_id: assignedIds[0] ?? editingUser.agencia_id ?? null,
         agencias_asignadas: assignedIds,
       };
       if (editClave.trim()) {
@@ -1238,13 +1241,7 @@ export const AgenciesTab: React.FC = () => {
     setSupActivo(true);
     setSupAutoEnableCuadre(true);
     setSupAgencyFilter('');
-    if (preselectedAgencyId) {
-      setSupAgenciesIds([preselectedAgencyId]);
-    } else if (agencies.length > 0) {
-      setSupAgenciesIds([agencies[0].id]);
-    } else {
-      setSupAgenciesIds([]);
-    }
+    setSupAgenciesIds(preselectedAgencyId ? [preselectedAgencyId] : []);
     setIsSupModalOpen(true);
   };
 
@@ -1256,8 +1253,80 @@ export const AgenciesTab: React.FC = () => {
     setSupActivo(u.activo ?? true);
     setSupAutoEnableCuadre(true);
     setSupAgencyFilter('');
-    setSupAgenciesIds(parseAssignedAgenciesList(u.agencias_asignadas, u.agencia_id));
+    setSupAgenciesIds(parseAssignedAgenciesList(u.agencias_asignadas, u.agencia_id ?? undefined));
     setIsSupModalOpen(true);
+  };
+
+  const handleOpenAssignAgenciesModal = (u: TaquillaUser) => {
+    setAssignAgenciesSup(u);
+    setAssignSupAgIds(parseAssignedAgenciesList(u.agencias_asignadas, u.agencia_id ?? undefined));
+    setAssignSupFilter('');
+    setAssignAutoCuadre(true);
+  };
+
+  const handleSaveAssignedAgenciesToSup = async () => {
+    if (!assignAgenciesSup || !effectiveUserId) return;
+    setIsProcessing(true);
+    setMessage(null);
+    try {
+      const assignedIds = Array.from(new Set(assignSupAgIds));
+      const { error } = await supabase
+        .from('taquilla_usuarios')
+        .update({
+          agencia_id: assignedIds[0] ?? null,
+          agencias_asignadas: assignedIds,
+        })
+        .eq('id', assignAgenciesSup.id)
+        .eq('user_id', effectiveUserId);
+      if (error) throw error;
+
+      if (assignAutoCuadre && assignedIds.length > 0) {
+        await supabase
+          .from('agencias')
+          .update({ cuadre_diario_activo: true })
+          .eq('user_id', effectiveUserId)
+          .in('id', assignedIds);
+      }
+
+      setMessage({
+        type: 'success',
+        text: `Asignación actualizada para '${assignAgenciesSup.nombre_cajero || assignAgenciesSup.usuario}' (${assignedIds.length} taquilla${assignedIds.length === 1 ? '' : 's'}).`,
+      });
+      setAssignAgenciesSup(null);
+      await loadData();
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err?.message || 'Error al asignar agencias al supervisor.' });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleToggleAgencyOnSupervisor = async (sup: TaquillaUser, agencyId: number, attach: boolean) => {
+    if (!effectiveUserId) return;
+    setIsProcessing(true);
+    try {
+      const currentIds = parseAssignedAgenciesList(sup.agencias_asignadas, sup.agencia_id ?? undefined);
+      const nextIds = attach
+        ? Array.from(new Set([...currentIds, agencyId]))
+        : currentIds.filter((id) => id !== agencyId);
+
+      const { error } = await supabase
+        .from('taquilla_usuarios')
+        .update({
+          agencia_id: nextIds[0] ?? null,
+          agencias_asignadas: nextIds,
+        })
+        .eq('id', sup.id)
+        .eq('user_id', effectiveUserId);
+      if (error) throw error;
+
+      setSelectedExistingSupToLink('');
+      await loadData();
+    } catch (err: any) {
+      setMessage({ type: 'error', text: err?.message || 'Error al actualizar asignación del supervisor.' });
+    } finally {
+      setIsProcessing(false);
+    }
   };
 
   const handleSaveSupervisor = async (e: React.FormEvent) => {
@@ -1273,10 +1342,6 @@ export const AgenciesTab: React.FC = () => {
       setMessage({ type: 'error', text: 'Debe ingresar una contraseña o PIN para el nuevo Supervisor.' });
       return;
     }
-    if (supAgenciesIds.length === 0) {
-      setMessage({ type: 'error', text: 'Seleccione al menos una taquilla asignada para el Supervisor.' });
-      return;
-    }
 
     setIsProcessing(true);
     setMessage(null);
@@ -1288,26 +1353,17 @@ export const AgenciesTab: React.FC = () => {
           nombre_cajero: supNombre.trim() || cleanUser,
           rol: 'supervisor_taquilla',
           activo: supActivo,
-          agencia_id: assignedIds[0],
+          agencia_id: assignedIds[0] ?? null,
           agencias_asignadas: assignedIds,
         };
         if (supClave.trim()) {
           payload.clave = supClave.trim();
         }
-        let { error } = await supabase
+        const { error } = await supabase
           .from('taquilla_usuarios')
           .update(payload)
           .eq('id', editingSupervisor.id)
           .eq('user_id', effectiveUserId);
-        if (error && (error.message?.includes('agencias_asignadas') || error.code === '42703')) {
-          const { agencias_asignadas, ...safePayload } = payload;
-          const retry = await supabase
-            .from('taquilla_usuarios')
-            .update(safePayload)
-            .eq('id', editingSupervisor.id)
-            .eq('user_id', effectiveUserId);
-          error = retry.error;
-        }
         if (error) throw error;
       } else {
         const payload: any = {
@@ -1317,15 +1373,10 @@ export const AgenciesTab: React.FC = () => {
           nombre_cajero: supNombre.trim() || cleanUser,
           rol: 'supervisor_taquilla',
           activo: supActivo,
-          agencia_id: assignedIds[0],
+          agencia_id: assignedIds[0] ?? null,
           agencias_asignadas: assignedIds,
         };
-        let { error } = await supabase.from('taquilla_usuarios').insert(payload);
-        if (error && (error.message?.includes('agencias_asignadas') || error.code === '42703')) {
-          const { agencias_asignadas, ...safePayload } = payload;
-          const retry = await supabase.from('taquilla_usuarios').insert(safePayload);
-          error = retry.error;
-        }
+        const { error } = await supabase.from('taquilla_usuarios').insert(payload);
         if (error) throw error;
       }
 
@@ -1343,7 +1394,7 @@ export const AgenciesTab: React.FC = () => {
         type: 'success',
         text: editingSupervisor
           ? `Supervisor '${cleanUser}' actualizado (${assignedIds.length} taquilla${assignedIds.length === 1 ? '' : 's'}).`
-          : `Supervisor de Taquilla '${cleanUser}' creado con acceso a ${assignedIds.length} taquilla${assignedIds.length === 1 ? '' : 's'}.`,
+          : `Supervisor de Taquilla '${cleanUser}' creado${assignedIds.length > 0 ? ` con ${assignedIds.length} taquilla${assignedIds.length === 1 ? '' : 's'}` : ' (puedes asignarle taquillas ahora con el botón Asignar Agencias)'}.`,
       });
       setIsSupModalOpen(false);
       setEditingSupervisor(null);
@@ -1595,18 +1646,18 @@ export const AgenciesTab: React.FC = () => {
             </span>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs border-collapse">
+          <div className="w-full overflow-x-auto">
+            <table className="w-full text-left text-xs border-collapse table-auto">
               <thead className="sticky top-0 bg-slate-50 dark:bg-zinc-950/60 text-slate-500 dark:text-zinc-400 font-semibold uppercase text-[10px] tracking-wider border-b border-slate-200/80 dark:border-white/10">
                 <tr>
-                  <th className="py-3 px-3 text-center w-12">#</th>
-                  <th className="py-3 px-4 min-w-[140px]">Agencia</th>
-                  <th className="py-3 px-4 text-center w-32">Comisión / Part.</th>
-                  <th className="py-3 px-4 min-w-[150px]">Sistemas</th>
-                  <th className="py-3 px-4 text-center w-28">Monedas</th>
-                  <th className="py-3 px-4 min-w-[260px]">Cuentas / Bancos</th>
-                  <th className="py-3 px-4 min-w-[180px]">Acceso POS</th>
-                  <th className="py-3 px-4 text-center w-24">Acciones</th>
+                  <th className="py-2.5 px-1.5 text-center w-9">#</th>
+                  <th className="py-2.5 px-2">Agencia</th>
+                  <th className="py-2.5 px-1.5 text-center">Com. / Part.</th>
+                  <th className="py-2.5 px-2">Sistemas</th>
+                  <th className="py-2.5 px-1.5 text-center">Mon.</th>
+                  <th className="py-2.5 px-2">Cuentas / Bancos</th>
+                  <th className="py-2.5 px-2">Acceso POS</th>
+                  <th className="py-2.5 px-1.5 text-center w-24">Acciones</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-200/80 dark:divide-white/5 font-mono tabular-nums">
@@ -1622,32 +1673,34 @@ export const AgenciesTab: React.FC = () => {
                   return (
                     <tr key={ag.id} className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors group">
                       {/* ID */}
-                      <td className="py-3 px-3 text-center text-slate-500 dark:text-zinc-400 font-semibold font-mono text-xs">
+                      <td className="py-2.5 px-2 text-center text-slate-500 dark:text-zinc-400 font-semibold font-mono text-[11px]">
                         #{ag.id}
                       </td>
 
                       {/* Agency Name */}
-                      <td className="py-3 px-4 font-sans">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-bold text-slate-900 dark:text-zinc-50 text-xs whitespace-nowrap">
+                      <td className="py-2.5 px-2 font-sans max-w-[140px]">
+                        <div className="flex flex-col gap-1">
+                          <span className="font-bold text-slate-900 dark:text-zinc-50 text-xs leading-tight break-words">
                             {ag.nombre_agencia}
                           </span>
-                          {ag.grupo_nombre && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30 inline-flex items-center gap-1 font-mono font-medium" title={`Pertenece al Grupo ${ag.grupo_nombre}`}>
-                              <Users className="w-3 h-3" />
-                              {ag.grupo_nombre}
-                            </span>
-                          )}
-                          {ag.cuadre_diario_activo && (
-                            <span className="px-1.5 py-0.5 rounded text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 inline-flex items-center gap-1 font-semibold" title="Cuadre Diario y Caja Interna activos en Taquilla">
-                              Cuadre Diario
-                            </span>
-                          )}
+                          <div className="flex items-center gap-1 flex-wrap">
+                            {ag.grupo_nombre && (
+                              <span className="px-1.5 py-0.5 rounded text-[9px] bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30 inline-flex items-center gap-1 font-mono font-medium" title={`Pertenece al Grupo ${ag.grupo_nombre}`}>
+                                <Users className="w-2.5 h-2.5" />
+                                {ag.grupo_nombre}
+                              </span>
+                            )}
+                            {ag.cuadre_diario_activo && (
+                              <span className="px-1.5 py-0.5 rounded text-[9px] bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 inline-flex items-center gap-1 font-semibold" title="Cuadre Diario y Caja Interna activos en Taquilla">
+                                Cuadre Diario
+                              </span>
+                            )}
+                          </div>
                         </div>
                       </td>
 
                       {/* Comision / Participacion */}
-                      <td className="py-3 px-4 text-center">
+                      <td className="py-2.5 px-2 text-center">
                         {(() => {
                           const combos = parseAgencySystemCombos(ag, activeSysNames, activeMonNames);
                           const hasCustom = combos.some(
@@ -1701,13 +1754,13 @@ export const AgenciesTab: React.FC = () => {
                       </td>
 
                       {/* Sistemas */}
-                      <td className="py-3 px-4 font-sans">
-                        <div className="flex flex-wrap gap-1.5 items-center">
+                      <td className="py-2.5 px-2.5 font-sans">
+                        <div className="flex flex-wrap gap-1 items-center">
                           {parseAgencySystemCombos(ag, activeSysNames, activeMonNames).map((combo) => (
                             <span
                               key={`${combo.sistema}_${combo.moneda}`}
                               title={combo.codigo ? `Equivalencia en ${combo.sistema} (${combo.moneda}): ${combo.codigo}` : `Sistema ${combo.sistema} (${combo.moneda})`}
-                              className="px-2 py-1 rounded-md text-[10px] font-semibold bg-slate-50 dark:bg-zinc-800/80 text-slate-800 dark:text-zinc-100 border border-slate-200/80 dark:border-white/10 whitespace-nowrap inline-flex items-center gap-1.5"
+                              className="px-1.5 py-0.5 rounded-md text-[10px] font-semibold bg-slate-50 dark:bg-zinc-800/80 text-slate-800 dark:text-zinc-100 border border-slate-200/80 dark:border-white/10 inline-flex items-center gap-1"
                             >
                               <Monitor className="w-3 h-3 text-slate-400 dark:text-zinc-400 shrink-0" />
                               <span>{combo.sistema}</span>
@@ -1715,7 +1768,7 @@ export const AgenciesTab: React.FC = () => {
                                 {combo.moneda}
                               </span>
                               {combo.codigo && (
-                                <span className="text-[9px] font-mono text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 px-1.5 rounded border border-indigo-200/80 dark:border-indigo-500/30">
+                                <span className="text-[9px] font-mono text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-500/15 px-1 rounded border border-indigo-200/80 dark:border-indigo-500/30 max-w-[90px] truncate">
                                   {combo.codigo}
                                 </span>
                               )}
@@ -1725,22 +1778,21 @@ export const AgenciesTab: React.FC = () => {
                       </td>
 
                       {/* Monedas */}
-                      <td className="py-3 px-4 text-center font-sans">
+                      <td className="py-2.5 px-2 text-center font-sans">
                         <div className="flex flex-wrap gap-1 justify-center items-center">
                           {monArr.map((m) => (
                             <span
                               key={m}
-                              className="px-2 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:border-white/10 whitespace-nowrap inline-flex items-center gap-1"
+                              className="px-1.5 py-0.5 rounded-md text-[10px] font-mono font-semibold bg-slate-100 text-slate-700 border border-slate-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:border-white/10 inline-flex items-center gap-1"
                             >
-                              <Coins className="w-3 h-3 text-slate-400 dark:text-zinc-400" />
                               {m}
                             </span>
                           ))}
                         </div>
                       </td>
 
-                      {/* Cuentas Bancarias / Dispositivos (Ultra Compacto) */}
-                      <td className="py-3 px-4 font-sans">
+                      {/* Cuentas Bancarias / Dispositivos (Compacto sin scroll horizontal) */}
+                      <td className="py-2.5 px-2 font-sans max-w-[160px]">
                         {accArr.length > 0 ? (
                           (() => {
                             const parsedFirst = parseAccountDisplay(accArr[0], bankAccounts, devices);
@@ -1755,19 +1807,19 @@ export const AgenciesTab: React.FC = () => {
                               .join('\n');
 
                             return (
-                              <div className="flex flex-col gap-0.5" title={fullTooltip}>
-                                <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-900 dark:text-zinc-100">
+                              <div className="flex flex-col gap-0.5 min-w-0" title={fullTooltip}>
+                                <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-900 dark:text-zinc-100 min-w-0">
                                   {parsedFirst?.isPos ? (
-                                    <Smartphone className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                                    <Smartphone className="w-3 h-3 text-indigo-600 dark:text-indigo-400 shrink-0" />
                                   ) : (
-                                    <CreditCard className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400 shrink-0" />
+                                    <CreditCard className="w-3 h-3 text-indigo-600 dark:text-indigo-400 shrink-0" />
                                   )}
-                                  <span className="whitespace-nowrap font-semibold">
+                                  <span className="truncate font-semibold">
                                     {parsedFirst?.shortTitle || accArr[0]}
                                   </span>
                                 </div>
                                 {accArr.length > 1 && (
-                                  <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono">
+                                  <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono truncate">
                                     +{accArr.length - 1} más ({remaining.join(', ')})
                                   </span>
                                 )}
@@ -1780,29 +1832,33 @@ export const AgenciesTab: React.FC = () => {
                       </td>
 
                       {/* Acceso POS (Maestro + Sub-usuarios) */}
-                      <td className="py-3 px-4 font-sans">
-                        <div className="flex flex-col gap-1">
-                          <div className="flex items-center gap-1.5 text-[11px]">
-                            <Key className="w-3.5 h-3.5 text-slate-400 dark:text-zinc-400 shrink-0" />
-                            <span className="font-bold text-slate-900 dark:text-zinc-50 font-mono">{ag.usuario_taquilla || 'N/A'}</span>
-                            <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono">({ag.clave_taquilla || '****'})</span>
+                      <td className="py-2.5 px-2 font-sans max-w-[145px]">
+                        <div className="flex flex-col gap-1 min-w-0">
+                          <div className="flex items-center gap-1 text-[11px] min-w-0">
+                            <Key className="w-3 h-3 text-slate-400 dark:text-zinc-400 shrink-0" />
+                            <span className="font-bold text-slate-900 dark:text-zinc-50 font-mono truncate">{ag.usuario_taquilla || 'N/A'}</span>
+                            <span className="text-[10px] text-slate-500 dark:text-zinc-400 font-mono shrink-0">({ag.clave_taquilla || '****'})</span>
                           </div>
                           {(() => {
-                            const agUsers = taquillaUsers.filter((u) => u.agencia_id === ag.id);
+                            const agUsers = taquillaUsers.filter((u) =>
+                              parseAssignedAgenciesList(u.agencias_asignadas, u.agencia_id ?? undefined).includes(ag.id)
+                            );
                             const cajerosCount = agUsers.filter((u) => u.rol === 'cajero').length;
-                            const supervisoresCount = agUsers.filter((u) => u.rol === 'supervisor').length;
+                            const supervisoresCount = agUsers.filter(
+                              (u) => u.rol === 'supervisor' || u.rol === 'supervisor_taquilla'
+                            ).length;
                             return (
                               <button
                                 type="button"
                                 onClick={() => setTerminalUsersModalAgency(ag)}
-                                className="inline-flex items-center gap-1 text-[10px] text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300 font-semibold cursor-pointer hover:underline"
+                                className="inline-flex items-center gap-1 text-[10px] text-indigo-600 hover:text-indigo-500 dark:text-indigo-400 dark:hover:text-indigo-300 font-semibold cursor-pointer hover:underline truncate"
                                 title="Ver y gestionar cajeros y supervisores"
                               >
-                                <Users className="w-3 h-3" />
+                                <Users className="w-3 h-3 shrink-0" />
                                 {agUsers.length === 0 ? (
-                                  <span>+ Asignar Cajero / Supervisor</span>
+                                  <span className="truncate">+ Usuarios</span>
                                 ) : (
-                                  <span>{agUsers.length} usuario{agUsers.length > 1 ? 's' : ''} ({cajerosCount} cajero{cajerosCount !== 1 ? 's' : ''}, {supervisoresCount} sup.)</span>
+                                  <span className="truncate">{agUsers.length} usr ({cajerosCount} caj, {supervisoresCount} sup)</span>
                                 )}
                               </button>
                             );
@@ -1811,8 +1867,8 @@ export const AgenciesTab: React.FC = () => {
                       </td>
 
                       {/* Acciones */}
-                      <td className="py-3 px-4 text-center">
-                        <div className="flex items-center justify-center gap-1.5">
+                      <td className="py-2.5 px-2 text-center">
+                        <div className="flex items-center justify-center gap-1">
                           <button
                             onClick={() => setTerminalUsersModalAgency(ag)}
                             className="p-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-zinc-800 dark:hover:bg-zinc-700 dark:text-zinc-300 transition-all cursor-pointer border border-slate-200/80 dark:border-white/10"
@@ -2102,15 +2158,16 @@ export const AgenciesTab: React.FC = () => {
                   </thead>
                   <tbody className="divide-y divide-slate-100 dark:divide-white/5">
                     {filteredSupervisores.map((sup) => {
-                      const assignedIds = parseAssignedAgenciesList(sup.agencias_asignadas, sup.agencia_id);
+                      const assignedIds = parseAssignedAgenciesList(sup.agencias_asignadas, sup.agencia_id ?? undefined);
                       const assignedAgs = assignedIds
                         .map((id) => agencies.find((a) => a.id === id))
                         .filter(Boolean) as Agency[];
-                      const isRevealed = revealedSupIds.includes(sup.id);
+                      const supIdStr = String(sup.id);
+                      const isRevealed = revealedSupIds.includes(supIdStr);
 
                       return (
-                        <tr key={sup.id} className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors">
-                          <td className="py-3 px-4">
+                        <tr key={supIdStr} className="hover:bg-slate-50/80 dark:hover:bg-zinc-800/40 transition-colors">
+                          <td className="py-3 px-3">
                             <div className="font-bold text-slate-900 dark:text-zinc-50">
                               {sup.nombre_cajero || sup.usuario}
                             </div>
@@ -2118,10 +2175,10 @@ export const AgenciesTab: React.FC = () => {
                               Rol: Supervisor de Taquilla / Ventas
                             </div>
                           </td>
-                          <td className="py-3 px-4 font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                          <td className="py-3 px-3 font-mono font-bold text-indigo-600 dark:text-indigo-400">
                             @{sup.usuario}
                           </td>
-                          <td className="py-3 px-4 font-mono">
+                          <td className="py-3 px-3 font-mono">
                             <div className="inline-flex items-center gap-2">
                               <span className="text-slate-700 dark:text-zinc-300">
                                 {isRevealed ? sup.clave || '—' : '••••••'}
@@ -2130,7 +2187,7 @@ export const AgenciesTab: React.FC = () => {
                                 type="button"
                                 onClick={() =>
                                   setRevealedSupIds((prev) =>
-                                    prev.includes(sup.id) ? prev.filter((id) => id !== sup.id) : [...prev, sup.id]
+                                    prev.includes(supIdStr) ? prev.filter((id) => id !== supIdStr) : [...prev, supIdStr]
                                   )
                                 }
                                 className="text-[10px] text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
@@ -2139,10 +2196,10 @@ export const AgenciesTab: React.FC = () => {
                               </button>
                             </div>
                           </td>
-                          <td className="py-3 px-4">
+                          <td className="py-3 px-3">
                             <div className="flex flex-wrap gap-1.5">
                               {assignedAgs.length === 0 ? (
-                                <span className="text-slate-400 italic text-[11px]">Sin taquillas</span>
+                                <span className="text-slate-400 italic text-[11px]">Sin taquillas asignadas</span>
                               ) : (
                                 assignedAgs.map((ag) => (
                                   <span
@@ -2165,7 +2222,7 @@ export const AgenciesTab: React.FC = () => {
                               )}
                             </div>
                           </td>
-                          <td className="py-3 px-3 text-center">
+                          <td className="py-3 px-2.5 text-center">
                             <span
                               className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${
                                 sup.activo !== false
@@ -2176,13 +2233,22 @@ export const AgenciesTab: React.FC = () => {
                               {sup.activo !== false ? 'Activo' : 'Inactivo'}
                             </span>
                           </td>
-                          <td className="py-3 px-4 text-center">
-                            <div className="inline-flex items-center gap-1.5">
+                          <td className="py-3 px-3 text-center">
+                            <div className="inline-flex items-center gap-1.5 flex-wrap justify-center">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenAssignAgenciesModal(sup)}
+                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 dark:bg-indigo-500/15 dark:hover:bg-indigo-500/25 dark:text-indigo-300 border border-indigo-200/80 dark:border-indigo-500/30 text-[11px] font-semibold cursor-pointer"
+                                title="Asignar o quitar taquillas a este supervisor"
+                              >
+                                <Building2 className="w-3.5 h-3.5" />
+                                <span>Asignar Agencias</span>
+                              </button>
                               <button
                                 type="button"
                                 onClick={() => handleOpenEditSupervisor(sup)}
                                 className="p-1.5 rounded-lg bg-slate-100 hover:bg-indigo-50 text-indigo-600 dark:bg-zinc-800 dark:hover:bg-indigo-500/15 dark:text-indigo-400 border border-slate-200/80 dark:border-white/10 cursor-pointer"
-                                title="Editar Supervisor y Taquillas Asignadas"
+                                title="Editar Supervisor"
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
                               </button>
@@ -2797,32 +2863,66 @@ export const AgenciesTab: React.FC = () => {
                     </div>
                     {(() => {
                       const assignedSups = supervisoresTaquilla.filter((s) =>
-                        parseAssignedAgenciesList(s.agencias_asignadas, s.agencia_id).includes(editModalAgency.id)
+                        parseAssignedAgenciesList(s.agencias_asignadas, s.agencia_id ?? undefined).includes(editModalAgency.id)
                       );
-                      if (assignedSups.length === 0) {
-                        return (
-                          <p className="text-[11px] text-slate-500 dark:text-zinc-400">
-                            Aún no hay un Supervisor asignado a esta taquilla. Crea uno con su propio usuario y contraseña desde la pestaña <strong>Supervisores de Taquilla</strong>.
-                          </p>
-                        );
-                      }
+                      const unassignedSups = supervisoresTaquilla.filter(
+                        (s) => !parseAssignedAgenciesList(s.agencias_asignadas, s.agencia_id ?? undefined).includes(editModalAgency.id)
+                      );
                       return (
-                        <div className="flex flex-wrap gap-1.5">
-                          {assignedSups.map((s) => (
-                            <button
-                              key={s.id}
-                              type="button"
-                              onClick={() => {
-                                setEditModalAgency(null);
-                                setActiveMainTab('supervisores');
-                                handleOpenEditSupervisor(s);
-                              }}
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 text-[11px] font-semibold cursor-pointer hover:opacity-85"
-                            >
-                              <span>{s.nombre_cajero || s.usuario}</span>
-                              <span className="font-mono text-[10px] opacity-80">@{s.usuario}</span>
-                            </button>
-                          ))}
+                        <div className="space-y-2">
+                          {assignedSups.length === 0 ? (
+                            <p className="text-[11px] text-slate-500 dark:text-zinc-400">
+                              Aún no hay un Supervisor asignado a esta taquilla.
+                            </p>
+                          ) : (
+                            <div className="flex flex-wrap gap-1.5">
+                              {assignedSups.map((s) => (
+                                <span
+                                  key={String(s.id)}
+                                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-200/80 dark:border-emerald-500/30 text-[11px] font-semibold"
+                                >
+                                  <span>{s.nombre_cajero || s.usuario}</span>
+                                  <span className="font-mono text-[10px] opacity-80">@{s.usuario}</span>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleToggleAgencyOnSupervisor(s, editModalAgency.id, false)}
+                                    className="ml-0.5 text-emerald-700 hover:text-rose-600 dark:text-emerald-300 dark:hover:text-rose-400 cursor-pointer font-bold"
+                                    title="Quitar esta taquilla del supervisor"
+                                  >
+                                    ×
+                                  </button>
+                                </span>
+                              ))}
+                            </div>
+                          )}
+
+                          {unassignedSups.length > 0 && (
+                            <div className="flex items-center gap-2 pt-1">
+                              <select
+                                value={selectedExistingSupToLink}
+                                onChange={(e) => setSelectedExistingSupToLink(e.target.value)}
+                                className="flex-1 bg-white dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-lg px-2.5 py-1.5 text-xs text-slate-900 dark:text-zinc-50"
+                              >
+                                <option value="">Asignar un Supervisor ya creado...</option>
+                                {unassignedSups.map((s) => (
+                                  <option key={String(s.id)} value={String(s.id)}>
+                                    {s.nombre_cajero || s.usuario} (@{s.usuario})
+                                  </option>
+                                ))}
+                              </select>
+                              <button
+                                type="button"
+                                disabled={!selectedExistingSupToLink || isProcessing}
+                                onClick={() => {
+                                  const found = unassignedSups.find((s) => String(s.id) === selectedExistingSupToLink);
+                                  if (found) handleToggleAgencyOnSupervisor(found, editModalAgency.id, true);
+                                }}
+                                className="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold cursor-pointer disabled:opacity-50"
+                              >
+                                + Asignar
+                              </button>
+                            </div>
+                          )}
                         </div>
                       );
                     })()}
@@ -3377,10 +3477,10 @@ export const AgenciesTab: React.FC = () => {
                 <span className="text-slate-300 dark:text-zinc-700">|</span>
                 <button
                   type="button"
-                  onClick={() => setSupAgenciesIds(agencies.length > 0 ? [agencies[0].id] : [])}
+                  onClick={() => setSupAgenciesIds([])}
                   className="font-medium text-slate-500 hover:text-slate-800 dark:text-zinc-400 cursor-pointer"
                 >
-                  Solo 1
+                  Limpiar
                 </button>
               </div>
             </div>
@@ -3489,6 +3589,136 @@ export const AgenciesTab: React.FC = () => {
             </button>
           </div>
         </form>
+      </ModalDrawer>
+
+      {/* =========================================================================
+          MODAL DEDICADO: ASIGNAR AGENCIAS A UN SUPERVISOR YA CREADO (ESTILO GRUPOS)
+      ========================================================================= */}
+      <ModalDrawer
+        isOpen={Boolean(assignAgenciesSup)}
+        onClose={() => setAssignAgenciesSup(null)}
+        title={
+          assignAgenciesSup
+            ? `Asignar Taquillas: ${assignAgenciesSup.nombre_cajero || assignAgenciesSup.usuario}`
+            : 'Asignar Taquillas'
+        }
+        subtitle={assignAgenciesSup ? `Usuario: @${assignAgenciesSup.usuario} • Selecciona 1 o varias taquillas` : ''}
+        icon={<Building2 className="w-4 h-4" />}
+        size="lg"
+      >
+        {assignAgenciesSup && (
+          <div className="space-y-4">
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-xs font-semibold text-slate-700 dark:text-zinc-300">
+                Taquillas seleccionadas: <span className="font-mono text-indigo-600 dark:text-indigo-400">{assignSupAgIds.length}</span>
+              </span>
+              <div className="flex items-center gap-2 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setAssignSupAgIds(agencies.map((a) => a.id))}
+                  className="font-semibold text-indigo-600 dark:text-indigo-400 hover:underline cursor-pointer"
+                >
+                  Marcar todas
+                </button>
+                <span className="text-slate-300 dark:text-zinc-700">|</span>
+                <button
+                  type="button"
+                  onClick={() => setAssignSupAgIds([])}
+                  className="font-medium text-slate-500 hover:text-slate-800 dark:text-zinc-400 cursor-pointer"
+                >
+                  Limpiar
+                </button>
+              </div>
+            </div>
+
+            <div className="relative">
+              <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+              <input
+                type="text"
+                placeholder="Buscar taquilla por nombre..."
+                value={assignSupFilter}
+                onChange={(e) => setAssignSupFilter(e.target.value)}
+                className="w-full bg-slate-50 dark:bg-zinc-950 border border-slate-200/80 dark:border-white/10 rounded-xl pl-8 pr-3 py-2 text-xs text-slate-900 dark:text-zinc-50"
+              />
+            </div>
+
+            <div className="max-h-72 overflow-y-auto p-2.5 rounded-xl bg-slate-50 dark:bg-zinc-950/60 border border-slate-200/80 dark:border-white/10 space-y-1">
+              {agencies
+                .filter((a) =>
+                  !assignSupFilter.trim()
+                    ? true
+                    : a.nombre_agencia.toLowerCase().includes(assignSupFilter.toLowerCase())
+                )
+                .map((agOpt) => {
+                  const checked = assignSupAgIds.includes(agOpt.id);
+                  return (
+                    <label
+                      key={agOpt.id}
+                      className="flex items-center justify-between gap-2 p-2 rounded-lg hover:bg-white dark:hover:bg-zinc-900 cursor-pointer text-xs"
+                    >
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            setAssignSupAgIds((prev) =>
+                              e.target.checked
+                                ? Array.from(new Set([...prev, agOpt.id]))
+                                : prev.filter((id) => id !== agOpt.id)
+                            );
+                          }}
+                          className="rounded text-indigo-600 border-slate-300 dark:border-white/20 focus:ring-indigo-600"
+                        />
+                        <span className="font-semibold text-slate-900 dark:text-zinc-50 truncate">
+                          {agOpt.nombre_agencia}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        {agOpt.monedas && <span className="text-[10px] font-mono text-slate-400">{agOpt.monedas}</span>}
+                        <span
+                          className={`text-[9px] px-1.5 py-0.5 rounded font-semibold border ${
+                            agOpt.cuadre_diario_activo
+                              ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
+                              : 'bg-slate-100 text-slate-500 border-slate-200/80 dark:bg-zinc-800 dark:text-zinc-400 dark:border-white/10'
+                          }`}
+                        >
+                          {agOpt.cuadre_diario_activo ? 'Cuadre ON' : 'Cuadre OFF'}
+                        </span>
+                      </div>
+                    </label>
+                  );
+                })}
+            </div>
+
+            <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={assignAutoCuadre}
+                onChange={(e) => setAssignAutoCuadre(e.target.checked)}
+                className="rounded text-indigo-600 border-slate-300 dark:border-white/20 focus:ring-indigo-600"
+              />
+              <span>Activar automáticamente &ldquo;Cuadre Diario&rdquo; en las taquillas seleccionadas</span>
+            </label>
+
+            <div className="flex items-center justify-end gap-2 pt-3 border-t border-slate-200/80 dark:border-white/10">
+              <button
+                type="button"
+                onClick={() => setAssignAgenciesSup(null)}
+                className={UI_LOCK.buttonSecondary + ' text-xs'}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={isProcessing}
+                onClick={handleSaveAssignedAgenciesToSup}
+                className={UI_LOCK.buttonPrimary + ' text-xs'}
+              >
+                {isProcessing ? 'Guardando...' : 'Guardar Asignación'}
+              </button>
+            </div>
+          </div>
+        )}
       </ModalDrawer>
 
       {/* Modal de Carga Masiva */}

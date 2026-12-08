@@ -19,9 +19,35 @@ ALTER TABLE IF EXISTS public.agencias
     }
   }'::jsonb;
 
--- 2. Soporte Multi-Taquilla en taquilla_usuarios (para rol supervisor_taquilla)
+-- 2. Soporte Multi-Taquilla y rol supervisor_taquilla en taquilla_usuarios
 ALTER TABLE IF EXISTS public.taquilla_usuarios
   ADD COLUMN IF NOT EXISTS agencias_asignadas JSONB NOT NULL DEFAULT '[]'::jsonb;
+
+ALTER TABLE IF EXISTS public.taquilla_usuarios
+  ALTER COLUMN rol TYPE VARCHAR(40),
+  ALTER COLUMN agencia_id DROP NOT NULL;
+
+ALTER TABLE IF EXISTS public.taquilla_usuarios
+  DROP CONSTRAINT IF EXISTS taquilla_usuarios_rol_check;
+
+ALTER TABLE IF EXISTS public.taquilla_usuarios
+  ADD CONSTRAINT taquilla_usuarios_rol_check
+  CHECK (rol::text = ANY (ARRAY[
+    'cajero'::text,
+    'supervisor'::text,
+    'supervisor_taquilla'::text,
+    'agencia'::text,
+    'admin'::text,
+    'cobrador'::text,
+    'grupo'::text
+  ]));
+
+ALTER TABLE IF EXISTS public.taquilla_usuarios
+  DROP CONSTRAINT IF EXISTS taquilla_usuarios_agencia_id_fkey;
+
+ALTER TABLE IF EXISTS public.taquilla_usuarios
+  ADD CONSTRAINT taquilla_usuarios_agencia_id_fkey
+  FOREIGN KEY (agencia_id) REFERENCES public.agencias(id) ON DELETE SET NULL;
 
 -- 3. Tabla de Jornadas Diarias y Arqueo de Caja Interna / Billetes
 CREATE TABLE IF NOT EXISTS public.taq_cuadre_jornadas (

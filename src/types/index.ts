@@ -114,12 +114,12 @@ export interface PagoGrupo {
 }
 
 export interface TaquillaUser {
-  id: number;
+  id: string | number;
   usuario: string;
   clave?: string;
   nombre_cajero?: string;
   rol: 'cajero' | 'supervisor' | 'supervisor_taquilla' | 'agencia';
-  agencia_id: number;
+  agencia_id?: number | null;
   agencias_asignadas?: number[] | string | null;
   user_id?: string;
   activo: boolean;
