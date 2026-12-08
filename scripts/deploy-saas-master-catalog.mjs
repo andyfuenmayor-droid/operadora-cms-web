@@ -126,7 +126,7 @@ export const PLANES_DEFAULT_DICT: CatalogPlans = {
     costo_base: 500.0,
     costo_por_punto: 12.0,
     limite_puntos: 0,
-    descripcion: 'Control total sin límites: Incluye Auditoría Híbrida y Gastos Administrativos.',
+    descripcion: 'Control total sin límites: Incluye Auditoría y Cierre Semanal y Gastos Administrativos.',
     modulos: [...TODOS_LOS_MODULOS_CMS]
   }
 };
@@ -1257,7 +1257,6 @@ export async function provisionTenantFromDatabase(
       Saldo_BS: 0,
       Saldo_USD: 0,
       Saldo_COP: 0,
-      auditoria_activa: true,
       cuentas_asignadas: 'NINGUNA',
       usuario_taquilla: taquillaUser,
       clave_taquilla: taquillaPass,

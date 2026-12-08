@@ -216,7 +216,6 @@ export async function provisionTenantFromDatabase(
       Saldo_BS: 0,
       Saldo_USD: 0,
       Saldo_COP: 0,
-      auditoria_activa: true,
       cuentas_asignadas: 'NINGUNA',
       usuario_taquilla: taquillaUser,
       clave_taquilla: taquillaPass,

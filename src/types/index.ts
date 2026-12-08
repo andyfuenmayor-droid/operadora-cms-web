@@ -43,6 +43,13 @@ export interface SystemCycle {
   semana: string;
 }
 
+export interface CuadreDiarioConfig {
+  tipos_transaccion: string[];
+  permitir_agencia_acceso: boolean;
+  fondos_iniciales: Record<string, number>;
+  denominaciones_por_moneda: Record<string, number[]>;
+}
+
 export interface Agency {
   id: number;
   nombre_agencia: string;
@@ -61,6 +68,8 @@ export interface Agency {
   saldos_iniciales_json?: Record<string, number> | string;
   grupo_id?: number | null;
   grupo_nombre?: string | null;
+  cuadre_diario_activo?: boolean;
+  cuadre_diario_config?: CuadreDiarioConfig | string | null;
   user_id?: string;
   created_at?: string;
 }
@@ -109,8 +118,9 @@ export interface TaquillaUser {
   usuario: string;
   clave?: string;
   nombre_cajero?: string;
-  rol: 'cajero' | 'supervisor' | 'agencia';
+  rol: 'cajero' | 'supervisor' | 'supervisor_taquilla' | 'agencia';
   agencia_id: number;
+  agencias_asignadas?: number[] | string | null;
   user_id?: string;
   activo: boolean;
   created_at?: string;

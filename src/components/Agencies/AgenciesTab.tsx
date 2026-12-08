@@ -2,7 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { supabase } from '../../lib/supabase';
 import { useAuth } from '../../context/AuthContext';
 import { formatCurrency, formatDate, cleanAgencyName } from '../../utils/formatters';
-import type { Agency, BetSystem, Currency, BankAccount, PaymentDevice, TaquillaUser, Grupo } from '../../types';
+import type { Agency, BetSystem, Currency, BankAccount, PaymentDevice, TaquillaUser, Grupo, CuadreDiarioConfig } from '../../types';
 import {
   Building2,
   Plus,
@@ -238,6 +238,71 @@ export const parseAgencySystemCombos = (
   });
 };
 
+const ALL_CUADRE_TX_TYPES: { id: string; label: string }[] = [
+  { id: 'EFECTIVO', label: 'Efectivo' },
+  { id: 'PAGO_MOVIL', label: 'Pago Móvil' },
+  { id: 'PUNTO_VENTA', label: 'Punto de Venta (POS)' },
+  { id: 'TRANSFERENCIA', label: 'Transferencia' },
+  { id: 'ZELLE', label: 'Zelle' },
+  { id: 'BIOPAGO', label: 'BioPago' },
+];
+
+const DEFAULT_BILL_DENOMS: Record<string, number[]> = {
+  BS: [500, 200, 100, 50, 20, 10, 5, 1],
+  USD: [100, 50, 20, 10, 5, 2, 1],
+  COP: [100000, 50000, 20000, 10000, 5000, 2000, 1000, 500],
+};
+
+function parseAssignedAgenciesList(val: any, fallbackId?: number): number[] {
+  let ids: number[] = [];
+  if (Array.isArray(val)) {
+    ids = val.map((v) => Number(v)).filter((n) => !isNaN(n) && n > 0);
+  } else if (typeof val === 'string' && val.trim()) {
+    try {
+      const parsed = JSON.parse(val);
+      if (Array.isArray(parsed)) {
+        ids = parsed.map((v) => Number(v)).filter((n) => !isNaN(n) && n > 0);
+      }
+    } catch {
+      ids = val.split(',').map((v) => Number(v.trim())).filter((n) => !isNaN(n) && n > 0);
+    }
+  }
+  if (fallbackId && fallbackId > 0 && !ids.includes(fallbackId)) {
+    ids.unshift(fallbackId);
+  }
+  return Array.from(new Set(ids));
+}
+
+function parseCuadreConfig(raw: any): CuadreDiarioConfig {
+  const defaults: CuadreDiarioConfig = {
+    tipos_transaccion: ['EFECTIVO', 'PAGO_MOVIL', 'PUNTO_VENTA', 'TRANSFERENCIA', 'ZELLE'],
+    permitir_agencia_acceso: true,
+    fondos_iniciales: {},
+    denominaciones_por_moneda: { ...DEFAULT_BILL_DENOMS },
+  };
+  if (!raw) return defaults;
+  try {
+    const obj = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    if (!obj || typeof obj !== 'object') return defaults;
+    return {
+      tipos_transaccion:
+        Array.isArray(obj.tipos_transaccion) && obj.tipos_transaccion.length > 0
+          ? obj.tipos_transaccion
+          : defaults.tipos_transaccion,
+      permitir_agencia_acceso:
+        obj.permitir_agencia_acceso !== undefined ? Boolean(obj.permitir_agencia_acceso) : true,
+      fondos_iniciales:
+        obj.fondos_iniciales && typeof obj.fondos_iniciales === 'object' ? obj.fondos_iniciales : {},
+      denominaciones_por_moneda:
+        obj.denominaciones_por_moneda && typeof obj.denominaciones_por_moneda === 'object'
+          ? { ...DEFAULT_BILL_DENOMS, ...obj.denominaciones_por_moneda }
+          : { ...DEFAULT_BILL_DENOMS },
+    };
+  } catch {
+    return defaults;
+  }
+}
+
 export const AgenciesTab: React.FC = () => {
   const { user, effectiveUserId, profile, systemCycle } = useAuth();
 
@@ -285,6 +350,17 @@ export const AgenciesTab: React.FC = () => {
   const [formClaveTaquilla, setFormClaveTaquilla] = useState('1234');
   const [formGrupoId, setFormGrupoId] = useState<number | null>(null);
   const [formGrupoNombre, setFormGrupoNombre] = useState<string>('');
+  const [formCuadreActivo, setFormCuadreActivo] = useState<boolean>(false);
+  const [formCuadreTxTypes, setFormCuadreTxTypes] = useState<string[]>([
+    'EFECTIVO',
+    'PAGO_MOVIL',
+    'PUNTO_VENTA',
+    'TRANSFERENCIA',
+    'ZELLE',
+  ]);
+  const [formCuadreAllowAgency, setFormCuadreAllowAgency] = useState<boolean>(true);
+  const [formCuadreFondos, setFormCuadreFondos] = useState<Record<string, string>>({});
+  const [formCuadreDenoms, setFormCuadreDenoms] = useState<Record<string, string>>({});
 
   // Terminal users state (Cajeros y Supervisores POS)
   const [taquillaUsers, setTaquillaUsers] = useState<TaquillaUser[]>([]);
@@ -294,13 +370,23 @@ export const AgenciesTab: React.FC = () => {
   const [newUsuario, setNewUsuario] = useState('');
   const [newClave, setNewClave] = useState('');
   const [newNombreCajero, setNewNombreCajero] = useState('');
-  const [newRol, setNewRol] = useState<'cajero' | 'supervisor'>('cajero');
+  const [newRol, setNewRol] = useState<'cajero' | 'supervisor' | 'supervisor_taquilla'>('supervisor_taquilla');
+  const [newAssignedAgencies, setNewAssignedAgencies] = useState<number[]>([]);
 
   // Edit terminal user form
   const [editingUser, setEditingUser] = useState<TaquillaUser | null>(null);
-  const [editRol, setEditRol] = useState<'cajero' | 'supervisor'>('cajero');
+  const [editRol, setEditRol] = useState<'cajero' | 'supervisor' | 'supervisor_taquilla'>('cajero');
   const [editClave, setEditClave] = useState('');
   const [editActivo, setEditActivo] = useState(true);
+  const [editAssignedAgencies, setEditAssignedAgencies] = useState<number[]>([]);
+
+  useEffect(() => {
+    if (terminalUsersModalAgency) {
+      setNewAssignedAgencies([terminalUsersModalAgency.id]);
+    } else {
+      setNewAssignedAgencies([]);
+    }
+  }, [terminalUsersModalAgency]);
 
   // Load all agencies and catalogs
   const loadData = async () => {
@@ -461,6 +547,11 @@ export const AgenciesTab: React.FC = () => {
     setFormClaveTaquilla('1234');
     setFormGrupoId(null);
     setFormGrupoNombre('');
+    setFormCuadreActivo(false);
+    setFormCuadreTxTypes(['EFECTIVO', 'PAGO_MOVIL', 'PUNTO_VENTA', 'TRANSFERENCIA', 'ZELLE']);
+    setFormCuadreAllowAgency(true);
+    setFormCuadreFondos({});
+    setFormCuadreDenoms({});
 
     setIsNewModalOpen(true);
   };
@@ -566,6 +657,20 @@ export const AgenciesTab: React.FC = () => {
     setFormClaveTaquilla(ag.clave_taquilla || '1234');
     setFormGrupoId(ag.grupo_id ?? null);
     setFormGrupoNombre(ag.grupo_nombre || '');
+    setFormCuadreActivo(Boolean(ag.cuadre_diario_activo));
+    const parsedCuadre = parseCuadreConfig(ag.cuadre_diario_config);
+    setFormCuadreTxTypes(parsedCuadre.tipos_transaccion);
+    setFormCuadreAllowAgency(parsedCuadre.permitir_agencia_acceso);
+    const fondosStr: Record<string, string> = {};
+    Object.entries(parsedCuadre.fondos_iniciales || {}).forEach(([k, v]) => {
+      fondosStr[k.toUpperCase()] = String(v ?? 0);
+    });
+    setFormCuadreFondos(fondosStr);
+    const denomsStr: Record<string, string> = {};
+    Object.entries(parsedCuadre.denominaciones_por_moneda || {}).forEach(([k, v]) => {
+      if (Array.isArray(v)) denomsStr[k.toUpperCase()] = v.join(', ');
+    });
+    setFormCuadreDenoms(denomsStr);
   };
 
   // Auto-fill taquilla username when agency name changes in New Modal
@@ -590,25 +695,43 @@ export const AgenciesTab: React.FC = () => {
 
     setIsProcessing(true);
     try {
-      const payload = {
+      const assignedIds =
+        newRol === 'supervisor_taquilla'
+          ? Array.from(
+              new Set(
+                newAssignedAgencies.length > 0 ? newAssignedAgencies : [terminalUsersModalAgency.id]
+              )
+            )
+          : [terminalUsersModalAgency.id];
+
+      const payload: any = {
         usuario: newUsuario.trim().toLowerCase(),
         clave: newClave.trim(),
         rol: newRol,
-        agencia_id: terminalUsersModalAgency.id,
+        agencia_id: assignedIds[0] || terminalUsersModalAgency.id,
+        agencias_asignadas: assignedIds,
         nombre_cajero: newNombreCajero.trim() || undefined,
         activo: true,
         user_id: effectiveUserId,
       };
 
-      const { error } = await supabase.from('taquilla_usuarios').insert(payload);
+      let { error } = await supabase.from('taquilla_usuarios').insert(payload);
+      if (error && (error.message?.includes('agencias_asignadas') || error.code === '42703')) {
+        const { agencias_asignadas, ...safePayload } = payload;
+        const retry = await supabase.from('taquilla_usuarios').insert(safePayload);
+        error = retry.error;
+      }
       if (error) throw error;
 
       confetti({ particleCount: 35, spread: 60 });
-      setMessage({ type: 'success', text: `Usuario '${newUsuario}' creado como ${newRol}.` });
+      const roleLabel =
+        newRol === 'supervisor_taquilla' ? 'Supervisor de Taquilla / Ventas' : newRol;
+      setMessage({ type: 'success', text: `Usuario '${newUsuario}' creado como ${roleLabel}.` });
       setNewUsuario('');
       setNewClave('');
       setNewNombreCajero('');
-      setNewRol('cajero');
+      setNewRol('supervisor_taquilla');
+      setNewAssignedAgencies([terminalUsersModalAgency.id]);
       await loadData();
     } catch (err: any) {
       console.error('Error creating taquilla user:', err);
@@ -623,19 +746,40 @@ export const AgenciesTab: React.FC = () => {
     setIsProcessing(true);
 
     try {
+      const assignedIds =
+        editRol === 'supervisor_taquilla'
+          ? Array.from(
+              new Set(
+                editAssignedAgencies.length > 0 ? editAssignedAgencies : [editingUser.agencia_id]
+              )
+            )
+          : [editingUser.agencia_id];
+
       const payload: any = {
         rol: editRol,
         activo: editActivo,
+        agencia_id: assignedIds[0] || editingUser.agencia_id,
+        agencias_asignadas: assignedIds,
       };
       if (editClave.trim()) {
         payload.clave = editClave.trim();
       }
 
-      const { error } = await supabase
+      let { error } = await supabase
         .from('taquilla_usuarios')
         .update(payload)
         .eq('id', editingUser.id)
         .eq('user_id', effectiveUserId);
+
+      if (error && (error.message?.includes('agencias_asignadas') || error.code === '42703')) {
+        const { agencias_asignadas, ...safePayload } = payload;
+        const retry = await supabase
+          .from('taquilla_usuarios')
+          .update(safePayload)
+          .eq('id', editingUser.id)
+          .eq('user_id', effectiveUserId);
+        error = retry.error;
+      }
 
       if (error) throw error;
 
@@ -736,6 +880,38 @@ export const AgenciesTab: React.FC = () => {
         clave_taquilla: formClaveTaquilla.trim(),
         grupo_id: formGrupoId,
         grupo_nombre: formGrupoNombre || null,
+        cuadre_diario_activo: formCuadreActivo,
+        cuadre_diario_config: (() => {
+          const fondosClean: Record<string, number> = {};
+          const denomsClean: Record<string, number[]> = {};
+          activeCurrencies.forEach((mon) => {
+            const mKey = mon.toUpperCase();
+            const rawF = parseFloat(String(formCuadreFondos[mKey] ?? '0'));
+            fondosClean[mKey] = !isNaN(rawF) && rawF >= 0 ? Math.round(rawF * 100) / 100 : 0;
+
+            const rawD = formCuadreDenoms[mKey];
+            if (rawD && rawD.trim()) {
+              const parsedNums = rawD
+                .split(',')
+                .map((x) => parseFloat(x.trim()))
+                .filter((n) => !isNaN(n) && n > 0)
+                .sort((a, b) => b - a);
+              denomsClean[mKey] =
+                parsedNums.length > 0
+                  ? Array.from(new Set(parsedNums))
+                  : DEFAULT_BILL_DENOMS[mKey] || [100, 50, 20, 10, 5, 1];
+            } else {
+              denomsClean[mKey] = DEFAULT_BILL_DENOMS[mKey] || [100, 50, 20, 10, 5, 1];
+            }
+          });
+          return {
+            tipos_transaccion:
+              formCuadreTxTypes.length > 0 ? formCuadreTxTypes : ['EFECTIVO', 'PAGO_MOVIL'],
+            permitir_agencia_acceso: formCuadreAllowAgency,
+            fondos_iniciales: fondosClean,
+            denominaciones_por_moneda: denomsClean,
+          };
+        })(),
       };
 
       if (!editModalAgency) {
@@ -755,8 +931,8 @@ export const AgenciesTab: React.FC = () => {
           .eq('id', editModalAgency.id)
           .eq('user_id', effectiveUserId);
         upErr = res.error;
-        if (upErr && (upErr.message?.includes('grupo_id') || upErr.code === '42703')) {
-          const { grupo_id, grupo_nombre, ...safePayload } = payload;
+        if (upErr && (upErr.message?.includes('grupo_id') || upErr.message?.includes('cuadre_diario') || upErr.code === '42703')) {
+          const { grupo_id, grupo_nombre, cuadre_diario_activo, cuadre_diario_config, ...safePayload } = payload;
           const retryRes = await supabase
             .from('agencias')
             .update(safePayload)
@@ -821,8 +997,8 @@ export const AgenciesTab: React.FC = () => {
           .single();
         insData = res.data;
         insErr = res.error;
-        if (insErr && (insErr.message?.includes('grupo_id') || insErr.code === '42703')) {
-          const { grupo_id, grupo_nombre, ...safePayload } = payload;
+        if (insErr && (insErr.message?.includes('grupo_id') || insErr.message?.includes('cuadre_diario') || insErr.code === '42703')) {
+          const { grupo_id, grupo_nombre, cuadre_diario_activo, cuadre_diario_config, ...safePayload } = payload;
           const retryRes = await supabase
             .from('agencias')
             .insert(safePayload)
@@ -1266,6 +1442,11 @@ export const AgenciesTab: React.FC = () => {
                             <span className="px-1.5 py-0.5 rounded text-[10px] bg-indigo-50 text-indigo-700 border border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30 inline-flex items-center gap-1 font-mono font-medium" title={`Pertenece al Grupo ${ag.grupo_nombre}`}>
                               <Users className="w-3 h-3" />
                               {ag.grupo_nombre}
+                            </span>
+                          )}
+                          {ag.cuadre_diario_activo && (
+                            <span className="px-1.5 py-0.5 rounded text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 inline-flex items-center gap-1 font-semibold" title="Cuadre Diario y Caja Interna activos en Taquilla">
+                              Cuadre Diario
                             </span>
                           )}
                         </div>
@@ -2094,6 +2275,142 @@ export const AgenciesTab: React.FC = () => {
             </div>
           </div>
 
+          {/* Cuadre Diario, Conteo de Transacciones y Caja Interna (Solo Taquilla) */}
+          <div className="pt-3 border-t border-slate-200/80 dark:border-white/10 space-y-3">
+            <label className="flex items-start gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={formCuadreActivo}
+                onChange={(e) => setFormCuadreActivo(e.target.checked)}
+                className="mt-0.5 rounded text-indigo-600 border-slate-300 dark:border-white/20 focus:ring-indigo-600"
+              />
+              <div className="min-w-0">
+                <div className="text-xs font-bold text-slate-900 dark:text-zinc-50">
+                  Activar Cuadre Diario, Conteo de Transacciones y Caja Interna
+                </div>
+                <p className="text-[11px] text-slate-500 dark:text-zinc-400 mt-0.5">
+                  Habilita en esta taquilla la carga diaria de ventas, conteo de transacciones por tipo, gastos, premios, contador de billetes y caja interna (100% aislado del cierre semanal del CMS).
+                </p>
+              </div>
+            </label>
+
+            {formCuadreActivo && (
+              <div className="p-4 rounded-xl bg-white dark:bg-zinc-950/60 border border-indigo-200/70 dark:border-indigo-500/25 space-y-4">
+                {/* Tipos de transacción */}
+                <div className="space-y-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 block">
+                    Tipos de Transacción Habilitados para Conteo
+                  </span>
+                  <div className="flex flex-wrap gap-2">
+                    {ALL_CUADRE_TX_TYPES.map((tx) => {
+                      const active = formCuadreTxTypes.includes(tx.id);
+                      return (
+                        <button
+                          key={tx.id}
+                          type="button"
+                          onClick={() => {
+                            setFormCuadreTxTypes((prev) =>
+                              prev.includes(tx.id)
+                                ? prev.length > 1
+                                  ? prev.filter((x) => x !== tx.id)
+                                  : prev
+                                : [...prev, tx.id]
+                            );
+                          }}
+                          className={`px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border transition-all cursor-pointer ${
+                            active
+                              ? 'bg-indigo-600 text-white border-indigo-600 shadow-xs'
+                              : 'bg-slate-50 dark:bg-zinc-900 text-slate-600 dark:text-zinc-400 border-slate-200/80 dark:border-white/10'
+                          }`}
+                        >
+                          {tx.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+
+                {/* Fondos iniciales y denominaciones por moneda asignada */}
+                {(() => {
+                  const activeMons = Array.from(
+                    new Set(Object.values(formSistemaMonedas).flat().filter(Boolean))
+                  );
+                  if (activeMons.length === 0) return null;
+                  return (
+                    <div className="space-y-3">
+                      <div className="space-y-1.5">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 block">
+                          Fondo Base de Caja Interna (por Moneda)
+                        </span>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {activeMons.map((mon) => {
+                            const mKey = mon.toUpperCase();
+                            return (
+                              <div key={mKey} className="space-y-1">
+                                <label className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400 font-mono">
+                                  Fondo Inicial {mKey}
+                                </label>
+                                <input
+                                  type="number"
+                                  step="0.01"
+                                  min="0"
+                                  placeholder="0.00"
+                                  value={formCuadreFondos[mKey] ?? ''}
+                                  onChange={(e) =>
+                                    setFormCuadreFondos((prev) => ({ ...prev, [mKey]: e.target.value }))
+                                  }
+                                  className={UI_LOCK.input + ' font-mono tabular-nums text-xs'}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-600 dark:text-zinc-300 block">
+                          Denominaciones del Contador de Billetes (separadas por coma)
+                        </span>
+                        <div className="space-y-2">
+                          {activeMons.map((mon) => {
+                            const mKey = mon.toUpperCase();
+                            const fallbackStr = (DEFAULT_BILL_DENOMS[mKey] || [100, 50, 20, 10, 5, 1]).join(', ');
+                            return (
+                              <div key={mKey} className="space-y-1">
+                                <label className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400 font-mono">
+                                  Billetes {mKey}
+                                </label>
+                                <input
+                                  type="text"
+                                  placeholder={fallbackStr}
+                                  value={formCuadreDenoms[mKey] ?? fallbackStr}
+                                  onChange={(e) =>
+                                    setFormCuadreDenoms((prev) => ({ ...prev, [mKey]: e.target.value }))
+                                  }
+                                  className={UI_LOCK.input + ' font-mono text-xs'}
+                                />
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })()}
+
+                <label className="flex items-center gap-2 text-xs text-slate-700 dark:text-zinc-300 cursor-pointer pt-1">
+                  <input
+                    type="checkbox"
+                    checked={formCuadreAllowAgency}
+                    onChange={(e) => setFormCuadreAllowAgency(e.target.checked)}
+                    className="rounded text-indigo-600 border-slate-300 dark:border-white/20 focus:ring-indigo-600"
+                  />
+                  <span>Permitir acceso al Cuadre Diario también al usuario Maestro (rol Agencia)</span>
+                </label>
+              </div>
+            )}
+          </div>
+
           {/* POS Credentials */}
           <div className="pt-3 border-t border-slate-200/80 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="space-y-1.5">
@@ -2212,12 +2529,24 @@ export const AgenciesTab: React.FC = () => {
               <div className="flex items-center justify-between">
                 <h4 className="text-xs font-semibold text-slate-700 dark:text-zinc-300 uppercase tracking-wider flex items-center gap-1.5">
                   <UserCheck className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-                  <span>Usuarios Asignados ({taquillaUsers.filter((u) => u.agencia_id === terminalUsersModalAgency.id).length})</span>
+                  <span>
+                    Usuarios Asignados (
+                    {
+                      taquillaUsers.filter((u) => {
+                        const assignedIds = parseAssignedAgenciesList(u.agencias_asignadas, u.agencia_id);
+                        return assignedIds.includes(terminalUsersModalAgency.id);
+                      }).length
+                    }
+                    )
+                  </span>
                 </h4>
               </div>
 
               {(() => {
-                const agUsers = taquillaUsers.filter((u) => u.agencia_id === terminalUsersModalAgency.id);
+                const agUsers = taquillaUsers.filter((u) => {
+                  const assignedIds = parseAssignedAgenciesList(u.agencias_asignadas, u.agencia_id);
+                  return assignedIds.includes(terminalUsersModalAgency.id);
+                });
                 if (agUsers.length === 0) {
                   return (
                     <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-900/50 border border-dashed border-slate-200 dark:border-white/10 text-center text-xs text-slate-500 dark:text-zinc-400">
@@ -2230,22 +2559,29 @@ export const AgenciesTab: React.FC = () => {
                   <div className="space-y-2 max-h-56 overflow-y-auto">
                     {agUsers.map((u) => {
                       const isSupervisor = u.rol === 'supervisor';
+                      const isSupTaquilla = u.rol === 'supervisor_taquilla';
+                      const assignedIds = parseAssignedAgenciesList(u.agencias_asignadas, u.agencia_id);
+                      const assignedNames = assignedIds
+                        .map((id) => agencies.find((a) => a.id === id)?.nombre_agencia)
+                        .filter(Boolean);
                       return (
                         <div
                           key={u.id}
                           className="flex items-center justify-between p-3 rounded-xl bg-slate-50 dark:bg-zinc-900/70 border border-slate-200/80 dark:border-white/10 text-xs transition-colors"
                         >
-                          <div className="space-y-0.5">
-                            <div className="flex items-center gap-2">
+                          <div className="space-y-0.5 min-w-0 pr-2">
+                            <div className="flex items-center gap-2 flex-wrap">
                               <span className="font-mono font-bold text-slate-900 dark:text-zinc-50">{u.usuario}</span>
                               <span
                                 className={`text-[9px] px-2 py-0.5 rounded-md font-bold uppercase border ${
-                                  isSupervisor
+                                  isSupTaquilla
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200/80 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30'
+                                    : isSupervisor
                                     ? 'bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30'
                                     : 'bg-slate-100 text-slate-700 border-slate-200/80 dark:bg-zinc-800 dark:text-zinc-300 dark:border-white/10'
                                 }`}
                               >
-                                {u.rol}
+                                {isSupTaquilla ? 'Supervisor Taquilla' : u.rol}
                               </span>
                               {!u.activo && (
                                 <span className="text-[9px] px-1.5 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200/80 dark:bg-rose-500/10 dark:text-rose-400 dark:border-rose-500/20 font-semibold">
@@ -2256,18 +2592,30 @@ export const AgenciesTab: React.FC = () => {
                             {u.nombre_cajero && (
                               <div className="text-[11px] text-slate-500 dark:text-zinc-400">{u.nombre_cajero}</div>
                             )}
+                            {isSupTaquilla && assignedNames.length > 0 && (
+                              <div className="text-[10px] text-indigo-600 dark:text-indigo-400 font-medium truncate">
+                                Taquillas ({assignedNames.length}): {assignedNames.join(', ')}
+                              </div>
+                            )}
                           </div>
 
-                          <div className="flex items-center gap-1.5">
+                          <div className="flex items-center gap-1.5 shrink-0">
                             <button
                               onClick={() => {
                                 setEditingUser(u);
-                                setEditRol((u.rol as any) === 'supervisor' ? 'supervisor' : 'cajero');
+                                setEditRol(
+                                  u.rol === 'supervisor_taquilla'
+                                    ? 'supervisor_taquilla'
+                                    : u.rol === 'supervisor'
+                                    ? 'supervisor'
+                                    : 'cajero'
+                                );
+                                setEditAssignedAgencies(parseAssignedAgenciesList(u.agencias_asignadas, u.agencia_id));
                                 setEditActivo(u.activo ?? true);
                                 setEditClave('');
                               }}
                               className="p-1.5 rounded-lg text-indigo-600 dark:text-indigo-400 hover:bg-slate-200/60 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
-                              title="Modificar Rol o Clave"
+                              title="Modificar Rol, Taquillas o Clave"
                             >
                               <Edit2 className="w-3.5 h-3.5" />
                             </button>
@@ -2290,7 +2638,7 @@ export const AgenciesTab: React.FC = () => {
             {/* Create New User Form */}
             <form onSubmit={handleCreateTaquillaUser} className="p-4 bg-slate-50 dark:bg-zinc-900/70 rounded-xl border border-slate-200/80 dark:border-white/10 space-y-3">
               <span className="text-xs font-bold text-slate-900 dark:text-zinc-50 block">
-                + Crear Nuevo Usuario (Cajero o Supervisor)
+                + Crear Nuevo Usuario de Taquilla (Usuario y Clave)
               </span>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2301,6 +2649,7 @@ export const AgenciesTab: React.FC = () => {
                     onChange={(e) => setNewRol(e.target.value as any)}
                     className={UI_LOCK.select}
                   >
+                    <option value="supervisor_taquilla">Supervisor de Taquilla / Ventas (Cuadre + Operación)</option>
                     <option value="cajero">Cajero (Operador POS)</option>
                     <option value="supervisor">Supervisor (Control y Pizarra)</option>
                   </select>
@@ -2310,7 +2659,7 @@ export const AgenciesTab: React.FC = () => {
                   <label className="text-[10px] font-semibold text-slate-500 dark:text-zinc-400 block mb-1">Nombre / Identificador</label>
                   <input
                     type="text"
-                    placeholder="Ej: Turno Mañana / Juan"
+                    placeholder="Ej: Supervisor Zona 1 / Juan"
                     value={newNombreCajero}
                     onChange={(e) => setNewNombreCajero(e.target.value)}
                     className={UI_LOCK.input}
@@ -2322,7 +2671,7 @@ export const AgenciesTab: React.FC = () => {
                   <input
                     type="text"
                     required
-                    placeholder="Ej: juan_pos"
+                    placeholder="Ej: sup_taq1"
                     value={newUsuario}
                     onChange={(e) => setNewUsuario(e.target.value)}
                     className={UI_LOCK.input + ' font-mono'}
@@ -2341,6 +2690,44 @@ export const AgenciesTab: React.FC = () => {
                   />
                 </div>
               </div>
+
+              {newRol === 'supervisor_taquilla' && (
+                <div className="space-y-1.5 pt-1">
+                  <label className="text-[10px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400 block">
+                    Taquillas Asignadas a este Supervisor ({newAssignedAgencies.length} seleccionada{newAssignedAgencies.length === 1 ? '' : 's'})
+                  </label>
+                  <div className="max-h-32 overflow-y-auto p-2 rounded-xl bg-white dark:bg-zinc-950/60 border border-slate-200/80 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-1">
+                    {agencies.map((agOpt) => {
+                      const checked = newAssignedAgencies.includes(agOpt.id);
+                      return (
+                        <label
+                          key={agOpt.id}
+                          className="flex items-center gap-2 text-[11px] text-slate-700 dark:text-zinc-300 p-1.5 rounded-lg hover:bg-slate-50 dark:hover:bg-zinc-900 cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={(e) => {
+                              setNewAssignedAgencies((prev) =>
+                                e.target.checked
+                                  ? Array.from(new Set([...prev, agOpt.id]))
+                                  : prev.length > 1
+                                  ? prev.filter((id) => id !== agOpt.id)
+                                  : prev
+                              );
+                            }}
+                            className="rounded text-indigo-600 border-slate-300 dark:border-white/20 focus:ring-indigo-600"
+                          />
+                          <span className="truncate font-medium">{agOpt.nombre_agencia}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                  <p className="text-[10px] text-slate-400 dark:text-zinc-500">
+                    Si marcas varias taquillas, el supervisor podrá cuadrarlas por separado o juntas (consolidadas).
+                  </p>
+                </div>
+              )}
 
               <div className="flex justify-end pt-1">
                 <button
@@ -2386,10 +2773,46 @@ export const AgenciesTab: React.FC = () => {
                 onChange={(e) => setEditRol(e.target.value as any)}
                 className={UI_LOCK.select}
               >
+                <option value="supervisor_taquilla">Supervisor de Taquilla / Ventas (Cuadre + Operación)</option>
                 <option value="cajero">Cajero (Operador POS)</option>
                 <option value="supervisor">Supervisor (Control y Pizarra)</option>
               </select>
             </div>
+
+            {editRol === 'supervisor_taquilla' && (
+              <div className="space-y-1.5">
+                <label className="block text-[10px] font-semibold text-slate-500 dark:text-zinc-400 uppercase">
+                  Taquillas Asignadas ({editAssignedAgencies.length})
+                </label>
+                <div className="max-h-36 overflow-y-auto p-2 rounded-xl bg-slate-50 dark:bg-zinc-950/60 border border-slate-200/80 dark:border-white/10 grid grid-cols-1 sm:grid-cols-2 gap-1">
+                  {agencies.map((agOpt) => {
+                    const checked = editAssignedAgencies.includes(agOpt.id);
+                    return (
+                      <label
+                        key={agOpt.id}
+                        className="flex items-center gap-2 text-[11px] text-slate-700 dark:text-zinc-300 p-1.5 rounded-lg hover:bg-white dark:hover:bg-zinc-900 cursor-pointer"
+                      >
+                        <input
+                          type="checkbox"
+                          checked={checked}
+                          onChange={(e) => {
+                            setEditAssignedAgencies((prev) =>
+                              e.target.checked
+                                ? Array.from(new Set([...prev, agOpt.id]))
+                                : prev.length > 1
+                                ? prev.filter((id) => id !== agOpt.id)
+                                : prev
+                            );
+                          }}
+                          className="rounded text-indigo-600 border-slate-300 dark:border-white/20 focus:ring-indigo-600"
+                        />
+                        <span className="truncate font-medium">{agOpt.nombre_agencia}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
 
             <div>
               <label className="block text-[10px] font-semibold text-slate-500 dark:text-zinc-400 uppercase mb-1">Nueva Clave (opcional)</label>
