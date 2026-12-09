@@ -86,10 +86,16 @@ CREATE TABLE IF NOT EXISTS public.taq_cuadre_ventas (
     monto_venta NUMERIC(15,2) NOT NULL DEFAULT 0,
     monto_anulaciones NUMERIC(15,2) NOT NULL DEFAULT 0,
     cantidad_tickets INTEGER NOT NULL DEFAULT 0,
+    turno TEXT DEFAULT 'MAÑANA',
+    nombre_vendedor TEXT,
     observacion TEXT,
     registrado_por TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
+
+ALTER TABLE IF EXISTS public.taq_cuadre_ventas
+  ADD COLUMN IF NOT EXISTS turno TEXT DEFAULT 'MAÑANA',
+  ADD COLUMN IF NOT EXISTS nombre_vendedor TEXT;
 
 CREATE INDEX IF NOT EXISTS idx_taq_cuadre_ventas_jornada ON public.taq_cuadre_ventas(jornada_id);
 CREATE INDEX IF NOT EXISTS idx_taq_cuadre_ventas_user_ag_fecha
