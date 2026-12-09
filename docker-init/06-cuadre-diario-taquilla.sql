@@ -84,6 +84,8 @@ CREATE TABLE IF NOT EXISTS public.taq_cuadre_ventas (
     sistema TEXT NOT NULL,
     moneda TEXT NOT NULL,
     monto_venta NUMERIC(15,2) NOT NULL DEFAULT 0,
+    monto_comision NUMERIC(15,2) NOT NULL DEFAULT 0,
+    monto_premios NUMERIC(15,2) NOT NULL DEFAULT 0,
     monto_anulaciones NUMERIC(15,2) NOT NULL DEFAULT 0,
     cantidad_tickets INTEGER NOT NULL DEFAULT 0,
     turno TEXT DEFAULT 'MAÑANA',
@@ -94,6 +96,8 @@ CREATE TABLE IF NOT EXISTS public.taq_cuadre_ventas (
 );
 
 ALTER TABLE IF EXISTS public.taq_cuadre_ventas
+  ADD COLUMN IF NOT EXISTS monto_comision NUMERIC(15,2) NOT NULL DEFAULT 0,
+  ADD COLUMN IF NOT EXISTS monto_premios NUMERIC(15,2) NOT NULL DEFAULT 0,
   ADD COLUMN IF NOT EXISTS turno TEXT DEFAULT 'MAÑANA',
   ADD COLUMN IF NOT EXISTS nombre_vendedor TEXT;
 
