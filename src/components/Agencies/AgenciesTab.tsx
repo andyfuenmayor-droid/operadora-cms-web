@@ -248,7 +248,7 @@ const ALL_CUADRE_TX_TYPES: { id: string; label: string }[] = [
 ];
 
 const DEFAULT_BILL_DENOMS: Record<string, number[]> = {
-  BS: [500, 200, 100, 50, 20, 10, 5, 1],
+  BS: [500, 200, 100, 50, 20, 10, 5],
   USD: [100, 50, 20, 10, 5, 2, 1],
   COP: [100000, 50000, 20000, 10000, 5000, 2000, 1000, 500],
 };
