@@ -22,7 +22,6 @@ import {
   Coins,
   Edit2,
   AlertCircle,
-  Sparkles,
   FileText,
   Globe,
   Monitor,
@@ -103,7 +102,6 @@ import { extractTextFromPdf } from '../../utils/pdfReader';
 import { detectAndParseThermalTicket } from '../../utils/thermalTicketParser';
 import {
   loadSystemKeywords,
-  saveSystemKeywords,
   DEFAULT_SYSTEM_KEYWORDS,
   type SystemKeywordsMap
 } from '../../utils/systemKeywords';
@@ -116,7 +114,6 @@ import {
   isSaleDuplicate,
   CANONICAL_SYSTEM_RULES,
 } from '../../lib/salesEngineLock';
-import { SEMANA_41_SALES_RECORDS } from '../../utils/semana41SalesData';
 
 // Safe helper to parse numbers from numeric or formatted strings
 function parseNum(val: any): number {
@@ -226,7 +223,7 @@ function extractRowCurrencyAndAgencyName(rawCell: string): {
 }
 
 export const SalesEntryTab: React.FC = () => {
-  const { effectiveUserId, systemCycle, refreshSystemCycle } = useAuth();
+  const { effectiveUserId, systemCycle } = useAuth();
 
   const [isLoading, setIsLoading] = useState(true);
   const [isProcessing, setIsProcessing] = useState(false);
@@ -248,6 +245,7 @@ export const SalesEntryTab: React.FC = () => {
 
   // Bulk CSV/Excel Import Modal State
   const [isBulkOpen, setIsBulkOpen] = useState(false);
+  const [isClearModalOpen, setIsClearModalOpen] = useState(false);
   const [bulkFileDate, setBulkFileDate] = useState(systemCycle?.hasta || new Date().toISOString().split('T')[0]);
   const [bulkSystem, setBulkSystem] = useState('AUTO');
   const [bulkCurrency, setBulkCurrency] = useState('AUTO');
@@ -691,16 +689,32 @@ export const SalesEntryTab: React.FC = () => {
 
   // Grouped executive metrics (Horizontal Linear View)
   const groupedMetrics = useMemo(() => {
-    const map: Record<string, { venta: number; comision: number; premios: number; neto: number; util_op: number; util_ag: number }> = {};
+    const map: Record<
+      string,
+      {
+        sistema: string;
+        moneda: string;
+        count: number;
+        ids: number[];
+        venta: number;
+        comision: number;
+        premios: number;
+        neto: number;
+        util_op: number;
+        util_ag: number;
+      }
+    > = {};
 
     filteredSales.forEach((s) => {
-      const sys = s.sistema || 'Global';
-      const mon = String(s.moneda || 'USD').toUpperCase();
+      const sys = String(s.sistema || 'Global').trim();
+      const mon = String(s.moneda || 'USD').trim().toUpperCase();
       const key = `${sys} - ${mon}`;
 
       if (!map[key]) {
-        map[key] = { venta: 0, comision: 0, premios: 0, neto: 0, util_op: 0, util_ag: 0 };
+        map[key] = { sistema: sys, moneda: mon, count: 0, ids: [], venta: 0, comision: 0, premios: 0, neto: 0, util_op: 0, util_ag: 0 };
       }
+      map[key].count += 1;
+      if (s.id !== undefined && s.id !== null) map[key].ids.push(s.id);
       map[key].venta += parseNum(s.venta);
       map[key].comision += parseNum(s.comision);
       map[key].premios += parseNum(s.premios);
@@ -714,6 +728,23 @@ export const SalesEntryTab: React.FC = () => {
       ...vals,
     }));
   }, [filteredSales]);
+
+  // All active (Sistema - Moneda) blocks for selective clearing modal
+  const clearableBlocks = useMemo(() => {
+    const map: Record<string, { sistema: string; moneda: string; count: number; ids: number[]; venta: number }> = {};
+    sales.forEach((s) => {
+      const sys = String(s.sistema || 'Global').trim();
+      const mon = String(s.moneda || 'USD').trim().toUpperCase();
+      const key = `${sys} - ${mon}`;
+      if (!map[key]) {
+        map[key] = { sistema: sys, moneda: mon, count: 0, ids: [], venta: 0 };
+      }
+      map[key].count += 1;
+      if (s.id !== undefined && s.id !== null) map[key].ids.push(s.id);
+      map[key].venta += parseNum(s.venta);
+    });
+    return Object.entries(map).map(([key, vals]) => ({ key, ...vals }));
+  }, [sales]);
 
   // Group sales by currency for separated tables
   const salesByCurrency = useMemo(() => {
@@ -763,6 +794,46 @@ export const SalesEntryTab: React.FC = () => {
     }
   };
 
+  // Delete a specific (Sistema - Moneda) block from carga_actual
+  const handleClearSalesBlock = async (sistema: string, moneda: string, ids: number[]) => {
+    if (!effectiveUserId || ids.length === 0) return;
+    if (
+      !window.confirm(
+        `¿Está seguro de vaciar únicamente la carga de ${sistema} - ${moneda} (${ids.length} ${ids.length === 1 ? 'registro' : 'registros'})?\n\nLas demás combinaciones de sistema y moneda permanecerán intactas.`
+      )
+    ) {
+      return;
+    }
+
+    setIsProcessing(true);
+    setMessage(null);
+
+    try {
+      const { error } = await supabase
+        .from('carga_actual')
+        .delete()
+        .eq('user_id', effectiveUserId)
+        .in('id', ids);
+
+      if (error) throw error;
+
+      if (sales.length <= ids.length) {
+        setIsClearModalOpen(false);
+      }
+
+      setMessage({
+        type: 'success',
+        text: `Se vació la carga de ${sistema} - ${moneda} (${ids.length} ${ids.length === 1 ? 'registro eliminado' : 'registros eliminados'}).`,
+      });
+      await loadData();
+    } catch (err: any) {
+      console.error('Error clearing sales block:', err);
+      setMessage({ type: 'error', text: err?.message || 'Error al vaciar el bloque de carga.' });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
   // Delete all sales from carga_actual for effectiveUserId
   const handleClearAllActiveSales = async () => {
     if (!effectiveUserId) return;
@@ -785,164 +856,15 @@ export const SalesEntryTab: React.FC = () => {
 
       if (error) throw error;
 
+      setIsClearModalOpen(false);
       setMessage({
         type: 'success',
-        text: '✅ Se ha vaciado la carga actual de ventas con éxito.',
+        text: 'Se ha vaciado toda la carga actual de ventas con éxito.',
       });
       await loadData();
     } catch (err: any) {
       console.error('Error clearing all sales:', err);
       setMessage({ type: 'error', text: err?.message || 'Error al vaciar la carga.' });
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  // Restaurar ventas oficiales auditadas de la Semana 41 (18 movimientos)
-  // Sincronizar saldos de arrastre del Acta Oficial S41 y activar Semana 42
-  const handleRestoreCycleFromS41Acta = async () => {
-    if (!effectiveUserId) return;
-
-    setIsProcessing(true);
-    setMessage(null);
-
-    try {
-      const { data: directData, error: dirErr } = await supabase
-        .from('cierres_semanales')
-        .select('*')
-        .eq('user_id', effectiveUserId)
-        .order('id', { ascending: false });
-
-      if (dirErr || !directData || directData.length === 0) {
-        alert('No se encontraron registros de Actas de Cierre en la base de datos.');
-        return;
-      }
-
-      // Buscar el cierre de la Semana 41 (2026-10-05 al 2026-10-11)
-      const targetRows = directData.filter(
-        (r) =>
-          r.periodo?.includes('2026-10-05') ||
-          r.periodo?.includes('Semana 41') ||
-          r.periodo?.includes('11/10/2026')
-      );
-      const rowsToUse = targetRows.length > 0 ? targetRows : directData;
-      const agRows = rowsToUse.filter((r) => r.tipo_entidad === 'AGENCIA' || !r.entidad?.startsWith('OPERADORA:'));
-      const opRows = rowsToUse.filter((r) => r.tipo_entidad === 'OPERADORA' || r.entidad?.startsWith('OPERADORA:'));
-
-      const per = rowsToUse[0]?.periodo || 'Semana 41';
-
-      if (
-        !window.confirm(
-          `⚡ ¿CONFIRMA ACTIVAR LA SEMANA 42 APLICANDO LOS ARRASTRES DEL ACTA DE CIERRE (${per})?\n\nEsta operación:\n1. Fijará los saldos iniciales de las ${agRows.length} agencias con sus saldos finales auditados.\n2. Fijará los saldos de arrastre de las ${opRows.length} casas operadoras.\n3. Establecerá el ciclo oficial en SEMANA 42 (2026-10-12 al 2026-10-18).\n4. Asignará las ventas activas a la Semana 42.`
-        )
-      ) {
-        return;
-      }
-
-      // 1. Obtener agencias vigentes de la BD para tener sus IDs
-      const { data: currentAgencies } = await supabase
-        .from('agencias')
-        .select('*')
-        .eq('user_id', effectiveUserId);
-
-      const agListToUpdate = currentAgencies || agencies;
-
-      // 2. Actualizar saldos iniciales de agencias
-      for (const r of agRows) {
-        const nom = cleanAgencyName(r.entidad);
-        const col = r.moneda === 'BS' ? 'saldo_inicial_bs' : r.moneda === 'USD' ? 'saldo_inicial_usd' : 'saldo_inicial_cop';
-        const targetAg = agListToUpdate.find((a) => cleanAgencyName(a.nombre_agencia) === nom);
-        if (targetAg) {
-          await supabase
-            .from('agencias')
-            .update({ [col]: Number(r.saldo_final || 0) })
-            .eq('id', targetAg.id)
-            .eq('user_id', effectiveUserId);
-        }
-      }
-
-      // 3. Actualizar saldos iniciales de Casas Operadoras
-      const confs = await loadSystemKeywords(effectiveUserId);
-      const updatedKeywords: SystemKeywordsMap = { ...confs };
-      for (const op of opRows) {
-        const sysUpper = String(op.entidad || '').replace(/^OPERADORA:\s*/i, '').trim().toUpperCase();
-        if (sysUpper) {
-          if (!updatedKeywords[sysUpper]) {
-            updatedKeywords[sysUpper] = {
-              venta: 'Venta',
-              premio: 'Premio',
-              saldo_inicial_bs: 0,
-              saldo_inicial_usd: 0,
-              saldo_inicial_cop: 0,
-            };
-          }
-          const m = String(op.moneda || 'BS').toUpperCase();
-          if (m === 'BS') updatedKeywords[sysUpper].saldo_inicial_bs = Number(op.saldo_final || 0);
-          else if (m === 'USD') updatedKeywords[sysUpper].saldo_inicial_usd = Number(op.saldo_final || 0);
-          else if (m === 'COP') updatedKeywords[sysUpper].saldo_inicial_cop = Number(op.saldo_final || 0);
-        }
-      }
-      await saveSystemKeywords(effectiveUserId, updatedKeywords);
-
-      // 4. Fijar configuración oficial del ciclo en SEMANA 42
-      const cycleUpdates = [
-        { parametro: 'fecha_desde', valor: '2026-10-12' },
-        { parametro: 'fecha_hasta', valor: '2026-10-18' },
-        { parametro: 'tipo_cierre', valor: 'SEMANAL' },
-        { parametro: 'semana_no', valor: '42' },
-      ];
-
-      try {
-        await supabase
-          .from('config_sistema')
-          .delete()
-          .eq('user_id', effectiveUserId)
-          .in('parametro', ['fecha_desde', 'fecha_hasta', 'tipo_cierre', 'semana_no']);
-        await supabase
-          .from('config_sistema')
-          .insert(cycleUpdates.map((c) => ({ user_id: effectiveUserId, parametro: c.parametro, valor: c.valor })));
-      } catch (_) {
-        for (const item of cycleUpdates) {
-          await supabase.from('config_sistema').upsert(
-            { user_id: effectiveUserId, parametro: item.parametro, valor: item.valor },
-            { onConflict: 'user_id,parametro' }
-          );
-        }
-      }
-
-      // 5. Sincronizar localStorage
-      try {
-        localStorage.setItem(
-          'me_cms_system_cycle',
-          JSON.stringify({
-            desde: '2026-10-12',
-            hasta: '2026-10-18',
-            tipo: 'SEMANAL',
-            semana: '42',
-          })
-        );
-      } catch (_) {}
-
-      // 6. Actualizar fecha de las ventas en carga_actual al rango de Semana 42 (2026-10-18)
-      try {
-        await supabase
-          .from('carga_actual')
-          .update({ fecha: '2026-10-18' })
-          .eq('user_id', effectiveUserId);
-      } catch (_) {}
-
-      setMessage({
-        type: 'success',
-        text: `⚡ ¡Operación Exitosa! Arrastres aplicados desde el Acta de Cierre (${per}). El sistema ahora opera en la SEMANA 42 (2026-10-12 al 2026-10-18) y sus ventas están correctamente ubicadas en este ciclo.`,
-      });
-
-      if (refreshSystemCycle) {
-        await refreshSystemCycle();
-      }
-      await loadData();
-    } catch (err: any) {
-      console.error('Error restaurando ciclo desde acta en SalesEntry:', err);
-      setMessage({ type: 'error', text: err?.message || 'Error al restaurar ciclo desde el acta.' });
     } finally {
       setIsProcessing(false);
     }
@@ -1626,25 +1548,15 @@ export const SalesEntryTab: React.FC = () => {
 
           {sales.length > 0 && (
             <button
-              onClick={handleClearAllActiveSales}
+              onClick={() => setIsClearModalOpen(true)}
               disabled={isProcessing}
               className="px-3.5 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-500/30 font-semibold text-xs flex items-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
-              title="Vaciar todas las ventas cargadas en el ciclo activo"
+              title="Vaciar una carga específica (Sistema-Moneda) o todas las ventas cargadas"
             >
               <Trash2 className="w-3.5 h-3.5" />
               Vaciar Carga ({sales.length})
             </button>
           )}
-
-          <button
-            onClick={handleRestoreCycleFromS41Acta}
-            disabled={isProcessing}
-            className={UI_LOCK.buttonSecondary + ' text-xs'}
-            title="Sincronizar arrastres del Acta Oficial S41 y fijar Semana 42"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" />
-            Activar Semana 42 desde Acta
-          </button>
 
           <button
             id="tour-cargar-ventas-btn"
@@ -1680,27 +1592,77 @@ export const SalesEntryTab: React.FC = () => {
         </div>
       )}
 
-      {String(systemCycle.semana) === '41' && (
-        <div className="p-4 rounded-xl bg-slate-50 dark:bg-zinc-900 border border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-slate-800 dark:text-zinc-200 shadow-xs">
-          <div className="flex items-center gap-3">
-            <AlertTriangle className="w-5 h-5 shrink-0 text-indigo-600 dark:text-indigo-400" />
-            <div>
-              <div className="font-bold text-xs sm:text-sm text-slate-900 dark:text-zinc-50">
-                Semana 41 cerrada previamente (Acta Inmutable disponible en el Histórico)
+      {isClearModalOpen && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 backdrop-blur-xs p-4">
+          <div className={UI_LOCK.card + ' w-full max-w-lg p-5 sm:p-6 space-y-4 shadow-xl animate-fade-in'}>
+            <div className="flex items-start justify-between gap-3 border-b border-slate-200/80 dark:border-white/10 pb-3">
+              <div>
+                <h3 className="text-base font-bold text-slate-900 dark:text-zinc-50 flex items-center gap-2">
+                  <Trash2 className="w-4 h-4 text-rose-600 dark:text-rose-400" />
+                  Vaciar Carga de Ventas
+                </h3>
+                <p className="text-xs text-slate-500 dark:text-zinc-400 mt-0.5">
+                  Elige vaciar una combinación específica (Sistema - Moneda) o eliminar todas las cargas del ciclo activo.
+                </p>
               </div>
-              <div className="text-xs text-slate-500 dark:text-zinc-400">
-                Las ventas cargadas en este panel corresponden a la Semana 42. Aplica los saldos finales auditados de la Semana 41 para que el sistema opere en la Semana 42 (12/10 al 18/10).
+              <button
+                type="button"
+                onClick={() => setIsClearModalOpen(false)}
+                className="text-slate-400 hover:text-slate-700 dark:hover:text-zinc-200 p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-zinc-800 transition-colors cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+              <div className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 dark:text-zinc-400">
+                Vaciar una carga específica ({clearableBlocks.length})
               </div>
+              {clearableBlocks.map((block) => (
+                <div
+                  key={block.key}
+                  className="flex items-center justify-between gap-3 p-3 rounded-xl bg-slate-50 dark:bg-zinc-950/70 border border-slate-200/80 dark:border-white/10"
+                >
+                  <div className="min-w-0">
+                    <div className="text-xs sm:text-sm font-bold text-slate-900 dark:text-zinc-50 truncate">
+                      {block.key}
+                    </div>
+                    <div className="text-[11px] text-slate-500 dark:text-zinc-400 font-mono tabular-nums">
+                      {block.count} {block.count === 1 ? 'registro' : 'registros'} · Venta: {formatCurrency(block.venta, block.moneda)}
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={isProcessing}
+                    onClick={() => handleClearSalesBlock(block.sistema, block.moneda, block.ids)}
+                    className="px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 dark:bg-rose-500/10 dark:hover:bg-rose-500/20 text-rose-600 dark:text-rose-400 border border-rose-200/80 dark:border-rose-500/30 font-semibold text-xs inline-flex items-center gap-1.5 transition-all cursor-pointer shrink-0 disabled:opacity-50"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    Vaciar
+                  </button>
+                </div>
+              ))}
+            </div>
+
+            <div className="pt-3 border-t border-slate-200/80 dark:border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2">
+              <button
+                type="button"
+                onClick={() => setIsClearModalOpen(false)}
+                className={UI_LOCK.buttonSecondary + ' text-xs justify-center'}
+              >
+                Cancelar
+              </button>
+              <button
+                type="button"
+                disabled={isProcessing || sales.length === 0}
+                onClick={handleClearAllActiveSales}
+                className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-semibold text-xs inline-flex items-center justify-center gap-1.5 transition-all cursor-pointer disabled:opacity-50"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                Vaciar Todas las Cargas ({sales.length})
+              </button>
             </div>
           </div>
-          <button
-            onClick={handleRestoreCycleFromS41Acta}
-            disabled={isProcessing}
-            className={UI_LOCK.buttonPrimary + ' text-xs shrink-0'}
-          >
-            <Sparkles className="w-4 h-4" />
-            Activar Semana 42 con Arrastres del Acta
-          </button>
         </div>
       )}
 
@@ -2120,14 +2082,27 @@ export const SalesEntryTab: React.FC = () => {
                 className={UI_LOCK.card + ' p-3.5 sm:p-4 hover:border-slate-300 dark:hover:border-white/20 transition-all'}
               >
                 <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-                  <div className="flex items-center gap-2.5 lg:w-48 shrink-0">
-                    <span className="p-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 border border-slate-200/80 dark:border-white/10 shrink-0">
-                      <Monitor className="w-3.5 h-3.5" />
-                    </span>
-                    <div className="min-w-0">
-                      <span className="text-sm font-bold text-slate-900 dark:text-zinc-50 block truncate">{gm.key}</span>
-                      <span className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase font-mono font-semibold">Resumen Consolidado</span>
+                  <div className="flex items-center justify-between gap-2 lg:w-52 shrink-0">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="p-1.5 rounded-lg bg-slate-100 dark:bg-zinc-800 text-indigo-600 dark:text-indigo-400 border border-slate-200/80 dark:border-white/10 shrink-0">
+                        <Monitor className="w-3.5 h-3.5" />
+                      </span>
+                      <div className="min-w-0">
+                        <span className="text-sm font-bold text-slate-900 dark:text-zinc-50 block truncate">{gm.key}</span>
+                        <span className="text-[10px] text-slate-500 dark:text-zinc-400 uppercase font-mono font-semibold">
+                          {gm.count} {gm.count === 1 ? 'registro' : 'registros'}
+                        </span>
+                      </div>
                     </div>
+                    <button
+                      type="button"
+                      disabled={isProcessing || gm.ids.length === 0}
+                      onClick={() => handleClearSalesBlock(gm.sistema, gm.moneda, gm.ids)}
+                      className="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-500/10 transition-colors cursor-pointer shrink-0 disabled:opacity-40"
+                      title={`Vaciar solo ${gm.key} (${gm.count} ${gm.count === 1 ? 'registro' : 'registros'})`}
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
                   </div>
 
                   <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2 flex-1 font-mono tabular-nums text-center">
