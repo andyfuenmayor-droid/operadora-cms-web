@@ -376,6 +376,23 @@ assert(
   'CDAPUESTAS BS en 2026-12-13 coexiste sin duplicado con CDAPUESTAS USD del mismo día'
 );
 
+// Protección anti-falsos positivos en coincidencia parcial (caso real: "CDAPUESTAS TEST" con Venta = "0")
+const matchZeroCell = matchAgencyStrict('0', 'CDAPUESTAS', 'USD', cdaMultiCurrencyAgencies);
+assert(
+  !matchZeroCell.agency && matchZeroCell.matchType === 'NONE',
+  'Valor numérico "0" NUNCA hace match parcial falso con CDAPUESTAS 4 BOCAS 01'
+);
+const matchShortNum = matchAgencyStrict('01', 'CDAPUESTAS', 'USD', cdaMultiCurrencyAgencies);
+assert(
+  !matchShortNum.agency && matchShortNum.matchType === 'NONE',
+  'Valor numérico corto "01" NUNCA hace match parcial falso con CDAPUESTAS 4 BOCAS 01'
+);
+const matchUnregisteredTest = matchAgencyStrict('CDAPUESTAS TEST', 'CDAPUESTAS', 'USD', cdaMultiCurrencyAgencies);
+assert(
+  !matchUnregisteredTest.agency && matchUnregisteredTest.matchType === 'NONE',
+  'Agencia no registrada "CDAPUESTAS TEST" retorna NONE (sin falsos positivos ni duplicados)'
+);
+
 console.log('\n==============================================================');
 console.log(`✅ TODOS LOS ${passedTests} TESTS DEL MOTOR DE VENTAS PASARON CON ÉXITO.`);
 console.log('🔒 salesEngineLock certificado y 100% blindado contra secuestros y corrupción.');

@@ -673,34 +673,46 @@ export function matchAgencyStrict<T extends AgencyLike = AgencyLike>(
   }
 
   // PASO 4: Coincidencia Parcial dentro del SISTEMA ACTIVO ÚNICAMENTE
-  for (const ag of agencies) {
-    if (!ag.condiciones_sistemas) continue;
-    let cond: Record<string, any> = {};
-    try {
-      cond = typeof ag.condiciones_sistemas === 'string'
-        ? JSON.parse(ag.condiciones_sistemas)
-        : ag.condiciones_sistemas;
-    } catch (_) {
-      continue;
-    }
+  // Blindado contra falsos positivos por valores numéricos sueltos (ej. "0", "01", "36") o cadenas muy cortas
+  const isPureNumericToken = (val: string) => /^-?\d+(?:[.,]\d+)?$/.test(val.trim());
+  const canUseCellAsSubstring = cleanBaseFromCell.length >= 4 && !isPureNumericToken(cleanBaseFromCell);
 
-    const candidateKeys = [`${sysUpper}_${monUpper}`, sysUpper];
-    for (const key of candidateKeys) {
-      const entry = cond[key];
-      if (entry?.codigo) {
-        const codigos = String(entry.codigo)
-          .split(',')
-          .map((c) => c.trim().toUpperCase())
-          .filter(Boolean);
+  if (!isPureNumericToken(upCell)) {
+    for (const ag of agencies) {
+      if (!ag.condiciones_sistemas) continue;
+      let cond: Record<string, any> = {};
+      try {
+        cond = typeof ag.condiciones_sistemas === 'string'
+          ? JSON.parse(ag.condiciones_sistemas)
+          : ag.condiciones_sistemas;
+      } catch (_) {
+        continue;
+      }
 
-        if (codigos.some((c) => upCell.includes(c) || (cleanBaseFromCell && c.includes(cleanBaseFromCell)))) {
-          return {
-            agency: ag,
-            system: sysUpper,
-            moneda: entry.moneda ? normalizarMoneda(entry.moneda) : monUpper,
-            matchType: 'PARTIAL_SYSTEM',
-            matchedCode: entry.codigo,
-          };
+      const candidateKeys = [`${sysUpper}_${monUpper}`, sysUpper];
+      for (const key of candidateKeys) {
+        const entry = cond[key];
+        if (entry?.codigo) {
+          const codigos = String(entry.codigo)
+            .split(',')
+            .map((c) => c.trim().toUpperCase())
+            .filter(Boolean);
+
+          if (
+            codigos.some(
+              (c) =>
+                (c.length >= 4 && !isPureNumericToken(c) && upCell.includes(c)) ||
+                (canUseCellAsSubstring && c.includes(cleanBaseFromCell))
+            )
+          ) {
+            return {
+              agency: ag,
+              system: sysUpper,
+              moneda: entry.moneda ? normalizarMoneda(entry.moneda) : monUpper,
+              matchType: 'PARTIAL_SYSTEM',
+              matchedCode: entry.codigo,
+            };
+          }
         }
       }
     }

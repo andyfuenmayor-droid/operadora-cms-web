@@ -1281,9 +1281,17 @@ export const SalesEntryTab: React.FC = () => {
             const targetSystem = sistDet || (preSelectedSystem !== 'AUTO' ? preSelectedSystem : effectiveSys);
             const targetMonedaForMatch = explicitDeclaredCurrency || detectedMoneda || 'COP';
             let matchResult = matchAgencyStrict(rawCell, targetSystem, targetMonedaForMatch, agencies);
-            if (!matchResult.agency && colNombre + 1 < row.length) {
-              const nextCell = String(row[colNombre + 1] ?? '').trim();
-              if (nextCell && !nextCell.startsWith('TOTAL')) {
+            const nextColIdx = colNombre + 1;
+            const isNextColFinancial =
+              nextColIdx === colVenta ||
+              nextColIdx === colPremio ||
+              nextColIdx === colComision ||
+              nextColIdx === colNeto ||
+              nextColIdx === colMoneda;
+            if (!matchResult.agency && nextColIdx < row.length && !isNextColFinancial) {
+              const nextCell = String(row[nextColIdx] ?? '').trim();
+              const isNextCellPureNumber = /^-?\d+(?:[.,]\d+)?$/.test(nextCell);
+              if (nextCell && !nextCell.toUpperCase().startsWith('TOTAL') && !isNextCellPureNumber) {
                 const altResult = matchAgencyStrict(nextCell, targetSystem, targetMonedaForMatch, agencies);
                 if (altResult.agency) {
                   matchResult = altResult;
