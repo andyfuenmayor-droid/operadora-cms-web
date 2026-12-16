@@ -168,12 +168,13 @@ export const CANONICAL_SYSTEM_RULES: Readonly<Record<string, CanonicalSystemRule
   CDAPUESTAS: Object.freeze({
     sistema: 'CDAPUESTAS',
     defaultMoneda: 'USD',
-    multiMoneda: false,
+    multiMoneda: true,
     signatures: Object.freeze([
       'CDAPUESTAS',
       'CDA',
       'UTILIDAD FINAL',
       'PARTICIPACION',
+      'PARTICIPACIÓN',
       'LIQUIDACION',
       'LIQUIDACIÓN',
     ]),
@@ -331,7 +332,7 @@ export function detectSystemFromDna(
     dnaUpper.includes('JUGADAS Y LIQUIDACION') ||
     dnaUpper.includes('JUGADAS Y LIQUIDACIÓN') ||
     dnaUpper.includes('REPORTE DE UTILIDAD Y VENTAS CDA') ||
-    (dnaUpper.includes('UTILIDAD FINAL') && dnaUpper.includes('PARTICIPACION')) ||
+    (dnaUpper.includes('UTILIDAD FINAL') && (dnaUpper.includes('PARTICIPACION') || dnaUpper.includes('PARTICIPACIÓN'))) ||
     /(?:^|[^A-Z0-9])CDA(?:[^A-Z0-9]|$)/i.test(fUpper);
 
   // Coincidencia por agencia CDA (ej. CDA CARRASQUERO), blindada contra MAXIMA CDA y contra reportes con columna 'NOMBRE'
@@ -358,29 +359,96 @@ export function detectSystemFromDna(
 }
 
 /**
- * Detecta la moneda intrínseca del archivo según encabezados y firmas
+ * Detecta la divisa explícita a partir del nombre de la pestaña/hoja de Excel (ej. "COP", "USD", "VES", "BS").
+ * Retorna cadena vacía '' si el nombre de la hoja es genérico (ej. "Hoja1", "Sheet1", "Reporte").
  */
-export function detectFileIntrinsicCurrency(
-  fileName: string,
-  headerDna: string,
-  systemName: string,
-  userSelectedCurrency = 'AUTO'
-): string {
-  const fUpper = (fileName || '').toUpperCase();
-  const dnaUpper = (headerDna || '').toUpperCase();
+export function detectCurrencyFromSheetName(sheetName?: string | null): string {
+  if (!sheetName) return '';
+  const s = String(sheetName).trim().toUpperCase();
+  if (!s) return '';
 
-  // 1. Detección explícita de divisa en el nombre de archivo (e.g. 2026-10-19_2026-10-25_USD.xlsx)
+  if (
+    s === 'COP' ||
+    s === 'PESO' ||
+    s === 'PESOS' ||
+    /(?:^|[-_.\s/])(COP|PESOS?)(?:[-_.\s/]|$)/i.test(s)
+  ) {
+    return 'COP';
+  }
+  if (
+    s === 'USD' ||
+    s === 'USDT' ||
+    s === 'DOLAR' ||
+    s === 'DOLARES' ||
+    s === 'DÓLAR' ||
+    s === 'DÓLARES' ||
+    /(?:^|[-_.\s/])(USD|USDT|D[OÓ]LAR(?:ES)?)(?:[-_.\s/]|$)/i.test(s)
+  ) {
+    return 'USD';
+  }
+  if (
+    s === 'BS' ||
+    s === 'VES' ||
+    s === 'BSF' ||
+    s === 'BSD' ||
+    s === 'BOLIVAR' ||
+    s === 'BOLIVARES' ||
+    s === 'BOLÍVAR' ||
+    s === 'BOLÍVARES' ||
+    /(?:^|[-_.\s/])(BS|VES|BSF|BSD|BOL[IÍ]VAR(?:ES)?)(?:[-_.\s/]|$)/i.test(s)
+  ) {
+    return 'BS';
+  }
+  if (s === 'EUR' || s === 'EURO' || s === 'EUROS' || /(?:^|[-_.\s/])(EUR|EUROS?)(?:[-_.\s/]|$)/i.test(s)) {
+    return 'EUR';
+  }
+  return '';
+}
+
+/**
+ * Detecta la divisa explícita a partir del nombre del archivo (ej. "2026-10-19_2026-10-25_USD.xlsx", "CDA_COP.xlsx").
+ */
+export function detectCurrencyFromFileName(fileName?: string | null): string {
+  const fUpper = (fileName || '').toUpperCase();
+  if (!fUpper) return '';
+
   if (/(?:^|[-_.\s])(USD|USDT)(?:[-_.\s]|$)/i.test(fUpper) || fUpper.endsWith('_USD.XLSX') || fUpper.endsWith('-USD.XLSX')) {
     return 'USD';
   }
   if (/(?:^|[-_.\s])(COP|PESOS?)(?:[-_.\s]|$)/i.test(fUpper) || fUpper.endsWith('_COP.XLSX') || fUpper.endsWith('-COP.XLSX')) {
     return 'COP';
   }
-  if (/(?:^|[-_.\s])(BS|VES|BOLIVARES?)(?:[-_.\s]|$)/i.test(fUpper) || fUpper.endsWith('_BS.XLSX') || fUpper.endsWith('-BS.XLSX')) {
+  if (/(?:^|[-_.\s])(BS|VES|BOLIVARES?)(?:[-_.\s]|$)/i.test(fUpper) || fUpper.endsWith('_BS.XLSX') || fUpper.endsWith('-BS.XLSX') || fUpper.endsWith('_VES.XLSX') || fUpper.endsWith('-VES.XLSX')) {
     return 'BS';
   }
+  return '';
+}
 
-  // 2. Si el usuario seleccionó manualmente una divisa específica y el archivo no declara otra en el nombre:
+/**
+ * Detecta la moneda intrínseca del archivo según pestaña de Excel, nombre de archivo, encabezados y firmas
+ */
+export function detectFileIntrinsicCurrency(
+  fileName: string,
+  headerDna: string,
+  systemName: string,
+  userSelectedCurrency = 'AUTO',
+  sheetName = ''
+): string {
+  const dnaUpper = (headerDna || '').toUpperCase();
+
+  // 1a. Detección explícita de divisa en el nombre de la hoja/pestaña de Excel (ej. "COP", "USD", "VES")
+  const sheetCurr = detectCurrencyFromSheetName(sheetName);
+  if (sheetCurr) {
+    return sheetCurr;
+  }
+
+  // 1b. Detección explícita de divisa en el nombre de archivo (e.g. 2026-10-19_2026-10-25_USD.xlsx)
+  const fileCurr = detectCurrencyFromFileName(fileName);
+  if (fileCurr) {
+    return fileCurr;
+  }
+
+  // 2. Si el usuario seleccionó manualmente una divisa específica y el archivo no declara otra en hoja/nombre:
   if (userSelectedCurrency && userSelectedCurrency !== 'AUTO' && userSelectedCurrency !== 'MULTI') {
     return normalizarMoneda(userSelectedCurrency);
   }

@@ -77,9 +77,9 @@ const SYSTEM_DOWNLOAD_GUIDES: Record<string, SystemGuide> = {
     menu: 'Reportes ➔ Jugadas y Liquidación de Terminales',
     reportName: 'Reporte de Utilidad y Ventas CDA',
     formats: ['Excel (.xlsx / .xls)', 'CSV (.csv)'],
-    currency: 'Dólares (USD)',
-    flag: '🇺🇸',
-    tip: '💡 CDAPuestas opera con moneda base USD.',
+    currency: 'Multi-Moneda (COP / BS / USD)',
+    flag: '🔀',
+    tip: '💡 CDAPuestas opera en Multi-Moneda (COP, USD y BS/VES). La divisa se detecta automáticamente desde la pestaña de Excel o el nombre del archivo.',
   },
   HIPISMO: {
     menu: 'Reportes ➔ Carreras Nacionales e Internacionales / Taquillas',
@@ -110,6 +110,8 @@ import {
 import {
   detectSystemFromDna,
   detectFileIntrinsicCurrency,
+  detectCurrencyFromSheetName,
+  detectCurrencyFromFileName,
   matchAgencyStrict,
   isSaleDuplicate,
   CANONICAL_SYSTEM_RULES,
@@ -249,6 +251,7 @@ export const SalesEntryTab: React.FC = () => {
   const [bulkFileDate, setBulkFileDate] = useState(systemCycle?.hasta || new Date().toISOString().split('T')[0]);
   const [bulkSystem, setBulkSystem] = useState('AUTO');
   const [bulkCurrency, setBulkCurrency] = useState('AUTO');
+  const [isBulkCurrencyManual, setIsBulkCurrencyManual] = useState(false);
   const [selectedGuideSystem, setSelectedGuideSystem] = useState<string>('GATOWEB');
   const [bulkDetectedCurrencies, setBulkDetectedCurrencies] = useState<string[]>([]);
   const [bulkRows, setBulkRows] = useState<any[]>([]);
@@ -299,18 +302,6 @@ export const SalesEntryTab: React.FC = () => {
       ]);
 
       const loadedSales = salesRes.data || [];
-      // Auto-reparar registros de CDAPUESTAS guardados erróneamente en COP a USD
-      const wrongCdapuestas = loadedSales.filter(
-        (s: any) => String(s.sistema || '').toUpperCase() === 'CDAPUESTAS' && normalizarMoneda(s.moneda) === 'COP'
-      );
-      if (wrongCdapuestas.length > 0 && effectiveUserId) {
-        for (const item of wrongCdapuestas) {
-          try {
-            await supabase.from('carga_actual').update({ moneda: 'USD' }).eq('id', item.id).eq('user_id', effectiveUserId);
-            item.moneda = 'USD';
-          } catch (_) {}
-        }
-      }
       const loadedAgencies = agRes.data || [];
       const loadedSystems = sisList || [];
       const loadedCurrencies: Currency[] = (dynamicCurrs || []).map((c) => ({
@@ -961,11 +952,24 @@ export const SalesEntryTab: React.FC = () => {
   const resetBulkArea = () => {
     setBulkRows([]);
     setBulkCurrency('AUTO');
+    setIsBulkCurrencyManual(false);
     setBulkDetectedCurrencies([]);
     setBulkSystem('AUTO');
     setBulkError(null);
     setBulkUnmatched([]);
     setEditingComIndex(null);
+  };
+
+  // Clear only previous preview rows/messages while preserving an explicit manual currency selection
+  const clearBulkPreview = () => {
+    setBulkRows([]);
+    setBulkDetectedCurrencies([]);
+    setBulkError(null);
+    setBulkUnmatched([]);
+    setEditingComIndex(null);
+    if (!isBulkCurrencyManual) {
+      setBulkCurrency('AUTO');
+    }
   };
 
   // Handle CSV/Excel/PDF bulk file parsing (Motor Universal Dinámico)
@@ -976,454 +980,507 @@ export const SalesEntryTab: React.FC = () => {
     // Reset input value so selecting the same file triggers change if desired
     e.target.value = '';
 
-    // Clear previous preview area and reset auto-detection on every new file load
-    resetBulkArea();
+    // Capture user's explicit pre-selection before clearing preview state
+    const manualSelectedCurrency =
+      isBulkCurrencyManual && bulkCurrency !== 'AUTO' && bulkCurrency !== 'MULTI'
+        ? normalizarMoneda(bulkCurrency)
+        : 'AUTO';
+    const preSelectedSystem = bulkSystem;
+
+    // Clear previous preview area without discarding an explicit manual currency choice
+    clearBulkPreview();
     const reader = new FileReader();
 
     reader.onload = async (event) => {
       try {
         const buffer = event.target?.result as ArrayBuffer;
-        let rows: any[][] = [];
+        let sheetEntries: Array<{ sheetName: string; rows: any[][] }> = [];
 
         const isPdf = file.name.toLowerCase().endsWith('.pdf');
         if (isPdf) {
           const pdfRes = await extractTextFromPdf(buffer);
-          rows = pdfRes.rows;
+          const pdfRows = pdfRes.rows;
 
-          if (pdfRes.isImageOnly || rows.length === 0) {
+          if (pdfRes.isImageOnly || pdfRows.length === 0) {
             setBulkError(
               `El archivo PDF "${file.name}" es una foto o escaneo sin texto digital seleccionable. Al tratarse de un comprobante físico individual, puedes registrarlo directamente en el formulario de "Registro Manual" que se encuentra más abajo.`
             );
             return;
           }
+          sheetEntries = [{ sheetName: '', rows: pdfRows }];
         } else {
           const workbook = XLSX.read(buffer, { type: 'array', raw: true, codepage: 65001 });
-          const firstSheetName = workbook.SheetNames[0];
-          if (!firstSheetName) {
+          if (!workbook.SheetNames || workbook.SheetNames.length === 0) {
             setBulkError('El archivo no contiene hojas válidas.');
             return;
           }
-          const worksheet = workbook.Sheets[firstSheetName];
-          rows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '', raw: true });
+
+          // Si el libro trae múltiples hojas nombradas por divisa (ej. COP, USD, VES), procesarlas todas en un solo paso
+          const currencyNamedSheets = workbook.SheetNames.filter((name) => Boolean(detectCurrencyFromSheetName(name)));
+          const targetSheetNames =
+            workbook.SheetNames.length > 1 && currencyNamedSheets.length >= 2
+              ? currencyNamedSheets
+              : [workbook.SheetNames[0]];
+
+          sheetEntries = targetSheetNames.map((sheetName) => {
+            const worksheet = workbook.Sheets[sheetName];
+            const sheetRows = XLSX.utils.sheet_to_json(worksheet, { header: 1, defval: '', raw: true }) as any[][];
+            return { sheetName, rows: sheetRows };
+          });
         }
 
-        if (!rows || rows.length < 1) {
+        if (sheetEntries.every((entry) => !entry.rows || entry.rows.length < 1)) {
           setBulkError('El archivo no contiene suficientes datos o filas para procesar.');
           return;
         }
 
-        // --- 1. DETECT VERTICAL THERMAL TICKET FORMAT (GATO PESOS, BANKLOT, POS) ---
-        const ticketParse = detectAndParseThermalTicket(
-          rows,
-          agencies,
-          systems.map((s) => s.nombre_sistema),
-          file.name
-        );
-
-        if (ticketParse.isThermalTicket && ticketParse.synthesizedRows) {
-          rows = ticketParse.synthesizedRows;
-          if (ticketParse.date) {
-            setBulkFileDate(ticketParse.date);
-          }
-          if (ticketParse.currency) {
-            setBulkCurrency(ticketParse.currency);
-          }
-          if (ticketParse.systemName && bulkSystem === 'AUTO') {
-            setBulkSystem(ticketParse.systemName);
-          }
-        }
-
-        if (!rows || rows.length < 2) {
-          setBulkError('El archivo no contiene suficientes filas de datos tabulares para procesar.');
-          return;
-        }
-
-        // 1. Escaneo preliminar de filas para ubicar la cabecera real (sin contaminar el ADN con filas de agencias)
-        const candidateSynonyms = ['AGENT', 'AGENCIA', 'NOMBRE', 'USUARIO', 'TAQUILLA', 'BANCA', 'SUBBANCA', 'TERMINAL', 'GRUPO', 'CLIENTE'];
-        const candidateFinSynonyms = ['VENTA', 'VENTAS', 'TOTAL ACCEPTED', 'ACCEPTED', 'JUGADO', 'PREMIO', 'PREMIOS', 'TOTAL PAID', 'PAID OUT', 'PROFIT', 'SALDO', 'NETO', 'COMISION', 'COMISIÓN'];
-
-        let candidateHeaderIdx = -1;
-        for (let i = 0; i < Math.min(15, rows.length); i++) {
-          const rowStr = rows[i].map((c) => String(c ?? '').trim().toUpperCase()).join(' ');
-          const hasName = candidateSynonyms.some((syn) => rowStr.includes(syn));
-          const hasFin = candidateFinSynonyms.some((syn) => rowStr.includes(syn));
-          if (hasName && hasFin) {
-            candidateHeaderIdx = i;
-            break;
-          }
-        }
-        if (candidateHeaderIdx === -1) {
-          for (let i = 0; i < Math.min(10, rows.length); i++) {
-            const rowStr = rows[i].map((c) => String(c ?? '').trim().toUpperCase()).join(' ');
-            if (candidateSynonyms.some((syn) => rowStr.includes(syn))) {
-              candidateHeaderIdx = i;
-              break;
-            }
-          }
-        }
-        if (candidateHeaderIdx === -1) candidateHeaderIdx = 0;
-
-        const candidateHeaderCols = rows[candidateHeaderIdx].map((c) => String(c ?? '').trim().toUpperCase());
-        // El ADN puro de metadatos abarca únicamente las filas hasta la cabecera (nunca las agencias/datos de abajo)
-        const pureHeaderDna = rows
-          .slice(0, candidateHeaderIdx + 1)
-          .map((r) => r.join(' '))
-          .join(' ')
-          .toUpperCase();
-
-        // 2. Detección Inteligente del Sistema con el Motor Invariable Certificado
-        // Se evalúa siempre el ADN intrínseco del archivo con 'AUTO' para garantizar invariabilidad
-        const sistDet = detectSystemFromDna(
-          file.name,
-          pureHeaderDna,
-          'AUTO',
-          systems,
-          candidateHeaderCols,
-          masterSystemsList
-        );
-        if (sistDet) {
-          setBulkSystem(sistDet);
-          setSelectedGuideSystem(sistDet);
-        }
-
         // Detect report date from filename if present (e.g. 2026-10-05_2026-10-11)
+        let effectiveFileDate = bulkFileDate;
         const dateMatches = file.name.match(/\d{4}-\d{2}-\d{2}/g);
         if (dateMatches && dateMatches.length > 0) {
-          const fileReportDate = dateMatches[dateMatches.length - 1];
-          setBulkFileDate(fileReportDate);
-        }
-
-        const effectiveSys = sistDet || (bulkSystem !== 'AUTO' ? bulkSystem : '');
-        if (!effectiveSys) {
-          setBulkError('No se pudo identificar automáticamente el Sistema / Proveedor para este archivo. Por favor selecciónalo en el menú desplegable "Sistema / Proveedor" arriba.');
-          return;
-        }
-
-        // Blindaje de Seguridad: Verificar que el sistema detectado o seleccionado esté ACTIVO en la comercializadora
-        if (
-          availableSystemsList.length > 0 &&
-          !availableSystemsList.map((s) => s.toUpperCase()).includes(effectiveSys.toUpperCase())
-        ) {
-          setBulkError(
-            `⚠️ El sistema "${effectiveSys}" detectado en el archivo no está habilitado o se encuentra oculto para su operadora. Por favor actívelo en el módulo de "Sistemas" antes de procesar su carga de ventas.`
-          );
-          return;
-        }
-
-        const fileIntrinsicCurrency = detectFileIntrinsicCurrency(file.name, pureHeaderDna, effectiveSys, bulkCurrency);
-        let detectedMoneda = fileIntrinsicCurrency;
-        if (!detectedMoneda && bulkCurrency !== 'AUTO' && bulkCurrency !== 'MULTI') {
-          detectedMoneda = bulkCurrency;
-        }
-        if (detectedMoneda && detectedMoneda !== 'MULTI') {
-          setBulkCurrency(detectedMoneda);
-        }
-
-        // 3. Reglas y Palabras Clave Canónicas del Sistema (salesEngineLock & catalogo_sistemas_maestro)
-        const matchedMaster = masterSystemsList.find(
-          (m) => m.nombre_sistema.trim().toUpperCase() === effectiveSys.toUpperCase()
-        );
-        const canonRule = CANONICAL_SYSTEM_RULES[effectiveSys.toUpperCase()];
-        const sysConf = systemKeywords[effectiveSys] || DEFAULT_SYSTEM_KEYWORDS[effectiveSys];
-        const configuredVenta = matchedMaster?.col_venta?.trim().toUpperCase() || sysConf?.venta?.trim().toUpperCase();
-        const configuredPremio = matchedMaster?.col_premio?.trim().toUpperCase() || sysConf?.premio?.trim().toUpperCase();
-        const configuredAgencia = matchedMaster?.col_agencia?.trim().toUpperCase() || sysConf?.agencia?.trim().toUpperCase();
-
-        const NAME_SYNONYMS = Array.from(new Set([
-          ...(canonRule ? canonRule.colAgencia : []),
-          ...(configuredAgencia ? [configuredAgencia] : []),
-          'AGENT', 'AGENCIA', 'NOMBRE', 'USUARIO', 'TAQUILLA', 'BANCA', 'SUBBANCA', 'TERMINAL', 'GRUPO', 'CLIENTE'
-        ]));
-        const VENTA_SYNONYMS = Array.from(new Set([
-          ...(canonRule ? canonRule.colVenta : []),
-          ...(configuredVenta ? [configuredVenta] : []),
-          'TOTAL ACCEPTED', 'ACCEPTED', 'VENTA', 'VENTAS', 'TOTAL VENTA', 'JUGADO', 'TOTAL JUGADO', 'BRUTO', 'TOTAL BRUTO', 'APUESTA', 'APUESTAS'
-        ]));
-        const PREMIO_SYNONYMS = Array.from(new Set([
-          ...(canonRule ? canonRule.colPremio : []),
-          ...(configuredPremio ? [configuredPremio] : []),
-          'TOTAL PAID', 'PAID OUT', 'PREMIO', 'PREMIOS', 'TOTAL PREMIOS', 'PAGADO', 'PAGADOS', 'ACIERTO', 'ACIERTOS'
-        ]));
-        const COMISION_SYNONYMS = Array.from(new Set([
-          ...(canonRule ? canonRule.colComision : []),
-          'COMISION', 'COMISIÓN', 'COMISIONES', 'COM. AGENCIA', 'GANANCIA', 'COM'
-        ]));
-        const NETO_SYNONYMS = Array.from(new Set([
-          ...(canonRule ? canonRule.colNeto : []),
-          'PROFIT', 'SALDO', 'TOTAL SALDO', 'NETO', 'TOTAL NETO', 'BALANCE', 'TOTAL BALANCE', 'TOTAL A PAGAR'
-        ]));
-
-        const headerRowIdx = candidateHeaderIdx;
-        const headerCols = candidateHeaderCols;
-
-        // Prioridad estricta para resolver columna Agencia:
-        // 1. Columna certificada en Catálogo Maestro (ej. 'Nombre' para BETM3, 'Agencia' para CDAPUESTAS)
-        // 2. Columna canónica del sistema
-        // 3. Sinónimos de fallback
-        let colNombre = -1;
-        if (configuredAgencia) {
-          colNombre = headerCols.findIndex((c) => c === configuredAgencia || c.includes(configuredAgencia));
-        }
-        if (colNombre === -1 && canonRule?.colAgencia) {
-          colNombre = headerCols.findIndex((c) => canonRule.colAgencia.some((syn) => c === syn || c.includes(syn)));
-        }
-        if (colNombre === -1) {
-          colNombre = headerCols.findIndex((c) => NAME_SYNONYMS.some((syn) => c === syn || c.includes(syn)));
-        }
-        if (colNombre === -1) colNombre = 0;
-
-        let colVenta = -1;
-        if (configuredVenta) {
-          colVenta = headerCols.findIndex((c) => c === configuredVenta || c.includes(configuredVenta));
-        }
-        if (colVenta === -1 && canonRule?.colVenta) {
-          colVenta = headerCols.findIndex((c) => canonRule.colVenta.some((syn) => c === syn || c.includes(syn)));
-        }
-        if (colVenta === -1) {
-          colVenta = headerCols.findIndex((c) => VENTA_SYNONYMS.some((syn) => c === syn || c.includes(syn)));
-        }
-        if (colVenta === -1) colVenta = 1;
-
-        let colPremio = -1;
-        if (configuredPremio) {
-          colPremio = headerCols.findIndex((c) => c === configuredPremio || c.includes(configuredPremio));
-        }
-        if (colPremio === -1 && canonRule?.colPremio) {
-          colPremio = headerCols.findIndex((c) => canonRule.colPremio.some((syn) => c === syn || c.includes(syn)));
-        }
-        if (colPremio === -1) {
-          colPremio = headerCols.findIndex((c) => PREMIO_SYNONYMS.some((syn) => c === syn || c.includes(syn)));
-        }
-
-        let colComision = headerCols.findIndex((c) => COMISION_SYNONYMS.some((syn) => c.includes(syn)));
-        let colNeto = headerCols.findIndex((c) => NETO_SYNONYMS.some((syn) => c === syn || c.includes(syn)));
-        const MONEDA_SYNONYMS = ['MONEDA', 'MONEDAS', 'DIVISA', 'DIVISAS', 'CURRENCY', 'DIV'];
-        let colMoneda = headerCols.findIndex((c) => MONEDA_SYNONYMS.some((syn) => c === syn || c.includes(syn)));
-
-        if (colComision === -1 && colPremio === -1) {
-          colComision = 2;
-          colPremio = 3;
+          effectiveFileDate = dateMatches[dateMatches.length - 1];
+          setBulkFileDate(effectiveFileDate);
         }
 
         const parsed: any[] = [];
         const duplicatesFound: string[] = [];
         const unmatchedFound: string[] = [];
         const distinctFileCurrencies = new Set<string>();
+        let lastDetectedMoneda = '';
 
-        for (let i = headerRowIdx + 1; i < rows.length; i++) {
-          const row = rows[i];
-          if (!row || row.length === 0) continue;
+        for (const entry of sheetEntries) {
+          const sheetName = entry.sheetName;
+          let rows = entry.rows;
+          if (!rows || rows.length < 1) continue;
 
-          const rawCell = String(row[colNombre] ?? '').trim();
-          const upperCell = rawCell.toUpperCase();
+          // --- 1. DETECT VERTICAL THERMAL TICKET FORMAT (GATO PESOS, BANKLOT, POS) ---
+          let ticketCurrency = '';
+          let ticketSystem = '';
+          const ticketParse = detectAndParseThermalTicket(
+            rows,
+            agencies,
+            systems.map((s) => s.nombre_sistema),
+            file.name
+          );
 
-          if (!rawCell || upperCell.startsWith('TOTAL') || upperCell.startsWith('CUENTA CON') || upperCell === 'NAN' || upperCell === 'ESTADO' || upperCell === 'LIQUIDADO') {
-            if (upperCell.startsWith('TOTAL')) break;
-            continue;
-          }
-
-          // Coincidencia Estricta y Anti-Secuestro vía salesEngineLock
-          // Si el archivo tiene un sistema certificado detectado (sistDet), manda la invariabilidad del archivo
-          const targetSystem = sistDet || (bulkSystem !== 'AUTO' ? bulkSystem : effectiveSys);
-          let matchResult = matchAgencyStrict(rawCell, targetSystem, detectedMoneda || 'COP', agencies);
-          if (!matchResult.agency && colNombre + 1 < row.length) {
-            const nextCell = String(row[colNombre + 1] ?? '').trim();
-            if (nextCell && !nextCell.startsWith('TOTAL')) {
-              const altResult = matchAgencyStrict(nextCell, targetSystem, detectedMoneda || 'COP', agencies);
-              if (altResult.agency) {
-                matchResult = altResult;
+          if (ticketParse.isThermalTicket && ticketParse.synthesizedRows) {
+            rows = ticketParse.synthesizedRows;
+            if (ticketParse.date) {
+              effectiveFileDate = ticketParse.date;
+              setBulkFileDate(ticketParse.date);
+            }
+            if (ticketParse.currency) {
+              ticketCurrency = normalizarMoneda(ticketParse.currency);
+              setBulkCurrency(ticketCurrency);
+            }
+            if (ticketParse.systemName) {
+              ticketSystem = ticketParse.systemName;
+              if (preSelectedSystem === 'AUTO') {
+                setBulkSystem(ticketParse.systemName);
               }
             }
           }
 
-          const matchedAg: Agency | undefined = matchResult.agency;
-          const matchedSystem = targetSystem; // 100% Blindado: El sistema del archivo o selector jamás muta
-
-          if (!matchedAg) {
-            unmatchedFound.push(rawCell);
+          if (!rows || rows.length < 2) {
+            if (sheetEntries.length === 1) {
+              setBulkError('El archivo no contiene suficientes filas de datos tabulares para procesar.');
+              return;
+            }
             continue;
           }
 
-          // Extract specific conditions for this system from agency configuration
-          let comPct: number | null = null;
-          let partPct: number | null = null;
-          let sysMoneda = '';
-          let hasSpecificSysComision = false;
+          // 1. Escaneo preliminar de filas para ubicar la cabecera real (sin contaminar el ADN con filas de agencias)
+          const candidateSynonyms = ['AGENT', 'AGENCIA', 'NOMBRE', 'USUARIO', 'TAQUILLA', 'BANCA', 'SUBBANCA', 'TERMINAL', 'GRUPO', 'CLIENTE'];
+          const candidateFinSynonyms = ['VENTA', 'VENTAS', 'TOTAL ACCEPTED', 'ACCEPTED', 'JUGADO', 'PREMIO', 'PREMIOS', 'TOTAL PAID', 'PAID OUT', 'PROFIT', 'SALDO', 'NETO', 'COMISION', 'COMISIÓN'];
 
-          if (matchedAg.condiciones_sistemas) {
-            try {
-              const cond = typeof matchedAg.condiciones_sistemas === 'string'
-                ? JSON.parse(matchedAg.condiciones_sistemas)
-                : matchedAg.condiciones_sistemas;
-
-              const candKeys = [
-                matchResult.moneda ? `${matchedSystem}_${matchResult.moneda}` : null,
-                detectedMoneda ? `${matchedSystem}_${detectedMoneda}` : null,
-                matchedSystem,
-              ].filter(Boolean) as string[];
-
-              let chosenConf: any = null;
-              for (const k of candKeys) {
-                if (cond?.[k]) {
-                  chosenConf = cond[k];
-                  break;
-                }
-              }
-
-              if (chosenConf) {
-                if (chosenConf.comision !== undefined && chosenConf.comision !== null && chosenConf.comision !== '') {
-                  comPct = Number(chosenConf.comision);
-                  hasSpecificSysComision = true;
-                }
-                if (chosenConf.participacion !== undefined && chosenConf.participacion !== null && chosenConf.participacion !== '') {
-                  partPct = Number(chosenConf.participacion);
-                }
-                if (chosenConf.moneda) {
-                  sysMoneda = normalizarMoneda(chosenConf.moneda);
-                }
-              }
-            } catch (e) {
-              console.error('Error parsing condiciones_sistemas', e);
+          let candidateHeaderIdx = -1;
+          for (let i = 0; i < Math.min(15, rows.length); i++) {
+            const rowStr = rows[i].map((c) => String(c ?? '').trim().toUpperCase()).join(' ');
+            const hasName = candidateSynonyms.some((syn) => rowStr.includes(syn));
+            const hasFin = candidateFinSynonyms.some((syn) => rowStr.includes(syn));
+            if (hasName && hasFin) {
+              candidateHeaderIdx = i;
+              break;
             }
           }
+          if (candidateHeaderIdx === -1) {
+            for (let i = 0; i < Math.min(10, rows.length); i++) {
+              const rowStr = rows[i].map((c) => String(c ?? '').trim().toUpperCase()).join(' ');
+              if (candidateSynonyms.some((syn) => rowStr.includes(syn))) {
+                candidateHeaderIdx = i;
+                break;
+              }
+            }
+          }
+          if (candidateHeaderIdx === -1) candidateHeaderIdx = 0;
 
-          if (comPct === null) {
-            comPct = (matchedAg.comision !== undefined && matchedAg.comision !== null && !isNaN(Number(matchedAg.comision)))
-              ? Number(matchedAg.comision)
-              : null;
+          const candidateHeaderCols = rows[candidateHeaderIdx].map((c) => String(c ?? '').trim().toUpperCase());
+          // El ADN puro de metadatos abarca únicamente las filas hasta la cabecera (nunca las agencias/datos de abajo)
+          const pureHeaderDna = rows
+            .slice(0, candidateHeaderIdx + 1)
+            .map((r) => r.join(' '))
+            .join(' ')
+            .toUpperCase();
+
+          // 2. Detección Inteligente del Sistema con el Motor Invariable Certificado
+          // Se evalúa siempre el ADN intrínseco del archivo con 'AUTO' para garantizar invariabilidad
+          const sistDet =
+            detectSystemFromDna(
+              file.name,
+              pureHeaderDna,
+              'AUTO',
+              systems,
+              candidateHeaderCols,
+              masterSystemsList
+            ) || ticketSystem;
+          if (sistDet) {
+            setBulkSystem(sistDet);
+            setSelectedGuideSystem(sistDet);
           }
 
-          if (partPct === null) {
-            partPct = (matchedAg.participacion_ag !== undefined && matchedAg.participacion_ag !== null && !isNaN(Number(matchedAg.participacion_ag)))
-              ? Number(matchedAg.participacion_ag)
-              : 0;
+          const effectiveSys = sistDet || (preSelectedSystem !== 'AUTO' ? preSelectedSystem : '');
+          if (!effectiveSys) {
+            setBulkError('No se pudo identificar automáticamente el Sistema / Proveedor para este archivo. Por favor selecciónalo en el menú desplegable "Sistema / Proveedor" arriba.');
+            return;
           }
 
-          // Resolución de Moneda Inteligente por Fila:
-          // 1. Moneda explícita detectada en la celda del agente (ej: "15LETRAS1 Bs" -> BS, "15LETRAS1 Usd" -> USD)
-          // 2. Columna dedicada de Moneda en la fila (colMoneda)
-          // 3. Moneda resultante del match en condiciones_sistemas de la agencia (matchResult.moneda)
-          // 4. Selección manual específica en el selector superior (si el usuario eligió una divisa concreta)
-          // 5. Moneda del sistema configurada en la agencia o moneda intrínseca del archivo
-          const { detectedCurrency: rowCellCurr } = extractRowCurrencyAndAgencyName(rawCell);
-          let cellColMon = '';
-          if (colMoneda !== -1 && row[colMoneda] !== undefined) {
-            const rawCol = String(row[colMoneda]).trim();
-            if (rawCol) cellColMon = normalizarMoneda(rawCol);
+          // Blindaje de Seguridad: Verificar que el sistema detectado o seleccionado esté ACTIVO en la comercializadora
+          if (
+            availableSystemsList.length > 0 &&
+            !availableSystemsList.map((s) => s.toUpperCase()).includes(effectiveSys.toUpperCase())
+          ) {
+            setBulkError(
+              `⚠️ El sistema "${effectiveSys}" detectado en el archivo no está habilitado o se encuentra oculto para su operadora. Por favor actívelo en el módulo de "Sistemas" antes de procesar su carga de ventas.`
+            );
+            return;
           }
 
-          const defaultForSystem = canonRule?.defaultMoneda || (['GATOWEB', 'HIPISMO', 'PARLEY INH'].includes(matchedSystem.toUpperCase()) ? 'BS' : (matchedSystem.toUpperCase() === 'CDAPUESTAS' ? 'USD' : 'COP'));
-          const agencyCurrencies = (matchedAg.monedas || '')
-            .split(',')
-            .map((m: string) => normalizarMoneda(m.trim()))
-            .filter(Boolean);
-          const primaryAgencyCurr = agencyCurrencies[0] || defaultForSystem;
+          const explicitSheetCurr = detectCurrencyFromSheetName(sheetName);
+          const explicitFileCurr = detectCurrencyFromFileName(file.name);
+          const explicitManualCurr =
+            manualSelectedCurrency !== 'AUTO' && manualSelectedCurrency !== 'MULTI'
+              ? normalizarMoneda(manualSelectedCurrency)
+              : '';
+          const explicitDeclaredCurrency = explicitSheetCurr || explicitFileCurr || ticketCurrency || explicitManualCurr;
 
-          let rowMoneda: string = defaultForSystem;
-          if (rowCellCurr) {
-            rowMoneda = rowCellCurr;
-          } else if (cellColMon) {
-            rowMoneda = cellColMon;
-          } else if (matchResult.moneda) {
-            rowMoneda = normalizarMoneda(matchResult.moneda);
-          } else if (bulkCurrency !== 'AUTO' && bulkCurrency !== 'MULTI') {
-            rowMoneda = normalizarMoneda(bulkCurrency);
-          } else if (sysMoneda) {
-            rowMoneda = sysMoneda;
-          } else if (detectedMoneda && detectedMoneda !== 'MULTI') {
-            rowMoneda = normalizarMoneda(detectedMoneda);
-          } else if (agencyCurrencies.length === 1) {
-            rowMoneda = agencyCurrencies[0];
-          } else if (agencyCurrencies.length > 1) {
-            if (agencyCurrencies.includes(defaultForSystem)) {
-              rowMoneda = defaultForSystem;
+          const fileIntrinsicCurrency = detectFileIntrinsicCurrency(
+            file.name,
+            pureHeaderDna,
+            effectiveSys,
+            manualSelectedCurrency,
+            sheetName
+          );
+          let detectedMoneda = ticketCurrency || fileIntrinsicCurrency;
+          if (!detectedMoneda && explicitManualCurr) {
+            detectedMoneda = explicitManualCurr;
+          }
+          if (detectedMoneda) {
+            lastDetectedMoneda = detectedMoneda;
+          }
+
+          // 3. Reglas y Palabras Clave Canónicas del Sistema (salesEngineLock & catalogo_sistemas_maestro)
+          const matchedMaster = masterSystemsList.find(
+            (m) => m.nombre_sistema.trim().toUpperCase() === effectiveSys.toUpperCase()
+          );
+          const canonRule = CANONICAL_SYSTEM_RULES[effectiveSys.toUpperCase()];
+          const sysConf = systemKeywords[effectiveSys] || DEFAULT_SYSTEM_KEYWORDS[effectiveSys];
+          const configuredVenta = matchedMaster?.col_venta?.trim().toUpperCase() || sysConf?.venta?.trim().toUpperCase();
+          const configuredPremio = matchedMaster?.col_premio?.trim().toUpperCase() || sysConf?.premio?.trim().toUpperCase();
+          const configuredAgencia = matchedMaster?.col_agencia?.trim().toUpperCase() || sysConf?.agencia?.trim().toUpperCase();
+
+          const NAME_SYNONYMS = Array.from(new Set([
+            ...(canonRule ? canonRule.colAgencia : []),
+            ...(configuredAgencia ? [configuredAgencia] : []),
+            'AGENT', 'AGENCIA', 'NOMBRE', 'USUARIO', 'TAQUILLA', 'BANCA', 'SUBBANCA', 'TERMINAL', 'GRUPO', 'CLIENTE'
+          ]));
+          const VENTA_SYNONYMS = Array.from(new Set([
+            ...(canonRule ? canonRule.colVenta : []),
+            ...(configuredVenta ? [configuredVenta] : []),
+            'TOTAL ACCEPTED', 'ACCEPTED', 'VENTA', 'VENTAS', 'TOTAL VENTA', 'JUGADO', 'TOTAL JUGADO', 'BRUTO', 'TOTAL BRUTO', 'APUESTA', 'APUESTAS'
+          ]));
+          const PREMIO_SYNONYMS = Array.from(new Set([
+            ...(canonRule ? canonRule.colPremio : []),
+            ...(configuredPremio ? [configuredPremio] : []),
+            'TOTAL PAID', 'PAID OUT', 'PREMIO', 'PREMIOS', 'TOTAL PREMIOS', 'PAGADO', 'PAGADOS', 'ACIERTO', 'ACIERTOS'
+          ]));
+          const COMISION_SYNONYMS = Array.from(new Set([
+            ...(canonRule ? canonRule.colComision : []),
+            'COMISION', 'COMISIÓN', 'COMISIONES', 'COM. AGENCIA', 'GANANCIA', 'COM'
+          ]));
+          const NETO_SYNONYMS = Array.from(new Set([
+            ...(canonRule ? canonRule.colNeto : []),
+            'PROFIT', 'SALDO', 'TOTAL SALDO', 'NETO', 'TOTAL NETO', 'BALANCE', 'TOTAL BALANCE', 'TOTAL A PAGAR'
+          ]));
+
+          const headerRowIdx = candidateHeaderIdx;
+          const headerCols = candidateHeaderCols;
+
+          // Prioridad estricta para resolver columna Agencia:
+          // 1. Columna certificada en Catálogo Maestro (ej. 'Nombre' para BETM3, 'Agencia' para CDAPUESTAS)
+          // 2. Columna canónica del sistema
+          // 3. Sinónimos de fallback
+          let colNombre = -1;
+          if (configuredAgencia) {
+            colNombre = headerCols.findIndex((c) => c === configuredAgencia || c.includes(configuredAgencia));
+          }
+          if (colNombre === -1 && canonRule?.colAgencia) {
+            colNombre = headerCols.findIndex((c) => canonRule.colAgencia.some((syn) => c === syn || c.includes(syn)));
+          }
+          if (colNombre === -1) {
+            colNombre = headerCols.findIndex((c) => NAME_SYNONYMS.some((syn) => c === syn || c.includes(syn)));
+          }
+          if (colNombre === -1) colNombre = 0;
+
+          let colVenta = -1;
+          if (configuredVenta) {
+            colVenta = headerCols.findIndex((c) => c === configuredVenta || c.includes(configuredVenta));
+          }
+          if (colVenta === -1 && canonRule?.colVenta) {
+            colVenta = headerCols.findIndex((c) => canonRule.colVenta.some((syn) => c === syn || c.includes(syn)));
+          }
+          if (colVenta === -1) {
+            colVenta = headerCols.findIndex((c) => VENTA_SYNONYMS.some((syn) => c === syn || c.includes(syn)));
+          }
+          if (colVenta === -1) colVenta = 1;
+
+          let colPremio = -1;
+          if (configuredPremio) {
+            colPremio = headerCols.findIndex((c) => c === configuredPremio || c.includes(configuredPremio));
+          }
+          if (colPremio === -1 && canonRule?.colPremio) {
+            colPremio = headerCols.findIndex((c) => canonRule.colPremio.some((syn) => c === syn || c.includes(syn)));
+          }
+          if (colPremio === -1) {
+            colPremio = headerCols.findIndex((c) => PREMIO_SYNONYMS.some((syn) => c === syn || c.includes(syn)));
+          }
+
+          let colComision = headerCols.findIndex((c) => COMISION_SYNONYMS.some((syn) => c.includes(syn)));
+          let colNeto = headerCols.findIndex((c) => NETO_SYNONYMS.some((syn) => c === syn || c.includes(syn)));
+          const MONEDA_SYNONYMS = ['MONEDA', 'MONEDAS', 'DIVISA', 'DIVISAS', 'CURRENCY', 'DIV'];
+          let colMoneda = headerCols.findIndex((c) => MONEDA_SYNONYMS.some((syn) => c === syn || c.includes(syn)));
+
+          if (colComision === -1 && colPremio === -1) {
+            colComision = 2;
+            colPremio = 3;
+          }
+
+          for (let i = headerRowIdx + 1; i < rows.length; i++) {
+            const row = rows[i];
+            if (!row || row.length === 0) continue;
+
+            const rawCell = String(row[colNombre] ?? '').trim();
+            const upperCell = rawCell.toUpperCase();
+
+            if (!rawCell || upperCell.startsWith('TOTAL') || upperCell.startsWith('CUENTA CON') || upperCell === 'NAN' || upperCell === 'ESTADO' || upperCell === 'LIQUIDADO') {
+              if (upperCell.startsWith('TOTAL')) break;
+              continue;
+            }
+
+            // Coincidencia Estricta y Anti-Secuestro vía salesEngineLock
+            // Si el archivo tiene un sistema certificado detectado (sistDet), manda la invariabilidad del archivo
+            const targetSystem = sistDet || (preSelectedSystem !== 'AUTO' ? preSelectedSystem : effectiveSys);
+            const targetMonedaForMatch = explicitDeclaredCurrency || detectedMoneda || 'COP';
+            let matchResult = matchAgencyStrict(rawCell, targetSystem, targetMonedaForMatch, agencies);
+            if (!matchResult.agency && colNombre + 1 < row.length) {
+              const nextCell = String(row[colNombre + 1] ?? '').trim();
+              if (nextCell && !nextCell.startsWith('TOTAL')) {
+                const altResult = matchAgencyStrict(nextCell, targetSystem, targetMonedaForMatch, agencies);
+                if (altResult.agency) {
+                  matchResult = altResult;
+                }
+              }
+            }
+
+            const matchedAg: Agency | undefined = matchResult.agency;
+            const matchedSystem = targetSystem; // 100% Blindado: El sistema del archivo o selector jamás muta
+
+            if (!matchedAg) {
+              unmatchedFound.push(rawCell);
+              continue;
+            }
+
+            // Extract specific conditions for this system from agency configuration
+            let comPct: number | null = null;
+            let partPct: number | null = null;
+            let sysMoneda = '';
+            let hasSpecificSysComision = false;
+
+            if (matchedAg.condiciones_sistemas) {
+              try {
+                const cond = typeof matchedAg.condiciones_sistemas === 'string'
+                  ? JSON.parse(matchedAg.condiciones_sistemas)
+                  : matchedAg.condiciones_sistemas;
+
+                const candKeys = [
+                  explicitDeclaredCurrency ? `${matchedSystem}_${explicitDeclaredCurrency}` : null,
+                  matchResult.moneda ? `${matchedSystem}_${matchResult.moneda}` : null,
+                  detectedMoneda ? `${matchedSystem}_${detectedMoneda}` : null,
+                  matchedSystem,
+                ].filter(Boolean) as string[];
+
+                let chosenConf: any = null;
+                for (const k of candKeys) {
+                  if (cond?.[k]) {
+                    chosenConf = cond[k];
+                    break;
+                  }
+                }
+
+                if (chosenConf) {
+                  if (chosenConf.comision !== undefined && chosenConf.comision !== null && chosenConf.comision !== '') {
+                    comPct = Number(chosenConf.comision);
+                    hasSpecificSysComision = true;
+                  }
+                  if (chosenConf.participacion !== undefined && chosenConf.participacion !== null && chosenConf.participacion !== '') {
+                    partPct = Number(chosenConf.participacion);
+                  }
+                  if (chosenConf.moneda) {
+                    sysMoneda = normalizarMoneda(chosenConf.moneda);
+                  }
+                }
+              } catch (e) {
+                console.error('Error parsing condiciones_sistemas', e);
+              }
+            }
+
+            if (comPct === null) {
+              comPct = (matchedAg.comision !== undefined && matchedAg.comision !== null && !isNaN(Number(matchedAg.comision)))
+                ? Number(matchedAg.comision)
+                : null;
+            }
+
+            if (partPct === null) {
+              partPct = (matchedAg.participacion_ag !== undefined && matchedAg.participacion_ag !== null && !isNaN(Number(matchedAg.participacion_ag)))
+                ? Number(matchedAg.participacion_ag)
+                : 0;
+            }
+
+            // Resolución de Moneda Inteligente por Fila:
+            // 1. Moneda explícita detectada en la celda del agente (ej: "15LETRAS1 Bs" -> BS, "15LETRAS1 Usd" -> USD)
+            // 2. Columna dedicada de Moneda en la fila (colMoneda)
+            // 3. Moneda explícita declarada por pestaña de Excel ("COP"/"USD"/"VES"), nombre de archivo o selección manual del usuario
+            // 4. Moneda resultante del match en condiciones_sistemas de la agencia (matchResult.moneda)
+            // 5. Moneda del sistema configurada en la agencia o moneda intrínseca del archivo
+            const { detectedCurrency: rowCellCurr } = extractRowCurrencyAndAgencyName(rawCell);
+            let cellColMon = '';
+            if (colMoneda !== -1 && row[colMoneda] !== undefined) {
+              const rawCol = String(row[colMoneda]).trim();
+              if (rawCol) cellColMon = normalizarMoneda(rawCol);
+            }
+
+            const defaultForSystem = canonRule?.defaultMoneda || (['GATOWEB', 'HIPISMO', 'PARLEY INH'].includes(matchedSystem.toUpperCase()) ? 'BS' : (matchedSystem.toUpperCase() === 'CDAPUESTAS' ? 'USD' : 'COP'));
+            const agencyCurrencies = (matchedAg.monedas || '')
+              .split(',')
+              .map((m: string) => normalizarMoneda(m.trim()))
+              .filter(Boolean);
+            const primaryAgencyCurr = agencyCurrencies[0] || defaultForSystem;
+
+            let rowMoneda: string = defaultForSystem;
+            if (rowCellCurr) {
+              rowMoneda = rowCellCurr;
+            } else if (cellColMon) {
+              rowMoneda = cellColMon;
+            } else if (explicitDeclaredCurrency) {
+              rowMoneda = explicitDeclaredCurrency;
+            } else if (matchResult.moneda) {
+              rowMoneda = normalizarMoneda(matchResult.moneda);
+            } else if (sysMoneda) {
+              rowMoneda = sysMoneda;
+            } else if (detectedMoneda && detectedMoneda !== 'MULTI') {
+              rowMoneda = normalizarMoneda(detectedMoneda);
+            } else if (agencyCurrencies.length === 1) {
+              rowMoneda = agencyCurrencies[0];
+            } else if (agencyCurrencies.length > 1) {
+              if (agencyCurrencies.includes(defaultForSystem)) {
+                rowMoneda = defaultForSystem;
+              } else {
+                rowMoneda = primaryAgencyCurr;
+              }
             } else {
-              rowMoneda = primaryAgencyCurr;
+              rowMoneda = defaultForSystem;
             }
-          } else {
-            rowMoneda = defaultForSystem;
-          }
 
-          distinctFileCurrencies.add(rowMoneda);
+            distinctFileCurrencies.add(rowMoneda);
 
-          // Exact currency condition override if available for this system & rowMoneda
-          if (matchedAg.condiciones_sistemas && matchedSystem && rowMoneda) {
-            try {
-              const cond = typeof matchedAg.condiciones_sistemas === 'string'
-                ? JSON.parse(matchedAg.condiciones_sistemas)
-                : matchedAg.condiciones_sistemas;
-              const exactConf = cond?.[`${matchedSystem}_${rowMoneda}`] || cond?.[matchedSystem];
-              if (exactConf) {
-                if (exactConf.comision !== undefined && exactConf.comision !== null && exactConf.comision !== '') {
-                  comPct = Number(exactConf.comision);
-                  hasSpecificSysComision = true;
+            // Exact currency condition override if available for this system & rowMoneda
+            if (matchedAg.condiciones_sistemas && matchedSystem && rowMoneda) {
+              try {
+                const cond = typeof matchedAg.condiciones_sistemas === 'string'
+                  ? JSON.parse(matchedAg.condiciones_sistemas)
+                  : matchedAg.condiciones_sistemas;
+                const exactConf = cond?.[`${matchedSystem}_${rowMoneda}`] || cond?.[matchedSystem];
+                if (exactConf) {
+                  if (exactConf.comision !== undefined && exactConf.comision !== null && exactConf.comision !== '') {
+                    comPct = Number(exactConf.comision);
+                    hasSpecificSysComision = true;
+                  }
+                  if (exactConf.participacion !== undefined && exactConf.participacion !== null && exactConf.participacion !== '') {
+                    partPct = Number(exactConf.participacion);
+                  }
                 }
-                if (exactConf.participacion !== undefined && exactConf.participacion !== null && exactConf.participacion !== '') {
-                  partPct = Number(exactConf.participacion);
+              } catch (_) {}
+            }
+
+            // Check if already loaded in carga_actual or earlier in this batch for this day/system/currency (salesEngineLock)
+            const isDup = isSaleDuplicate([...sales, ...parsed], matchedAg.nombre_agencia, matchedSystem, rowMoneda, effectiveFileDate);
+
+            if (isDup) {
+              duplicatesFound.push(`${matchedAg.nombre_agencia} (${matchedSystem} ${rowMoneda})`);
+              continue;
+            }
+
+            const venta = parseNum(row[colVenta]);
+            const premios = colPremio !== -1 ? parseNum(row[colPremio]) : 0;
+            const hasFileComision = colComision !== -1 && row[colComision] !== undefined && String(row[colComision]).trim() !== '';
+            const comExcel = hasFileComision ? parseNum(row[colComision]) : null;
+
+            // Commission calculation:
+            // 1. If operator explicitly configured an override commission % for this system in condiciones_sistemas, use it.
+            // 2. Otherwise, if the provider file explicitly reports a COMISION column (e.g. GatoWeb/Banklot has COMISION 0,00), use comExcel!
+            // 3. Otherwise, if agency has a configured commission %, calculate from comPct (even 0%!).
+            // 4. Default to 0.
+            let com = 0;
+            if (hasSpecificSysComision && comPct !== null && !isNaN(comPct)) {
+              com = Math.round(venta * (comPct / 100) * 100) / 100;
+            } else if (hasFileComision && comExcel !== null) {
+              com = comExcel;
+            } else if (comPct !== null && !isNaN(comPct)) {
+              com = Math.round(venta * (comPct / 100) * 100) / 100;
+            } else {
+              com = 0;
+            }
+
+            let neto = Math.round((venta - com - premios) * 100) / 100;
+            // If file explicitly provides SALDO / NETO and no commission was found, verify/derive:
+            if (colNeto !== -1 && row[colNeto] !== undefined && String(row[colNeto]).trim() !== '') {
+              const saldoFile = parseNum(row[colNeto]);
+              if (!hasFileComision && comPct === null && Math.abs((venta - premios - saldoFile) - com) > 0.01) {
+                const derivedCom = Math.round((venta - premios - saldoFile) * 100) / 100;
+                if (derivedCom >= 0) {
+                  com = derivedCom;
+                  neto = saldoFile;
                 }
               }
-            } catch (_) {}
-          }
-
-          // Check if already loaded in carga_actual for this day/system/currency (salesEngineLock)
-          const isDup = isSaleDuplicate(sales, matchedAg.nombre_agencia, matchedSystem, rowMoneda, bulkFileDate);
-
-          if (isDup) {
-            duplicatesFound.push(`${matchedAg.nombre_agencia} (${matchedSystem})`);
-            continue;
-          }
-
-          const venta = parseNum(row[colVenta]);
-          const premios = colPremio !== -1 ? parseNum(row[colPremio]) : 0;
-          const hasFileComision = colComision !== -1 && row[colComision] !== undefined && String(row[colComision]).trim() !== '';
-          const comExcel = hasFileComision ? parseNum(row[colComision]) : null;
-
-          // Commission calculation:
-          // 1. If operator explicitly configured an override commission % for this system in condiciones_sistemas, use it.
-          // 2. Otherwise, if the provider file explicitly reports a COMISION column (e.g. GatoWeb/Banklot has COMISION 0,00), use comExcel!
-          // 3. Otherwise, if agency has a configured commission %, calculate from comPct (even 0%!).
-          // 4. Default to 0.
-          let com = 0;
-          if (hasSpecificSysComision && comPct !== null && !isNaN(comPct)) {
-            com = Math.round(venta * (comPct / 100) * 100) / 100;
-          } else if (hasFileComision && comExcel !== null) {
-            com = comExcel;
-          } else if (comPct !== null && !isNaN(comPct)) {
-            com = Math.round(venta * (comPct / 100) * 100) / 100;
-          } else {
-            com = 0;
-          }
-
-          let neto = Math.round((venta - com - premios) * 100) / 100;
-          // If file explicitly provides SALDO / NETO and no commission was found, verify/derive:
-          if (colNeto !== -1 && row[colNeto] !== undefined && String(row[colNeto]).trim() !== '') {
-            const saldoFile = parseNum(row[colNeto]);
-            if (!hasFileComision && comPct === null && Math.abs((venta - premios - saldoFile) - com) > 0.01) {
-              const derivedCom = Math.round((venta - premios - saldoFile) * 100) / 100;
-              if (derivedCom >= 0) {
-                com = derivedCom;
-                neto = saldoFile;
-              }
             }
+
+            const pPct = partPct !== null && !isNaN(partPct) ? partPct : 0;
+            const uAg = Math.round(neto * (pPct / 100) * 100) / 100;
+            const uOp = Math.round((neto - uAg) * 100) / 100;
+
+            parsed.push({
+              user_id: effectiveUserId,
+              agencia: matchedAg.nombre_agencia,
+              sistema: matchedSystem,
+              moneda: rowMoneda,
+              venta,
+              premios,
+              comision: com,
+              neto,
+              util_op: uOp,
+              util_ag: uAg,
+              fecha: effectiveFileDate,
+            });
           }
-
-          const pPct = partPct !== null && !isNaN(partPct) ? partPct : 0;
-          const uAg = Math.round(neto * (pPct / 100) * 100) / 100;
-          const uOp = Math.round((neto - uAg) * 100) / 100;
-
-          parsed.push({
-            user_id: effectiveUserId,
-            agencia: matchedAg.nombre_agencia,
-            sistema: matchedSystem,
-            moneda: rowMoneda,
-            venta,
-            premios,
-            comision: com,
-            neto,
-            util_op: uOp,
-            util_ag: uAg,
-            fecha: bulkFileDate,
-          });
         }
 
         setBulkUnmatched(unmatchedFound);
@@ -1431,18 +1488,19 @@ export const SalesEntryTab: React.FC = () => {
         // Actualizar el selector de moneda superior según lo detectado en las filas
         const foundCurrs = Array.from(distinctFileCurrencies);
         setBulkDetectedCurrencies(foundCurrs);
+        setIsBulkCurrencyManual(false);
 
         if (foundCurrs.length > 1) {
           setBulkCurrency('MULTI');
-        } else if (foundCurrs.length === 1 && (bulkCurrency === 'AUTO' || bulkCurrency === 'MULTI')) {
+        } else if (foundCurrs.length === 1) {
           setBulkCurrency(foundCurrs[0]);
-        } else if (detectedMoneda) {
-          setBulkCurrency(detectedMoneda);
+        } else if (lastDetectedMoneda) {
+          setBulkCurrency(lastDetectedMoneda);
         }
 
         if (duplicatesFound.length > 0) {
           setBulkError(
-            `Aviso: ${duplicatesFound.length} agencias ya tienen ventas registradas para el ${bulkFileDate} (${duplicatesFound.slice(0, 3).join(', ')}${duplicatesFound.length > 3 ? '...' : ''}). Se omitieron para evitar duplicados.`
+            `Aviso: ${duplicatesFound.length} agencias ya tienen ventas registradas para el ${effectiveFileDate} (${duplicatesFound.slice(0, 3).join(', ')}${duplicatesFound.length > 3 ? '...' : ''}). Se omitieron para evitar duplicados.`
           );
         }
 
@@ -1685,15 +1743,17 @@ export const SalesEntryTab: React.FC = () => {
                     const sUpper = sVal.toUpperCase();
                     if (sUpper === 'GATOWEB' || sUpper === 'HIPISMO' || sUpper === 'PARLEY INH') {
                       setBulkCurrency('BS');
+                      setIsBulkCurrencyManual(false);
                     } else if (sUpper === 'GATO PESOS' || sUpper === 'KENO') {
                       setBulkCurrency('COP');
-                    } else if (sUpper === 'CDAPUESTAS') {
-                      setBulkCurrency('USD');
+                      setIsBulkCurrencyManual(false);
                     } else {
                       setBulkCurrency('AUTO');
+                      setIsBulkCurrencyManual(false);
                     }
                   } else {
                     setBulkCurrency('AUTO');
+                    setIsBulkCurrencyManual(false);
                   }
                 }}
                 className={UI_LOCK.select}
@@ -1714,6 +1774,7 @@ export const SalesEntryTab: React.FC = () => {
                 onChange={(e) => {
                   const mVal = e.target.value;
                   setBulkCurrency(mVal);
+                  setIsBulkCurrencyManual(mVal !== 'AUTO' && mVal !== 'MULTI');
                   if (mVal !== 'AUTO' && mVal !== 'MULTI') {
                     setBulkRows((prev) => prev.map((r) => ({ ...r, moneda: mVal })));
                   }
@@ -1741,7 +1802,7 @@ export const SalesEntryTab: React.FC = () => {
                 accept=".xlsx,.xls,.csv,.txt,.pdf"
                 onClick={(e) => {
                   (e.target as HTMLInputElement).value = '';
-                  resetBulkArea();
+                  clearBulkPreview();
                 }}
                 onChange={handleFileUpload}
                 className="w-full text-xs text-slate-500 dark:text-zinc-400 file:mr-2 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 dark:file:bg-indigo-500/15 dark:file:text-indigo-300 hover:file:bg-indigo-100 cursor-pointer"

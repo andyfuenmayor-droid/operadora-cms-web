@@ -8,6 +8,8 @@
 import {
   detectSystemFromDna,
   detectFileIntrinsicCurrency,
+  detectCurrencyFromSheetName,
+  detectCurrencyFromFileName,
   matchAgencyStrict,
   isSaleDuplicate,
   CANONICAL_SYSTEM_RULES,
@@ -278,6 +280,100 @@ assert(
 assert(
   CANONICAL_SYSTEM_RULES.CDAPUESTAS.colAgencia.includes('NOMBRE') === false,
   'CDAPUESTAS no contiene NOMBRE en su lista canónica de columnas de agencia'
+);
+
+// -----------------------------------------------------------------------------
+// TEST 8: CDAPUESTAS MULTI-MONEDA POR NOMBRE DE HOJA EXCEL (COP / USD / VES)
+// -----------------------------------------------------------------------------
+console.log('\n--- 8. TEST DE CDAPUESTAS MULTI-MONEDA (COP, USD, VES/BS) ---');
+
+assert(
+  CANONICAL_SYSTEM_RULES.CDAPUESTAS.multiMoneda === true,
+  'CDAPUESTAS está habilitado como sistema multiMoneda: true'
+);
+
+assert(detectCurrencyFromSheetName('COP') === 'COP', 'Hoja "COP" detecta divisa COP');
+assert(detectCurrencyFromSheetName('USD') === 'USD', 'Hoja "USD" detecta divisa USD');
+assert(detectCurrencyFromSheetName('VES') === 'BS', 'Hoja "VES" detecta divisa BS');
+assert(detectCurrencyFromSheetName('BS') === 'BS', 'Hoja "BS" detecta divisa BS');
+assert(detectCurrencyFromSheetName('Hoja1') === '', 'Hoja genérica "Hoja1" retorna vacío');
+assert(detectCurrencyFromFileName('liquidacion_semanal.xlsx') === '', 'Archivo genérico retorna vacío');
+assert(detectCurrencyFromFileName('CDA_2026-12-13_COP.xlsx') === 'COP', 'Archivo *_COP.xlsx detecta COP');
+
+const realCdaHeaders = ['COD', 'AGENCIA', 'VENTA', 'PREMIO', 'COMISIÓN', 'UTILIDAD', 'PARTICIPACIÓN', 'UTILIDAD FINAL'];
+const realCdaDna = realCdaHeaders.join(' ');
+
+assert(
+  detectSystemFromDna('liquidacion.xlsx', realCdaDna, 'AUTO', [], realCdaHeaders, []) === 'CDAPUESTAS',
+  'Cabeceras reales de CDAPUESTAS (con PARTICIPACIÓN acentuada y UTILIDAD FINAL) detectan CDAPUESTAS'
+);
+
+assert(
+  detectFileIntrinsicCurrency('liquidacion.xlsx', realCdaDna, 'CDAPUESTAS', 'AUTO', 'COP') === 'COP',
+  'Excel CDAPUESTAS con hoja "COP" y nombre genérico detecta COP (NUNCA USD)'
+);
+
+assert(
+  detectFileIntrinsicCurrency('liquidacion.xlsx', realCdaDna, 'CDAPUESTAS', 'AUTO', 'VES') === 'BS',
+  'Excel CDAPUESTAS con hoja "VES" y nombre genérico detecta BS (NUNCA USD)'
+);
+
+assert(
+  detectFileIntrinsicCurrency('liquidacion.xlsx', realCdaDna, 'CDAPUESTAS', 'AUTO', 'USD') === 'USD',
+  'Excel CDAPUESTAS con hoja "USD" detecta USD'
+);
+
+assert(
+  detectFileIntrinsicCurrency('liquidacion.xlsx', realCdaDna, 'CDAPUESTAS', 'COP', 'Hoja1') === 'COP',
+  'Excel CDAPUESTAS con hoja genérica respeta selección manual COP del usuario'
+);
+
+const cdaMultiCurrencyAgencies = [
+  {
+    id: 313,
+    nombre_agencia: 'CDAPUESTAS 4 BOCAS 01',
+    sistemas: 'CDAPUESTAS',
+    monedas: 'BS, USD, COP',
+    condiciones_sistemas: JSON.stringify({
+      CDAPUESTAS_BS: { sistema: 'CDAPUESTAS', moneda: 'BS', codigo: 'CDAPUESTAS 4 BOCAS 01', comision: 0, participacion: 0 },
+      CDAPUESTAS_USD: { sistema: 'CDAPUESTAS', moneda: 'USD', codigo: 'CDAPUESTAS 4 BOCAS 01', comision: 0, participacion: 0 },
+      CDAPUESTAS_COP: { sistema: 'CDAPUESTAS', moneda: 'COP', codigo: 'CDAPUESTAS 4 BOCAS 01', comision: 0, participacion: 0 },
+    }),
+  },
+  {
+    id: 314,
+    nombre_agencia: 'CDAPUESTAS 4 BOCAS 02',
+    sistemas: 'CDAPUESTAS',
+    monedas: 'BS, USD, COP',
+    condiciones_sistemas: JSON.stringify({
+      CDAPUESTAS_BS: { sistema: 'CDAPUESTAS', moneda: 'BS', comision: 0, participacion: 0 },
+      CDAPUESTAS_USD: { sistema: 'CDAPUESTAS', moneda: 'USD', comision: 0, participacion: 0 },
+      CDAPUESTAS_COP: { sistema: 'CDAPUESTAS', moneda: 'COP', comision: 0, participacion: 0 },
+    }),
+  },
+];
+
+const match4Bocas01Cop = matchAgencyStrict('CDAPUESTAS 4 BOCAS 01', 'CDAPUESTAS', 'COP', cdaMultiCurrencyAgencies);
+assert(match4Bocas01Cop.agency?.id === 313, 'Encuentra CDAPUESTAS 4 BOCAS 01 para COP');
+assert(match4Bocas01Cop.moneda === 'COP', 'CDAPUESTAS 4 BOCAS 01 resuelve moneda COP (no USD)');
+
+const match4Bocas01Bs = matchAgencyStrict('CDAPUESTAS 4 BOCAS 01', 'CDAPUESTAS', 'BS', cdaMultiCurrencyAgencies);
+assert(match4Bocas01Bs.moneda === 'BS', 'CDAPUESTAS 4 BOCAS 01 resuelve moneda BS');
+
+const match4Bocas02Cop = matchAgencyStrict('CDAPUESTAS 4 BOCAS 02', 'CDAPUESTAS', 'COP', cdaMultiCurrencyAgencies);
+assert(match4Bocas02Cop.agency?.id === 314, 'Encuentra CDAPUESTAS 4 BOCAS 02 por nombre exacto');
+assert(match4Bocas02Cop.moneda === 'COP', 'CDAPUESTAS 4 BOCAS 02 resuelve moneda COP');
+
+const cdaExistingSales = [
+  { agencia: 'CDAPUESTAS 4 BOCAS 01', sistema: 'CDAPUESTAS', moneda: 'USD', fecha: '2026-12-13' },
+];
+assert(
+  isSaleDuplicate(cdaExistingSales, 'CDAPUESTAS 4 BOCAS 01', 'CDAPUESTAS', 'COP', '2026-12-13') === false,
+  'CDAPUESTAS COP en 2026-12-13 coexiste sin duplicado con CDAPUESTAS USD del mismo día'
+);
+assert(
+  isSaleDuplicate(cdaExistingSales, 'CDAPUESTAS 4 BOCAS 01', 'CDAPUESTAS', 'BS', '2026-12-13') === false,
+  'CDAPUESTAS BS en 2026-12-13 coexiste sin duplicado con CDAPUESTAS USD del mismo día'
 );
 
 console.log('\n==============================================================');
